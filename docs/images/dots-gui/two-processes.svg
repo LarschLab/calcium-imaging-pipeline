@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#1b2433">
+<title>The window and the stimuli run as two separate processes</title>
+<desc>The window on the left only receives short messages about progress and can send a stop request. The stimulus process on the right controls the projector and the Arduino and saves the log files. It never waits for the window.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4a5568"/></marker></defs>
+<rect width="960" height="340" rx="10" fill="#ffffff"/>
+<text x="20" y="34" font-size="18" text-anchor="start" fill="#1b2433" font-weight="600">Two separate processes on the rig PC</text>
+<rect x="20.0" y="52" width="610.0" height="268" rx="10" fill="#f4f6fa" stroke="#cbd3df" stroke-width="2"/>
+<text x="36" y="76" font-size="14" text-anchor="start" fill="#4a5568" font-weight="600">Rig PC</text>
+<rect x="44.0" y="100" width="220.0" height="130" rx="8" fill="#ffffff" stroke="#3b5bdb" stroke-width="2"/>
+<text x="154" y="130" font-size="16" text-anchor="middle" fill="#1b2433" font-weight="600">Window you see</text>
+<text x="154" y="156" font-size="14" text-anchor="middle" fill="#4a5568">draws the timeline</text>
+<text x="154" y="178" font-size="14" text-anchor="middle" fill="#4a5568">has the Stop button</text>
+<text x="154" y="210" font-size="14" text-anchor="middle" fill="#4a5568">may be slow or crash</text>
+<rect x="386.0" y="100" width="220.0" height="130" rx="8" fill="#ffffff" stroke="#22b8cf" stroke-width="2"/>
+<text x="496" y="130" font-size="16" text-anchor="middle" fill="#1b2433" font-weight="600">Stimulus process</text>
+<text x="496" y="156" font-size="14" text-anchor="middle" fill="#4a5568">shows the stimuli</text>
+<text x="496" y="178" font-size="14" text-anchor="middle" fill="#4a5568">sends the triggers</text>
+<text x="496" y="210" font-size="14" text-anchor="middle" fill="#4a5568">never waits for the window</text>
+<path d="M384 142L268 142" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#arrow)" stroke-dasharray="6 5"/>
+<text x="325" y="132" font-size="13" text-anchor="middle" fill="#4a5568">where it is</text>
+<path d="M266 192L382 192" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#arrow)" stroke-dasharray="6 5"/>
+<text x="325" y="212" font-size="13" text-anchor="middle" fill="#4a5568">stop</text>
+<path d="M496 232L496 262" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="386.0" y="264" width="220.0" height="40" rx="8" fill="#ffffff" stroke="#cbd3df" stroke-width="2"/>
+<text x="496" y="289" font-size="14" text-anchor="middle" fill="#1b2433">log files on this PC</text>
+<path d="M608 130L704 104" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="706.0" y="74" width="234.0" height="56" rx="8" fill="#ffffff" stroke="#cbd3df" stroke-width="2"/>
+<text x="823" y="99" font-size="15" text-anchor="middle" fill="#1b2433" font-weight="600">Projector</text>
+<text x="823" y="118" font-size="13" text-anchor="middle" fill="#4a5568">the fish sees the stimuli</text>
+<path d="M608 186L704 200" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="706.0" y="172" width="234.0" height="56" rx="8" fill="#ffffff" stroke="#cbd3df" stroke-width="2"/>
+<text x="823" y="197" font-size="15" text-anchor="middle" fill="#1b2433" font-weight="600">Arduino</text>
+<text x="823" y="216" font-size="13" text-anchor="middle" fill="#4a5568">turns triggers into signals</text>
+<path d="M823 230L823 262" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="706.0" y="264" width="234.0" height="56" rx="8" fill="#ffffff" stroke="#cbd3df" stroke-width="2"/>
+<text x="823" y="289" font-size="15" text-anchor="middle" fill="#1b2433" font-weight="600">ScanImage</text>
+<text x="823" y="308" font-size="13" text-anchor="middle" fill="#4a5568">records one acquisition</text>
+</svg>

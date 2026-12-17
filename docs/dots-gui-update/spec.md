@@ -1,6 +1,6 @@
 # Dots GUI update: specification
 
-Agreed with Danin on 2026-12-17. Status: **approved direction, not built**.
+Agreed with Danin on 2026-12-17. Status: **built; part of the rig checks is still open** (see [build-plan.md](build-plan.md)).
 
 This is the reference for checking the implementation. Each requirement has an ID and a check that can pass or fail. The order of work is in [build-plan.md](build-plan.md). The intended look is in [mockup.html](mockup.html) (open it in a browser). If the mockup and this file disagree, this file wins.
 

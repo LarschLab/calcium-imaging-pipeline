@@ -4,6 +4,8 @@ Purpose
 
 Map common visual-stimulation tasks to the smallest owning script.
 
+User guide with pictures: `docs/dots-gui-guide.md`. Update it, and the screenshots in `docs/images/dots-gui/`, when a window changes.
+
 ## Acquisition owners
 - `visual_stimulation/dots_gui.py`: main window of the dots experiments, in the order of work at the rig: protocol, fish, orientation, responses, microscope and timing, review, **Run**. Every change makes a new plan; only a current plan can run. After a run it opens the questions and copies the files.
 - `visual_stimulation/dots_gui_fields.py`: where each field is shown, its label and its explanation.
