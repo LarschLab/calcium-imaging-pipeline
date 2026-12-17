@@ -137,7 +137,7 @@ class RunProcessTests(unittest.TestCase):
     def test_full_disk_still_tells_how_the_run_ended(self):
         """If nothing can be saved any more, the GUI still gets a record and the reason, so its questions appear."""
         run = self.start_run(MODE_LOOP_BLOCKS, fake_worker.run_slowly)
-        wait_until(lambda: (run.read_progress() or {"block_num": 0})["block_num"] == 1)
+        wait_until(run.read_progress)
         run.process.kill()
         with patch.object(run_files, "replace_file", side_effect=OSError("disk full")):
             record = run.finish()
@@ -145,6 +145,10 @@ class RunProcessTests(unittest.TestCase):
         self.assertEqual(record.status, "crashed")
         self.assertIn("disk full", record.warnings[-1])
         self.assertIn("disk full", copy_error)
+        self.assertEqual(list(record.meta_dir.rglob(f"{record.stem}*")), [])
+        self.assertIsNone(run_files.try_to_publish(record))  # **Try again** after making space
+        metadata_path = run_files.get_artifact_path(record.published_dir, record.stem, "metadata")
+        self.assertIn("run_status,crashed", metadata_path.read_text(encoding="utf-8"))
 
     def test_experiment_goes_on_when_the_gui_dies(self):
         """A GUI process that disappears mid-run does not end the experiment."""

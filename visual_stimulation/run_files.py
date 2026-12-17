@@ -293,6 +293,7 @@ def publish_run(record):
         OSError: If the data drive cannot be reached.
     """
     if record.published_dir is None:
+        finish_run(record, record.status)  # again, in case this PC could not save how the run ended
         is_complete = record.status == STATUS_COMPLETE
         target_dir = record.meta_dir if is_complete else record.meta_dir / INCOMPLETE_RUNS_FOLDER
         _copy_new_files(record, target_dir)
