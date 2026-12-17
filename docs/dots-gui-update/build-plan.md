@@ -12,14 +12,13 @@ Each step is one commit on `gui`. The GUI works after every step.
 | 2 | Save reference outputs: plans, event order, pin changes, drawn frames and CSVs for all three protocols, with a fixed seed and clock. Use a fake window and Arduino with real stimulus files; the current hardware tests use an empty plan | G1, A8 | Shows later whether anything changed by accident |
 | 3 | Run names, local saving, copying, stopped runs, recovery at start | A1 to A9 | Highest risk of losing data |
 | 4 | Run stimuli in their own process, with stop and late-frame count | F3 to F5, F7, F8 | The popup and timelines depend on it |
-| **R1** | **Rig check 1**, no fish | G3 | Finds timing problems before more is built on top |
 | 5 | Popup after the run | B1 to B5 | |
 | 6 | Volumes and checklist | C1 to C7 | |
 | 7 | Main window order | D1 to D5 | |
 | 8 | Visual test window and stimulus file | E1 to E6 | Tries the timeline where timing is not critical |
 | 9 | Timeline during the experiment | F1, F2, F6 | Reuses the timeline from step 8 |
 | 10 | Restyle the remaining old code, no behaviour change | H1 to H6 | Last, so reviews of steps 3 to 9 stay readable |
-| **R2** | **Rig check 2**, no fish | D5, E5, E6, F5, G2 to G4 | Required before the first fish |
+| **R** | **Rig check**, no fish | D5, E5, E6, F5, G2 to G4 | Required before the first fish |
 
 New and changed code follows Matilde's rules from step 2 on. Step 10 covers only old code that was not touched.
 
@@ -46,17 +45,13 @@ New and changed code follows Matilde's rules from step 2 on. Step 10 covers only
 
 A step is done when none of its own requirements is "not met", no earlier one has broken, and every "cannot tell" is assigned to a rig check.
 
-**Claude stops and asks Danin when:** the spec turns out wrong or incomplete, Claude and Codex still disagree after one more round, a reference output changes unexpectedly, or a rig check is due.
+**Claude stops and asks Danin when:** the spec turns out wrong or incomplete, Claude and Codex still disagree after one more round, or a reference output changes unexpectedly.
 
 After step 10, a new Codex session checks the whole change against every requirement in the spec.
 
-## Rig check 1 (about 50 min, no fish)
+## Rig check (no fish)
 
-1. Start ScanImage in **Loop** with external trigger, 1834 volumes.
-2. Run the standard protocol once.
-3. Send Claude the event log. Claude checks G3 and compares the timing with the 23 earlier runs.
-
-## Rig check 2 (about 80 min, no fish)
+Danin decided on 2026-12-17 to do all rig checks once, after step 10, and to keep them as short as the question allows.
 
 1. Main window: orientation, volume count and **Run** visible without scrolling (D5).
 2. Visual test: the marker matches the projector, the window stays on top, **Stop test** works (E5, E6).
@@ -72,14 +67,13 @@ After step 10, a new Codex session checks the whole change against every require
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |
-| R1 | | | | |
 | 5 | | | | |
 | 6 | | | | |
 | 7 | | | | |
 | 8 | | | | |
 | 9 | | | | |
 | 10 | | | | |
-| R2 | | | | |
+| R | | | | |
 
 ## Rejected findings
 

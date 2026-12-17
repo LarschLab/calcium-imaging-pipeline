@@ -12,6 +12,17 @@ Append-only handoff log for PsychoPy run scripts, triggers, metadata logging, an
 - Next likely breakpoint:
 - Rerun implications:
 
+## 2026-12-17 - dots GUI update, steps 1 and 2
+- Date and label: 2026-12-17, merge of `main` and reference recording
+- Slice goal: Start the update specified in `docs/dots-gui-update/spec.md` from Matilde's current `main`, with a record of today's behaviour to compare against.
+- What changed:
+  - Merged `main`. `AGENTS.md` now holds the shared coding guidelines followed by the agent routing.
+  - Loop Blocks uses the post-stimulus pause after a stimulus, in planning, hardware and mock runs (Alejandro's fix on `main`, commit 4d3f299). Only runs with unequal pauses change.
+  - `tests/dots_reference.py` records pin changes, drawn frames and CSVs of the real runner on a simulated rig; `tests/test_dots_reference.py` compares with `tests/reference/dots_runs.json`.
+- What remains broken: Nothing known from this slice.
+- Remaining in-slice work: Steps 3 to 10 of `docs/dots-gui-update/build-plan.md`.
+- Rerun implications: None for equal pauses before and after the stimulus.
+
 ## 2026-05-13 - dots GUI session metadata and output suffixes
 - Date and label: 2026-05-13, dots GUI session metadata and output suffixes
 - Slice goal: Add fish session metadata and write session 2+ visual-stimulation artifacts with `_r<session>` filename suffixes in the same fish metadata folder.
