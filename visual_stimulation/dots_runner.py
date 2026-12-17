@@ -11,7 +11,6 @@ import pandas as pd
 from dots_protocol import (
     DotsRunPlan,
     FPS,
-    MODE_LOOP_BLOCKS,
     MODE_LOOP_STIMULI,
     STIMULUS_MEDIA_CSV,
     STIMULUS_MEDIA_VIDEO,
@@ -173,7 +172,6 @@ def _run_hardware_experiment(plan: DotsRunPlan) -> Path:
 
             log_event("B0_end")
         else:
-            post_pause_key = "pre_stim_pause_sec" if plan.mode == MODE_LOOP_BLOCKS else "post_stim_pause_sec"
             for block_index, planned_block in enumerate(plan.planned_blocks):
                 block_num = planned_block.block_num
                 _diagnostic(f"B{block_num} acquisition trigger pulse starting")
@@ -218,7 +216,7 @@ def _run_hardware_experiment(plan: DotsRunPlan) -> Path:
                     pin_aux.write(0)
 
                     log_event(f"B{block_num}_poststim{trial.trial_index}_pause")
-                    _flip_for_duration(win, float(stimuli_params[post_pause_key]))
+                    _flip_for_duration(win, float(stimuli_params["post_stim_pause_sec"]))
 
                 log_event(f"B{block_num}_end")
                 next_block = plan.planned_blocks[block_index + 1] if block_index < len(plan.planned_blocks) - 1 else None
@@ -327,7 +325,6 @@ def _run_mock_experiment(plan: DotsRunPlan) -> Path:
             state.advance(float(stimuli_params["post_stim_pause_sec"]))
         state.log_event(exp_event_log, block_event_log, "B0_end")
     else:
-        post_pause_key = "pre_stim_pause_sec" if plan.mode == MODE_LOOP_BLOCKS else "post_stim_pause_sec"
         for block_index, planned_block in enumerate(plan.planned_blocks):
             block_num = planned_block.block_num
             state.reset_block()
@@ -352,7 +349,7 @@ def _run_mock_experiment(plan: DotsRunPlan) -> Path:
                     use_loom_markers=False,
                 )
                 state.log_event(exp_event_log, block_event_log, f"B{block_num}_poststim{trial.trial_index}_pause")
-                state.advance(float(stimuli_params[post_pause_key]))
+                state.advance(float(stimuli_params["post_stim_pause_sec"]))
 
             state.log_event(exp_event_log, block_event_log, f"B{block_num}_end")
             next_block = plan.planned_blocks[block_index + 1] if block_index < len(plan.planned_blocks) - 1 else None

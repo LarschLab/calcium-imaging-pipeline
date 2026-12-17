@@ -316,6 +316,40 @@ class DotsProtocolTests(unittest.TestCase):
             self.assertAlmostEqual(plan.total_duration_sec, 0.5, places=6)
             self.assertEqual(summarize_plan(plan)["planned_total_acquisition_frames"], 2)
 
+    def test_block_mode_uses_post_stimulus_pause_after_each_stimulus(self):
+        """Loop Blocks must plan and run the post-stimulus pause, also when it differs from the pre-stimulus pause."""
+        pre_pause_sec, post_pause_sec, stimulus_sec = 2.0, 5.0, 1.0
+        with tempfile.TemporaryDirectory() as tmpdir:
+            stimuli_dir = Path(tmpdir) / "stimuli"
+            stimuli_dir.mkdir()
+            self._write_stimulus(stimuli_dir / "stim1.csv", frames=FPS)
+            defaults = get_mode_defaults(MODE_LOOP_BLOCKS)
+            defaults["stimuli_params"].update(
+                {
+                    "pre_stim_pause_sec": pre_pause_sec,
+                    "post_stim_pause_sec": post_pause_sec,
+                    "n_trials_per_block": 1,
+                    "n_rep_stim": 1,
+                }
+            )
+            defaults["runtime"].update({"mock_mode": True, "mock_output_root": str(Path(tmpdir) / "out")})
+            prepared = prepare_run_config(
+                MODE_LOOP_BLOCKS,
+                defaults["metadata"],
+                defaults["functional_params"],
+                defaults["stimuli_params"],
+                defaults["runtime"],
+                stimuli_dir,
+            )
+            plan = build_run_plan(MODE_LOOP_BLOCKS, *prepared, load_stimuli_catalog(stimuli_dir, MODE_LOOP_BLOCKS))
+            meta_dir = run_planned_experiment(plan)
+            block_log = pd.read_csv(next(meta_dir.glob("*_block_log.csv"))).set_index("event")["timestamp"]
+
+        block_sec = pre_pause_sec + stimulus_sec + post_pause_sec
+        self.assertAlmostEqual(plan.planned_blocks[1].duration_sec, block_sec)
+        self.assertAlmostEqual(block_log["B1_poststim0_pause"], pre_pause_sec + stimulus_sec)
+        self.assertAlmostEqual(block_log["B1_end"], block_sec)
+
     def test_functional_framerate_is_derived_from_frames_and_slices(self) -> None:
         self.assertAlmostEqual(
             derive_functional_framerate({"n_frames": 3, "n_slices": 5, "framerate": 999}),

@@ -472,11 +472,9 @@ def build_run_plan(
     framerate = float(functional_params["framerate"])
     trial_index = 0
 
-    post_pause_duration = post_stim_pause if mode != MODE_LOOP_BLOCKS else pre_stim_pause
-
     def block_group_duration(block_trial_keys: list[str]) -> float:
         return sum(
-            pre_stim_pause + stimulus_by_key[stimulus_key].duration_sec + post_pause_duration
+            pre_stim_pause + stimulus_by_key[stimulus_key].duration_sec + post_stim_pause
             for stimulus_key in block_trial_keys
         )
 
@@ -566,7 +564,7 @@ def build_run_plan(
                 order_index,
                 current_time,
                 "poststim_pause",
-                post_pause_duration,
+                post_stim_pause,
                 f"Trial {trial_index + 1} post-pause",
                 trial_index=trial_index,
                 block_num=block_num,
