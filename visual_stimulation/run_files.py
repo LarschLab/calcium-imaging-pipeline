@@ -221,18 +221,19 @@ def load_record(local_dir):
     return record
 
 
-def update_local_metadata(record, new_values):
-    """Change or add parameters in the local metadata CSV of a run.
+def update_local_metadata(record, new_values, removed_names=()):
+    """Change, add or remove parameters in the local metadata CSV of a run.
 
     Args:
         record (RunRecord): Run to update.
         new_values (dict): Parameter name to value. New parameters are added at the end.
+        removed_names (Sequence[str]): Parameters to remove. Names that are not in the file are ignored.
     """
     metadata_path = get_artifact_path(record.local_dir, record.stem, METADATA_ARTIFACT)
     # Read as text, so untouched values are written back exactly as they were
     table = pd.read_csv(metadata_path, dtype=str, keep_default_na=False)
     rows = list(table.itertuples(index=False, name=None))
-    updated_rows = [(name, new_values.get(name, value)) for name, value in rows]
+    updated_rows = [(name, new_values.get(name, value)) for name, value in rows if name not in removed_names]
     known_names = {name for name, _ in rows}
     updated_rows += [(name, value) for name, value in new_values.items() if name not in known_names]
     save_table(pd.DataFrame(updated_rows, columns=table.columns), metadata_path)

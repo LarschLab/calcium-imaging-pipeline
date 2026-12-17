@@ -222,7 +222,7 @@ class PostRunDialog:
             frame (ttk.Frame): Frame to add to.
             row (int): Grid row.
             style (str): Label style.
-            **options: ``text`` or ``textvariable``.
+            **options (object): ``text`` or ``textvariable``.
         """
         label = ttk.Label(frame, style=style, wraplength=TEXT_WIDTH_PX, justify="left", **options)
         label.grid(row=row, column=0, sticky="w", pady=(0, ROW_GAP_PX))
@@ -297,7 +297,9 @@ class PostRunDialog:
         anatomy_texts = {name: variable.get() for name, variable in self.anatomy_vars.items()}
         try:
             new_values = parse_post_run_values(self.fish_status_var.get(), self.comments_var.get(), anatomy_texts)
-            run_files.update_local_metadata(self.record, new_values)
+            # An earlier save may have written anatomy values that were emptied since
+            emptied_names = [name for name in ANATOMY_FIELDS if name not in new_values]
+            run_files.update_local_metadata(self.record, new_values, emptied_names)
         except (ValueError, OSError) as error:
             self.problem_var.set(str(error))
             return

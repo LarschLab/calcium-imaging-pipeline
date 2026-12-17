@@ -101,7 +101,11 @@ class PostRunDialogTests(unittest.TestCase):
         closed_by_itself = []
 
         def wait_for_window(window):
-            """Act on the open window instead of waiting for the operator."""
+            """Act on the open window instead of waiting for the operator.
+
+            Args:
+                window (tkinter.Toplevel): Opened window.
+            """
             dialog = opened_dialogs[0]
             for action in actions:
                 action(dialog)
@@ -113,7 +117,11 @@ class PostRunDialogTests(unittest.TestCase):
         real_build_widgets = PostRunDialog._build_widgets
 
         def build_and_keep(dialog):
-            """Keep the dialog while it is being built."""
+            """Keep the dialog while it is being built.
+
+            Args:
+                dialog (PostRunDialog): Dialog that is opened.
+            """
             opened_dialogs.append(dialog)
             real_build_widgets(dialog)
 
@@ -172,7 +180,11 @@ class PostRunDialogTests(unittest.TestCase):
         real_publish_run = run_files.publish_run
 
         def publish_once_connected(record):
-            """Fail the first time."""
+            """Fail the first time.
+
+            Args:
+                record (run_files.RunRecord): Run to copy.
+            """
             if errors:
                 raise errors.pop()
             real_publish_run(record)
@@ -189,6 +201,27 @@ class PostRunDialogTests(unittest.TestCase):
         self.assertIn(str(self.record.local_dir), texts[0])
         self.assertTrue(is_closed)
         self.assertEqual(self.read_metadata()["fish_died"], "False")
+
+    def test_anatomy_emptied_after_a_failed_copy_is_removed(self):
+        """The second save counts: anatomy values from the first one do not reach the data drive."""
+
+        def empty_anatomy(dialog):
+            """Remove all anatomy values.
+
+            Args:
+                dialog (PostRunDialog): Open dialog.
+            """
+            for variable in dialog.anatomy_vars.values():
+                variable.set("")
+
+        with patch.object(run_files, "try_to_publish", return_value="network gone"):
+            self.open_dialog(
+                lambda dialog: dialog.fish_status_var.set("alive"), PostRunDialog.save, empty_anatomy, PostRunDialog.save
+            )
+        run_files.publish_run(self.record)
+        metadata = self.read_metadata()
+        self.assertEqual(metadata["fish_died"], "False")
+        self.assertEqual(set(ANATOMY) & set(metadata), set())
 
 
 class GuiAfterRunTests(unittest.TestCase):

@@ -68,9 +68,9 @@ Danin decided on 2026-12-17 to do all rig checks once, after step 10, and to kee
 |---|---|---|---|---|
 | 1 | 802335a | 166 pass | met | |
 | 2 | a2f801c, 6482570 | five deliberate changes are all caught | two gaps in the reference, fixed | |
-| 3 | this commit | 184 pass, same pins, frames and logs | 3 real findings fixed | Try again and warnings come with step 5 |
-| 4 | this commit | 195 pass; real PsychoPy on a Mac: 2 of 2664 frames late | 4 findings, all fixed | Ctrl+C and stop time on the rig |
-| 5 | | | | |
+| 3 | 89b489a | 184 pass, same pins, frames and logs | 3 real findings fixed | Try again and warnings come with step 5 |
+| 4 | 2bed081 | 195 pass; real PsychoPy on a Mac: 2 of 2664 frames late | 4 findings, all fixed | Ctrl+C and stop time on the rig |
+| 5 | 47c7706 and the fix after it | 206 pass | 1 real finding, fixed | Windows look of the popup |
 | 6 | | | | |
 | 7 | | | | |
 | 8 | | | | |
