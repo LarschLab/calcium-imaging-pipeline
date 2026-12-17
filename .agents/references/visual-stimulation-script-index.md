@@ -29,6 +29,7 @@ Map common visual-stimulation tasks to the smallest owning script.
 - `visual_stimulation/grid.py`: projector focus and coarse alignment display.
 - `visual_stimulation/line_fish_alignment.py`: import-safe fish orientation/alignment helper display used by the dots GUI and still runnable standalone.
 - `visual_stimulation/visual_test_bouts.py`: opens the visual test without the GUI, with its own choice of orientation.
+- `visual_stimulation/check_run_timing.py`: timing check on the rig without a fish: four short runs with and without the live timeline, one zip file in `tmp/timing_checks`.
 - `visual_stimulation/test_arduino.py`: Arduino acquisition-trigger sanity check that pulses COM3 pin 11 before full dots runs.
 
 ## Offline/support analysis owners

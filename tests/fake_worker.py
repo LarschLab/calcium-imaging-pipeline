@@ -5,6 +5,7 @@ import sys
 import time
 from unittest.mock import patch
 
+import dots_runner
 import run_process
 import visual_test
 from tests import fake_rig
@@ -39,6 +40,19 @@ def run_on_fake_rig(
         worker(plan, record, messages, stop_flag)
     rig.close_frames()
     (record.local_dir / ACTIONS_FILE_NAME).write_text(json.dumps(rig.actions), encoding="utf-8")
+
+
+def run_with_frame_times(plan, record, messages, stop_flag):
+    """Run on the simulated rig, and save frame times as the real rig does.
+
+    Args:
+        plan (DotsRunPlan): What to show and when.
+        record (run_files.RunRecord): Reserved run.
+        messages (multiprocessing.Queue): Queue for progress messages.
+        stop_flag (run_process.StopFlag): Stops the run.
+    """
+    run_on_fake_rig(plan, record, messages, stop_flag)
+    dots_runner.save_frame_intervals(record, [1 / 60] * 100)
 
 
 def run_slowly(plan, record, messages, stop_flag):

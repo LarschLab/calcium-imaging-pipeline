@@ -12,6 +12,14 @@ Append-only handoff log for PsychoPy run scripts, triggers, metadata logging, an
 - Next likely breakpoint:
 - Rerun implications:
 
+## 2026-12-17 - timing check for the rig
+- Date and label: 2026-12-17, timing check
+- Slice goal: See on the rig whether the live timeline makes frames late, without a fish and with one command.
+- What changed: `visual_stimulation/check_run_timing.py` presents four runs of 3 minutes in the windows and process of a real experiment and packs frame times, logs and a summary in one zip file. Nothing goes to the data drive.
+- What remains broken: Unknown whether the timeline delays frames. A Mac in daily use had more late frames with it, in bursts (see section G of the spec).
+- Remaining in-slice work: Run it on the rig and inspect the data.
+- Rerun implications: None.
+
 ## 2026-12-17 - dots GUI update, step 10: remaining old code restyled
 - Date and label: 2026-12-17, restyle
 - Slice goal: All dots GUI code follows `CLAUDE.md`, without changing what it does.

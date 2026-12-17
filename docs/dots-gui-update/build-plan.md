@@ -38,6 +38,7 @@ New and changed code follows Matilde's rules from step 2 on. Step 10 covers only
 | `dots_gui.py` | Main window |
 | `dots_gui_settings.py` (new), `plan_texts.py` (new) | Remembered settings, and texts about a plan |
 | `visual_test.py` (new), `visual_test_window.py` (new) | Visual test: timing and presentation, and its window |
+| `check_run_timing.py` (new) | Timing check on the rig, with and without timeline |
 | `visual_test_bouts.py` | Opens the visual test without the GUI |
 | `dots_gui_fields.py` (new) | Where each field is shown, its label and its explanation |
 | `review_timeline.py` (new), `gui_tooltip.py` (new) | Planned schedule in the main window, and tooltips |
@@ -58,14 +59,12 @@ After step 10, a new Codex session checks the whole change against every require
 
 ## Rig check (no fish)
 
-Danin decided on 2026-12-17 to do all rig checks once, after step 10, and to keep them as short as the question allows. The stimulus time is about 7 minutes.
+Danin decided on 2026-12-17 to do all rig checks once, after step 10, and to keep them as short as the question allows. Only about 5 minutes need someone at the rig. The timing check runs on its own.
 
 1. **Main window.** Orientation, volume count and **Run** are visible without scrolling (D5).
 2. **Visual test, 1 minute.** Start it and compare the countdown with the projector for one repetition. Click another window: the test window stays on top. Click **Stop test** (E5, E6).
-3. **Timing run, 5 minutes** (G2, G4). Fish ID `TEST_f01`, Loop Blocks, **Use sample**. Pauses before and after the stimulus 5 s, between blocks 20 s, repetitions 2. The window must show 2 blocks and 291 + 5 = 296 volumes. Start ScanImage with 296 volumes, external trigger, Loop. During the run, move the timeline window and click in it now and then.
-    - Pass: `n_dropped_frames` in the metadata CSV is 18 or less, and ScanImage has two files of 296 volumes.
-    - More than 18: repeat once, started with `python dots_loop_blocks.py --no-timeline`.
-4. **Stop, 1 minute** (F5, A5). Start the same run again and stop it during the first minute. The projector window closes within 1 s, both trigger pins are low, and the logs are in `metadata/incomplete_runs/`.
+3. **Timing, 13 minutes on its own** (G2, G4). Run `python visual_stimulation/check_run_timing.py` with the Python of the dots GUI. It says what to enter in ScanImage (168 volumes), then presents four runs of 3 minutes with the sample stimuli: with, without, without and with timeline. Leave the PC alone meanwhile. The last window names one zip file in `tmp/timing_checks`: copy it to where the data can be inspected. ScanImage must have eight files of 168 volumes.
+4. **Stop, 1 minute** (F5, A5). Start a run with the sample stimuli and fish ID `TEST_f01` in the GUI, and stop it during the first minute. The projector window closes within 1 s, both trigger pins are low, and the logs are in `metadata/incomplete_runs/`.
 
 The first real experiment then shows the rest: three files of 1834 volumes, blocks of 914.5 to 915.0 s, and its number of late frames (G3, G4).
 
