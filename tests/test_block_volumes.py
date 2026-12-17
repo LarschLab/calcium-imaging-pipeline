@@ -3,6 +3,7 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "visual_stimulation"))
@@ -13,6 +14,7 @@ from dots_protocol import (  # noqa: E402
     MODE_CONTINUOUS_SESSION,
     MODE_LOOP_BLOCKS,
     MODE_LOOP_STIMULI,
+    BlockVolumes,
     DotsRunPlan,
     PlannedBlock,
     compute_block_volumes,
@@ -86,8 +88,22 @@ class BlockVolumesTests(unittest.TestCase):
             with self.subTest(pause_sec=pause_sec):
                 plan = make_plan(pause_sec=pause_sec)
                 _, block_reason = dots_gui.enrich_preview_summary_with_block_planning(plan, "")
-                self.assertEqual("Warning" in dots_gui.explain_block_volumes(plan), is_warning)
+                is_warned = bool(dots_gui.warn_short_gap(compute_block_volumes(plan)))
+                self.assertEqual(is_warned, is_warning or is_blocked)
                 self.assertEqual("still be recording" in (block_reason or ""), is_blocked)
+
+    def test_exact_limits_of_the_gap(self):
+        """0 s is already too short, and 15 s is long enough to show no warning."""
+        expectations = ((-0.001, True), (0.0, True), (0.001, False))
+        for gap_sec, is_blocked in expectations:
+            volumes = BlockVolumes(computed=1824, buffer=10, lag_sec=2.9, gap_sec=gap_sec)
+            with self.subTest(gap_sec=gap_sec), patch.object(dots_gui, "compute_block_volumes", return_value=volumes):
+                _, block_reason = dots_gui.enrich_preview_summary_with_block_planning(make_plan(), "")
+                self.assertEqual(block_reason is not None, is_blocked)
+        for gap_sec, is_warned in ((14.999, True), (15.0, False), (15.001, False)):
+            volumes = BlockVolumes(computed=1824, buffer=10, lag_sec=2.9, gap_sec=gap_sec)
+            with self.subTest(gap_sec=gap_sec):
+                self.assertEqual(bool(dots_gui.warn_short_gap(volumes)), is_warned)
 
     def test_texts_show_both_parts_and_the_total(self):
         """Window and checklist show the same numbers."""

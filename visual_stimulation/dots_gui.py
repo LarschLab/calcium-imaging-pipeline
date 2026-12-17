@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import colorsys
 import datetime as dt
 import json
 import random
@@ -12,7 +11,6 @@ from tkinter import filedialog, messagebox, ttk
 from typing import Any
 
 from dots_protocol import (
-    FPS,
     MODE_CHOICES,
     MODE_CONTINUOUS_SESSION,
     MODE_LABELS,
@@ -20,12 +18,9 @@ from dots_protocol import (
     MODE_LOOP_STIMULI,
     DotsRunPlan,
     MOCK_OUTPUT_ROOT,
-    PlannedBlock,
     SAMPLE_STIMULI_DIR,
     SHORTEST_TESTED_GAP_SEC,
-    STIMULUS_MEDIA_VIDEO,
     StimulusSpec,
-    TimelineSegment,
     VOLUME_BUFFER_SPARE_SEC,
     build_run_plan,
     compute_block_volumes,
@@ -37,31 +32,37 @@ from dots_protocol import (
 )
 import dots_runner
 import run_files
+from dots_gui_fields import (
+    DERIVED_FUNCTIONAL_FIELDS,
+    DERIVED_METADATA_FIELDS,
+    FIELD_DISPLAY_LABELS,
+    FIELD_GROUP_NAMES,
+    FIELD_HELP_TEXT,
+    FISH_ORIENTATIONS,
+    SECTION_COLUMNS,
+    SECTION_FISH,
+    SECTION_MICROSCOPE,
+    SECTION_MORE,
+    SECTION_ORIENTATION,
+    SECTION_RESPONSES,
+    sort_fields_into_sections,
+)
 from dots_dialogs import DEFAULT_ANATOMY_PARAMS, PostRunDialog, PreRunChecklistDialog
-from gui_theme import DARK_CONSOLE_THEME, DARK_TTK_STYLE_NAMES, TOOLTIP_BG_COLOR, TOOLTIP_FG_COLOR, apply_dark_theme
+from gui_theme import DARK_CONSOLE_THEME, apply_dark_theme
+from gui_tooltip import DelayedTooltip
 from line_fish_alignment import show_fish_alignment
+from review_timeline import ReviewTimeline
 from run_process import RunProcess
 from run_window import RunWindow
 
 
-FIELD_GROUPS = (
-    ("metadata", "Metadata"),
-    ("functional_params", "Functional"),
-    ("stimuli_params", "Stimulus"),
-)
-
 AUTO_PREVIEW_DEBOUNCE_MS = 400
-LABEL_TOOLTIP_DELAY_MS = 500
-TIMELINE_PREVIEW_HEIGHT_PX = 180
-TIMELINE_MIN_VISIBLE_SEC = 1.0
-TIMELINE_ZOOM_IN_FACTOR = 0.8
-TIMELINE_ZOOM_OUT_FACTOR = 1.25
-TIMELINE_BLOCK_GUIDE_LABEL = "Blocks"
 VISUAL_TEST_BOUTS_POLL_MS = 500
-INPUT_GROUP_ROWS = ("metadata", "functional_params", "stimuli_params")
-FORM_GROUP_COLUMNS = 3
-DEFAULT_WINDOW_GEOMETRY = "1800x1250"
-MIN_WINDOW_WIDTH = 1280
+DEFAULT_WINDOW_GEOMETRY = "1400x900"
+MIN_WINDOW_WIDTH = 1100
+OUTER_PADDING_PX = 12
+SECTION_PADDING_PX = 8
+FIELD_GAP_PX = 8
 WINDOW_SAFETY_MARGIN_PX = 80
 PREVIEW_PENDING_RUN_BLOCK_REASON = "Wait for auto-preview to refresh current settings before running."
 DEFAULT_INITIAL_MODE = MODE_LOOP_BLOCKS
@@ -69,12 +70,9 @@ GUI_SETTINGS_PATH = Path.home() / ".calcium_imaging_pipeline" / "dots_gui_settin
 GUI_SETTINGS_STIMULI_PARAMS_BY_MODE_KEY = "stimuli_params_by_mode"
 GUI_SETTINGS_FUNCTIONAL_PARAMS_BY_MODE_KEY = "functional_params_by_mode"
 GUI_SETTINGS_ANATOMY_KEY = "anatomy_params"
-LEGEND_ENTRIES_PER_ROW = 4
 AUTO_BLOCK_FIELD_NAME = "n_trials_per_block"
 AUTO_REST_FIELD_NAME = "pre_stim_resting_sec"
 REMEMBERED_STIMULI_PARAM_EXCLUDED_FIELDS = {AUTO_BLOCK_FIELD_NAME, AUTO_REST_FIELD_NAME}
-DERIVED_METADATA_FIELDS = {"fish_age_dpf"}
-DERIVED_FUNCTIONAL_FIELDS = {"n_volumes", "framerate"}
 REMEMBERED_FUNCTIONAL_PARAM_EXCLUDED_FIELDS = DERIVED_FUNCTIONAL_FIELDS
 REMEMBERED_METADATA_FIELDS = (
     "experiment_name",
@@ -85,185 +83,6 @@ REMEMBERED_METADATA_FIELDS = (
     "fish_orientation",
     "genotype",
 )
-
-FIELD_HELP_TEXT: dict[str, dict[str, str]] = {
-    "metadata": {
-        "experiment_name": "Experiment label used in metadata and output naming.",
-        "experimenter": "Name or initials of the person running the session.",
-        "experiment_date": "Run timestamp; leave empty to auto-fill at preview/run time.",
-        "fish_ID": "Animal identifier written to run metadata.",
-        "session": "Integer imaging session number for this fish; session 2+ adds an r-session suffix to output files.",
-        "fish_birth": "Birth date used to compute fish age (YYYY-MM-DD).",
-        "fish_age_dpf": "Age in days post fertilization; auto-computed from fish_birth.",
-        "genotype": "Genotype string stored with run metadata.",
-        "size": "Free-text size descriptor for the fish.",
-        "time_embedding": "Optional embedding timestamp or code.",
-        "fish_orientation": "Orientation of the fish in the field of view.",
-        "respond_to_omr": "Behavior note indicating OMR response.",
-        "respond_to_vibrations": "Behavior note indicating vibration response.",
-        "respond_to_bouts": "Behavior note indicating spontaneous bout response.",
-        "embedding_comments": "Optional notes about embedding quality or issues.",
-        "projector_LED_current": "Projector LED current setting used during acquisition.",
-        "projector_power": "Projector power setting used during acquisition.",
-        "general_comments": "Additional free-text notes for this run.",
-    },
-    "functional_params": {
-        "mode": "Microscope acquisition mode for this run.",
-        "n_frames": "Frames per volume acquisition cycle.",
-        "n_slices": "Slices per volume acquisition cycle.",
-        "n_volumes": "Derived total acquisition volumes for the planned run.",
-        "step_size": "Z-step size between slices.",
-        "framerate": "Derived acquisition volume rate in Hz.",
-        "AOM_mW": "Laser power (mW) used for AOM.",
-        "ETL_start": "Initial ETL offset or focal setting.",
-        "pump_speed": "Perfusion pump speed setting.",
-        "volume_flyback": "Flyback setting applied between volumes.",
-        "frame_flyback": "Flyback setting applied between frames.",
-        "motion_correction": "Whether online motion correction is enabled.",
-    },
-    "stimuli_params": {
-        "pre_stim_resting_sec": "Initial resting period before the first stimulus.",
-        "pre_stim_pause_sec": "Pause before each stimulus trial.",
-        "post_stim_pause_sec": "Pause after each stimulus trial.",
-        "inter_block_pause_sec": "Pause inserted between blocks.",
-        "n_trials_per_block": "Number of trials included in each block.",
-        "n_rep_stim": "How many repetitions per stimulus entry.",
-        "max_n_dots": "Maximum number of dots allowed in selected stimuli.",
-        "dot_radius_cm": "Dot radius in centimeters when fixed radius mode is used.",
-    },
-}
-
-FIELD_DISPLAY_LABELS: dict[str, dict[str, str]] = {
-    "metadata": {
-        "experiment_name": "Experiment name",
-        "experimenter": "Experimenter",
-        "experiment_date": "Experiment date",
-        "fish_ID": "Fish ID",
-        "session": "Session",
-        "fish_birth": "Fish birth date",
-        "fish_age_dpf": "Fish age (dpf)",
-        "genotype": "Genotype",
-        "size": "Fish size",
-        "time_embedding": "Embedding time",
-        "fish_orientation": "Fish orientation",
-        "respond_to_omr": "Responds to OMR",
-        "respond_to_vibrations": "Responds to vibrations",
-        "respond_to_bouts": "Responds to bouts",
-        "embedding_comments": "Embedding comments",
-        "projector_LED_current": "Projector LED current",
-        "projector_power": "Projector power",
-        "general_comments": "General comments",
-    },
-    "functional_params": {
-        "mode": "Acquisition mode",
-        "n_frames": "Frames / plane",
-        "n_slices": "Number of planes",
-        "n_volumes": "Volume count",
-        "step_size": "Step size (um)",
-        "framerate": "Volume rate (Hz)",
-        "AOM_mW": "AOM power (mW)",
-        "ETL_start": "ETL start",
-        "pump_speed": "Pump speed",
-        "volume_flyback": "Volume flyback",
-        "frame_flyback": "Frame flyback",
-        "motion_correction": "Motion correction",
-    },
-    "stimuli_params": {
-        "pre_stim_resting_sec": "Pre-stim rest (s)",
-        "pre_stim_pause_sec": "Pre-stim pause (s)",
-        "post_stim_pause_sec": "Post-stim pause (s)",
-        "inter_block_pause_sec": "Inter-block pause (s)",
-        "n_trials_per_block": "Stimuli / block",
-        "n_rep_stim": "Stimuli repetitions",
-        "max_n_dots": "Max number of dots",
-        "dot_radius_cm": "Dot radius (cm)",
-    },
-}
-
-BASE_TIMELINE_COLORS = {
-    "rest": "#1d4ed8",
-    "prestim_pause": "#d97706",
-    "poststim_pause": "#92400e",
-    "interblock_pause": "#7c3aed",
-}
-
-
-def compute_group_grid_positions(group_keys: tuple[str, ...], columns: int) -> dict[str, tuple[int, int]]:
-    if columns <= 0:
-        raise ValueError("columns must be a positive integer")
-    return {group_key: (index // columns, index % columns) for index, group_key in enumerate(group_keys)}
-
-
-def compute_legend_grid_positions(entry_count: int, entries_per_row: int) -> list[tuple[int, int]]:
-    if entries_per_row <= 0:
-        raise ValueError("entries_per_row must be a positive integer")
-    return [
-        (entry_index // entries_per_row, (entry_index % entries_per_row) * 2)
-        for entry_index in range(entry_count)
-    ]
-
-
-def collect_timeline_stimulus_identities(timeline: list[TimelineSegment]) -> list[str]:
-    return sorted(
-        {
-            segment.stimulus_name
-            for segment in timeline
-            if segment.kind == "stimulus" and segment.stimulus_name
-        }
-    )
-
-
-def clamp_timeline_view(start_sec: float, end_sec: float, total_duration_sec: float) -> tuple[float, float]:
-    total_duration_sec = max(float(total_duration_sec), TIMELINE_MIN_VISIBLE_SEC)
-    visible_duration = max(float(end_sec) - float(start_sec), TIMELINE_MIN_VISIBLE_SEC)
-    visible_duration = min(visible_duration, total_duration_sec)
-    start_sec = max(0.0, min(float(start_sec), total_duration_sec - visible_duration))
-    return start_sec, start_sec + visible_duration
-
-
-def zoom_timeline_view(
-    start_sec: float,
-    end_sec: float,
-    total_duration_sec: float,
-    anchor_sec: float,
-    zoom_factor: float,
-) -> tuple[float, float]:
-    if zoom_factor <= 0:
-        raise ValueError("zoom_factor must be positive")
-    current_duration = max(float(end_sec) - float(start_sec), TIMELINE_MIN_VISIBLE_SEC)
-    total_duration_sec = max(float(total_duration_sec), TIMELINE_MIN_VISIBLE_SEC)
-    next_duration = max(TIMELINE_MIN_VISIBLE_SEC, min(total_duration_sec, current_duration * zoom_factor))
-    anchor_sec = max(0.0, min(float(anchor_sec), total_duration_sec))
-    anchor_fraction = 0.0 if current_duration <= 0 else (anchor_sec - float(start_sec)) / current_duration
-    anchor_fraction = max(0.0, min(anchor_fraction, 1.0))
-    next_start = anchor_sec - anchor_fraction * next_duration
-    return clamp_timeline_view(next_start, next_start + next_duration, total_duration_sec)
-
-
-def pan_timeline_view(
-    start_sec: float,
-    end_sec: float,
-    total_duration_sec: float,
-    delta_sec: float,
-) -> tuple[float, float]:
-    return clamp_timeline_view(float(start_sec) + float(delta_sec), float(end_sec) + float(delta_sec), total_duration_sec)
-
-
-def visible_timeline_block_spans(
-    planned_blocks: list[PlannedBlock],
-    visible_start_sec: float,
-    visible_end_sec: float,
-) -> list[tuple[PlannedBlock, float, float]]:
-    visible_spans: list[tuple[PlannedBlock, float, float]] = []
-    for block in planned_blocks:
-        if block.end_sec < visible_start_sec or block.start_sec > visible_end_sec:
-            continue
-        clipped_start = max(block.start_sec, visible_start_sec)
-        clipped_end = min(block.end_sec, visible_end_sec)
-        if clipped_end <= clipped_start:
-            continue
-        visible_spans.append((block, clipped_start, clipped_end))
-    return visible_spans
 
 
 def count_unique_presented_stimuli(stimuli_catalog: list[StimulusSpec]) -> int:
@@ -310,15 +129,29 @@ def explain_block_volumes(plan):
     block_sec = max(block.duration_sec for block in plan.planned_blocks)
     volume_rate_hz = float(plan.functional_params["framerate"])
     explanation = (
-        f"Computed: {block_sec:.1f} s block x {volume_rate_hz:.3g} volumes/s. "
-        f"Buffer: {block_volumes.lag_sec:.0f} s projector lag + {VOLUME_BUFFER_SPARE_SEC:.0f} s spare. "
+        f"Computed: {block_sec:.1f} s block x {volume_rate_hz:.3g} volumes/s.\n"
+        f"Buffer: {block_volumes.lag_sec:.0f} s projector lag + {VOLUME_BUFFER_SPARE_SEC:.0f} s spare.\n"
         f"Recording ends {block_volumes.gap_sec:.0f} s before the next block."
     )
-    if 0 < block_volumes.gap_sec < SHORTEST_TESTED_GAP_SEC:
-        explanation += (
-            f" Warning: less than {SHORTEST_TESTED_GAP_SEC:.0f} s is untested, ScanImage may miss the next block."
-        )
     return explanation
+
+
+def warn_short_gap(block_volumes):
+    """Warn if ScanImage has less time between two blocks than was ever tested.
+
+    Args:
+        block_volumes (BlockVolumes): Volumes of the plan.
+
+    Returns:
+        str: Warning, or empty if there is enough time.
+    """
+    if block_volumes.gap_sec >= SHORTEST_TESTED_GAP_SEC:
+        return ""
+    warning = (
+        f"Less than {SHORTEST_TESTED_GAP_SEC:.0f} s between recordings is untested.\n"
+        "ScanImage may miss the next block. Make the inter-block pause longer."
+    )
+    return warning
 
 
 def build_pre_run_checklist_items(plan):
@@ -340,43 +173,6 @@ def build_pre_run_checklist_items(plan):
         "Fish, stimulus folder and schedule are correct.",
     ]
     return checklist_items
-
-
-def _visual_frame_count_for_segment(plan: DotsRunPlan, segment: TimelineSegment) -> int:
-    if segment.kind == "stimulus" and segment.trial_index is not None:
-        for trial in plan.trials:
-            if trial.trial_index == segment.trial_index:
-                return trial.frame_count
-    return round(segment.duration_sec * FPS)
-
-
-def build_timeline_segment_description(plan: DotsRunPlan, segment: TimelineSegment) -> str:
-    title = segment.stimulus_name or segment.label or segment.kind.replace("_", " ")
-    lines = [
-        title,
-        f"Type: {segment.kind.replace('_', ' ')}",
-        f"Start: {format_duration(segment.start_sec)} ({segment.start_sec:.2f} sec)",
-        f"End: {format_duration(segment.end_sec)} ({segment.end_sec:.2f} sec)",
-        f"Duration: {_visual_frame_count_for_segment(plan, segment)} frames / {segment.duration_sec:.2f} sec",
-    ]
-    if segment.block_num is not None:
-        lines.append(f"Block: B{segment.block_num}")
-    if segment.trial_index is not None:
-        lines.append(f"Trial: {segment.trial_index + 1}")
-    if segment.stimulus_key:
-        lines.append(f"Stimulus key: {segment.stimulus_key}")
-    if segment.kind == "stimulus":
-        for trial in plan.trials:
-            if trial.trial_index == segment.trial_index:
-                if trial.media_type == STIMULUS_MEDIA_VIDEO:
-                    lines.append("Media: MP4 video")
-                else:
-                    lines.append(f"Dots: {trial.n_dots}")
-                lines.append(f"Path: {trial.stimulus_path}")
-                break
-    elif segment.stimulus_name:
-        lines.append(f"Stimulus: {segment.stimulus_name}")
-    return "\n".join(lines)
 
 
 def load_gui_settings(settings_path: Path = GUI_SETTINGS_PATH) -> dict[str, Any]:
@@ -527,7 +323,11 @@ class DotsGuiApp:
         self.mock_output_root_var = tk.StringVar(value=str(MOCK_OUTPUT_ROOT))
         self.summary_var = tk.StringVar(value="Load a stimulus folder and review parameters. Preview refreshes automatically.")
         self.status_var = tk.StringVar(value="Waiting for input.")
-        self.volumes_var = tk.StringVar()
+        self.volumes_title_var = tk.StringVar()
+        self.volumes_parts_var = tk.StringVar()
+        self.volumes_total_var = tk.StringVar()
+        self.volumes_warning_var = tk.StringVar()
+        self.volumes_footer_var = tk.StringVar()
         self.volumes_explanation_var = tk.StringVar()
 
         self.field_vars: dict[str, dict[str, Any]] = {}
@@ -541,13 +341,6 @@ class DotsGuiApp:
         self.stimulus_shuffle_seed = self._new_stimulus_shuffle_seed()
         self.auto_n_trials_per_block = True
         self._updating_dynamic_n_trials_per_block = False
-        self.timeline_view_start_sec = 0.0
-        self.timeline_view_end_sec = 1.0
-        self.timeline_segment_items: dict[int, TimelineSegment] = {}
-        self.hovered_timeline_segment_order: int | None = None
-        self.timeline_hover_popup: tk.Toplevel | None = None
-        self.timeline_hover_label: tk.Label | None = None
-        self._timeline_pan_last_x: int | None = None
         self.visual_test_bouts_process: subprocess.Popen[Any] | None = None
         self.visual_test_bouts_button: ttk.Button | None = None
 
@@ -555,168 +348,210 @@ class DotsGuiApp:
         self._build_layout()
         self._load_mode(initial_mode)
 
-    def _build_layout(self) -> None:
-        self.root.columnconfigure(0, weight=1)
-        self.root.rowconfigure(0, weight=0)
-        self.root.rowconfigure(1, weight=0)
-        self.root.rowconfigure(2, weight=1)
-        self.root.rowconfigure(3, weight=0)
+    def _build_layout(self):
+        """Create the window in the order of work at the rig.
 
-        preview = ttk.Frame(self.root, padding=(12, 8, 12, 4), style="TFrame")
-        preview.grid(row=0, column=0, sticky="ew")
-        preview.columnconfigure(0, weight=1)
-        preview.rowconfigure(1, weight=0)
-
-        summary_frame = ttk.LabelFrame(preview, text="Summary", padding=(8, 4, 8, 4))
-        summary_frame.grid(row=0, column=0, sticky="ew")
-        summary_frame.columnconfigure(0, weight=1)
-        ttk.Label(summary_frame, textvariable=self.summary_var, wraplength=1260, justify="left").grid(
-            row=0, column=0, sticky="ew"
+        Packing order decides what stays visible on a small screen: the footer with volumes and
+        **Run** first, then steps 1 to 4, then the timeline. Step 5 takes the rest and scrolls.
+        """
+        self.section_frames = {}
+        self._build_footer().pack(side="bottom", fill="x")
+        self._build_protocol_section().pack(side="top", fill="x", padx=OUTER_PADDING_PX, pady=(OUTER_PADDING_PX, 0))
+        self._build_fish_sections().pack(side="top", fill="x", padx=OUTER_PADDING_PX, pady=(FIELD_GAP_PX, 0))
+        self._build_review_section().pack(side="bottom", fill="x", padx=OUTER_PADDING_PX, pady=FIELD_GAP_PX)
+        self._build_microscope_section().pack(
+            side="top", fill="both", expand=True, padx=OUTER_PADDING_PX, pady=(FIELD_GAP_PX, 0)
         )
-        ttk.Label(summary_frame, textvariable=self.volumes_var, justify="left").grid(row=1, column=0, sticky="ew")
-        ttk.Label(summary_frame, textvariable=self.volumes_explanation_var, style="Muted.TLabel").grid(
-            row=2, column=0, sticky="ew"
-        )
-
-        timeline_frame = ttk.LabelFrame(preview, text="Timeline Preview", padding=(8, 6, 8, 6))
-        timeline_frame.grid(row=1, column=0, sticky="ew")
-        timeline_frame.columnconfigure(0, weight=1)
-        timeline_frame.rowconfigure(0, weight=0)
-        self.timeline_canvas = tk.Canvas(
-            timeline_frame,
-            height=TIMELINE_PREVIEW_HEIGHT_PX,
-            background=DARK_CONSOLE_THEME["canvas_bg"],
-            highlightthickness=0,
-        )
-        self.timeline_canvas.grid(row=0, column=0, sticky="ew")
-
-        legend = ttk.Frame(preview)
-        legend.grid(row=2, column=0, sticky="ew", pady=(6, 0))
-        self.legend_frame = legend
-        self._render_legend()
-
-        controls = ttk.LabelFrame(self.root, text="Run Setup", padding=10)
-        controls.grid(row=1, column=0, sticky="ew", padx=12, pady=(6, 0))
-        controls.columnconfigure(1, weight=1)
-
-        ttk.Label(controls, text="Protocol").grid(row=0, column=0, sticky="w")
-        mode_menu = ttk.Combobox(
-            controls,
-            state="readonly",
-            values=[MODE_LABELS[mode] for mode in MODE_CHOICES],
-        )
-        mode_menu.grid(row=0, column=1, sticky="ew", padx=(8, 0))
-        mode_menu.current(MODE_CHOICES.index(self.mode_var.get()))
-
-        def on_mode_change(_: Any) -> None:
-            self._load_mode(MODE_CHOICES[mode_menu.current()])
-
-        mode_menu.bind("<<ComboboxSelected>>", on_mode_change)
-        self._bind_non_scrollable_input_mousewheel(mode_menu)
-        self.mode_menu = mode_menu
-
-        ttk.Label(controls, text="Stimulus Folder").grid(row=1, column=0, sticky="w", pady=(10, 0))
-        folder_row = ttk.Frame(controls)
-        folder_row.grid(row=1, column=1, sticky="ew", padx=(8, 0), pady=(10, 0))
-        folder_row.columnconfigure(0, weight=1)
-        stimuli_dir_entry = ttk.Entry(folder_row, textvariable=self.stimuli_dir_var)
-        stimuli_dir_entry.grid(row=0, column=0, sticky="ew")
-        self._bind_non_scrollable_input_mousewheel(stimuli_dir_entry)
-        ttk.Button(folder_row, text="Browse", command=self._browse_stimuli_dir).grid(row=0, column=1, padx=(8, 0))
-        ttk.Button(folder_row, text="Use Sample", command=self._use_sample_stimuli).grid(row=0, column=2, padx=(8, 0))
-
-        self.mock_mode_button = ttk.Checkbutton(
-            controls,
-            text="Mock run",
-            variable=self.mock_mode_var,
-            command=self._on_mock_mode_toggle,
-        )
-        self.mock_mode_button.grid(row=2, column=0, sticky="w", pady=(10, 0))
-        setup_buttons = ttk.Frame(controls)
-        setup_buttons.grid(row=2, column=1, sticky="ew", padx=(8, 0), pady=(10, 0))
-        setup_buttons.columnconfigure(0, weight=1)
-        ttk.Button(setup_buttons, text="Orient fish", command=self._show_fish_alignment_from_current_inputs).grid(
-            row=0, column=0, sticky="ew"
-        )
-        self.visual_test_bouts_button = ttk.Button(
-            setup_buttons,
-            text="Visual test bouts",
-            command=self._toggle_visual_test_bouts,
-        )
-        self.visual_test_bouts_button.grid(
-            row=1, column=0, sticky="ew", pady=(8, 0)
-        )
-
-        self.mock_output_row = ttk.Frame(controls)
-        self.mock_output_row.columnconfigure(0, weight=1)
-        mock_output_entry = ttk.Entry(self.mock_output_row, textvariable=self.mock_output_root_var)
-        mock_output_entry.grid(row=0, column=0, sticky="ew")
-        self._bind_non_scrollable_input_mousewheel(mock_output_entry)
-        ttk.Button(self.mock_output_row, text="Browse", command=self._browse_mock_output_root).grid(
-            row=0, column=1, padx=(8, 0)
-        )
-        self.mock_output_label = ttk.Label(controls, text="Mock Output Root")
-        self.mock_output_label.grid(row=3, column=0, sticky="w", pady=(10, 0))
-        self.mock_output_row.grid(row=3, column=1, sticky="ew", padx=(8, 0), pady=(10, 0))
-
-        forms_frame = ttk.Frame(self.root, padding=(12, 10, 12, 0))
-        forms_frame.grid(row=2, column=0, sticky="nsew")
-        forms_frame.columnconfigure(0, weight=1)
-        forms_frame.rowconfigure(0, weight=1)
-
-        self.forms_canvas = tk.Canvas(
-            forms_frame,
-            highlightthickness=0,
-            borderwidth=0,
-            background=DARK_CONSOLE_THEME["root_bg"],
-        )
-        self.forms_canvas.grid(row=0, column=0, sticky="nsew")
-        forms_scrollbar = ttk.Scrollbar(forms_frame, orient="vertical", command=self.forms_canvas.yview)
-        forms_scrollbar.grid(row=0, column=1, sticky="ns")
-        self.forms_canvas.configure(yscrollcommand=forms_scrollbar.set)
-
-        self.forms_container = ttk.Frame(self.forms_canvas)
-        for column_index in range(FORM_GROUP_COLUMNS):
-            self.forms_container.columnconfigure(column_index, weight=1, uniform="form-group")
-        self.forms_canvas_window = self.forms_canvas.create_window((0, 0), window=self.forms_container, anchor="nw")
-        self.forms_container.bind("<Configure>", lambda _: self._sync_forms_scrollregion())
-        self.forms_canvas.bind(
-            "<Configure>",
-            lambda event: self.forms_canvas.itemconfigure(self.forms_canvas_window, width=event.width),
-        )
-        self.forms_canvas.bind("<Enter>", lambda _: self._bind_forms_mousewheel())
-        self.forms_canvas.bind("<Leave>", lambda _: self._unbind_forms_mousewheel())
-
-        footer = ttk.Frame(self.root, padding=(12, 12, 12, 12))
-        footer.grid(row=3, column=0, sticky="ew")
-        footer.columnconfigure(0, weight=1)
-
-        buttons = ttk.Frame(footer)
-        buttons.grid(row=0, column=0, sticky="ew")
-        buttons.columnconfigure((0, 1), weight=1)
-        self.run_button = ttk.Button(buttons, text="Run", command=self.run_plan, state="disabled", style="Accent.TButton")
-        self.run_button.grid(row=0, column=0, sticky="ew", padx=(0, 8))
-        ttk.Button(buttons, text="Quit", command=self.root.destroy).grid(row=0, column=1, sticky="ew")
-
-        ttk.Label(footer, textvariable=self.status_var, wraplength=1260, style="Muted.TLabel").grid(
-            row=1, column=0, sticky="ew", pady=(12, 0)
-        )
-
-        self.timeline_canvas.bind("<Configure>", lambda _: self._draw_timeline())
-        self.timeline_canvas.bind("<MouseWheel>", self._on_timeline_mousewheel)
-        self.timeline_canvas.bind("<Button-4>", self._on_timeline_mousewheel)
-        self.timeline_canvas.bind("<Button-5>", self._on_timeline_mousewheel)
-        self.timeline_canvas.bind("<ButtonPress-2>", self._on_timeline_pan_start)
-        self.timeline_canvas.bind("<Control-ButtonPress-1>", self._on_timeline_pan_start)
-        self.timeline_canvas.bind("<B2-Motion>", self._on_timeline_pan_drag)
-        self.timeline_canvas.bind("<Control-B1-Motion>", self._on_timeline_pan_drag)
-        self.timeline_canvas.bind("<ButtonRelease-2>", self._on_timeline_pan_end)
-        self.timeline_canvas.bind("<Control-ButtonRelease-1>", self._on_timeline_pan_end)
-        self.timeline_canvas.bind("<Motion>", self._on_timeline_motion)
-        self.timeline_canvas.bind("<Leave>", self._on_timeline_leave)
         self.stimuli_dir_var.trace_add("write", lambda *_: self._mark_dirty(randomize_stimulus_order=True))
         self.mock_output_root_var.trace_add("write", lambda *_: self._mark_dirty())
         self._update_mock_output_visibility()
+
+    def _build_protocol_section(self):
+        """Create step 1: protocol, stimulus folder and mock run.
+
+        Returns:
+            ttk.LabelFrame: Section to place in the window.
+        """
+        section = ttk.LabelFrame(self.root, text="1. Protocol", padding=SECTION_PADDING_PX)
+        section.columnconfigure(2, weight=1)
+        self.mode_menu = ttk.Combobox(section, state="readonly", values=[MODE_LABELS[mode] for mode in MODE_CHOICES])
+        self.mode_menu.current(MODE_CHOICES.index(self.mode_var.get()))
+        self.mode_menu.bind("<<ComboboxSelected>>", self._on_mode_selected)
+        stimuli_dir_entry = ttk.Entry(section, textvariable=self.stimuli_dir_var)
+        self.mock_mode_button = ttk.Checkbutton(
+            section, text="Mock run", variable=self.mock_mode_var, command=self._on_mock_mode_toggle
+        )
+        first_row = (
+            self.mode_menu,
+            ttk.Label(section, text="Stimulus folder"),
+            stimuli_dir_entry,
+            ttk.Button(section, text="Browse", command=self._browse_stimuli_dir),
+            ttk.Button(section, text="Use sample", command=self._use_sample_stimuli),
+            self.mock_mode_button,
+        )
+        for column, widget in enumerate(first_row):
+            widget.grid(row=0, column=column, sticky="ew", padx=(0, FIELD_GAP_PX))
+
+        self.mock_output_label = ttk.Label(section, text="Mock output folder")
+        self.mock_output_label.grid(row=1, column=1, sticky="w", padx=(0, FIELD_GAP_PX), pady=(FIELD_GAP_PX, 0))
+        self.mock_output_row = ttk.Frame(section)
+        self.mock_output_row.grid(row=1, column=2, columnspan=2, sticky="ew", pady=(FIELD_GAP_PX, 0))
+        self.mock_output_row.columnconfigure(0, weight=1)
+        mock_output_entry = ttk.Entry(self.mock_output_row, textvariable=self.mock_output_root_var)
+        mock_output_entry.grid(row=0, column=0, sticky="ew", padx=(0, FIELD_GAP_PX))
+        ttk.Button(self.mock_output_row, text="Browse", command=self._browse_mock_output_root).grid(row=0, column=1)
+        for widget in (self.mode_menu, stimuli_dir_entry, mock_output_entry):
+            self._bind_non_scrollable_input_mousewheel(widget)
+        return section
+
+    def _on_mode_selected(self, _):
+        """Load the protocol that was chosen in the list."""
+        self._load_mode(MODE_CHOICES[self.mode_menu.current()])
+
+    def _build_fish_sections(self):
+        """Create steps 2 to 4: fish, orientation and responses.
+
+        Returns:
+            ttk.Frame: Row with the three sections.
+        """
+        row = ttk.Frame(self.root, style="Root.TFrame")
+        row.columnconfigure(0, weight=3)
+        row.columnconfigure((1, 2), weight=2)
+        titles = {
+            SECTION_FISH: "2. Fish",
+            SECTION_ORIENTATION: "3. Orient fish",
+            SECTION_RESPONSES: "4. Check responses",
+        }
+        sections = {}
+        for column, (section_name, title) in enumerate(titles.items()):
+            section = ttk.LabelFrame(row, text=title, padding=SECTION_PADDING_PX)
+            gap_px = 0 if column == 0 else FIELD_GAP_PX
+            section.grid(row=0, column=column, sticky="nsew", padx=(gap_px, 0))
+            section.columnconfigure(0, weight=1)
+            sections[section_name] = section
+
+        self.section_frames[SECTION_FISH] = ttk.Frame(sections[SECTION_FISH])
+        self.section_frames[SECTION_FISH].grid(row=0, column=0, sticky="ew")
+
+        orientation_section = sections[SECTION_ORIENTATION]
+        self.section_frames[SECTION_ORIENTATION] = ttk.Frame(orientation_section)
+        self.section_frames[SECTION_ORIENTATION].grid(row=0, column=0, sticky="ew")
+        orient_button = ttk.Button(
+            orientation_section, text="Orient fish", command=self._show_fish_alignment_from_current_inputs
+        )
+        orient_button.grid(row=0, column=1, padx=(FIELD_GAP_PX, 0))
+        hint = "Also sets the direction of the test bouts and stimuli."
+        ttk.Label(orientation_section, text=hint, style="Muted.TLabel").grid(
+            row=1, column=0, columnspan=2, sticky="w", pady=(FIELD_GAP_PX, 0)
+        )
+
+        self.visual_test_bouts_button = ttk.Button(
+            sections[SECTION_RESPONSES], text="Visual test bouts", command=self._toggle_visual_test_bouts
+        )
+        self.visual_test_bouts_button.grid(row=0, column=0, sticky="ew", pady=(0, FIELD_GAP_PX))
+        self.section_frames[SECTION_RESPONSES] = ttk.Frame(sections[SECTION_RESPONSES])
+        self.section_frames[SECTION_RESPONSES].grid(row=1, column=0, sticky="ew")
+        return row
+
+    def _build_microscope_section(self):
+        """Create step 5: microscope, stimulus timing, volume count and the folded extra settings.
+
+        Returns:
+            ttk.LabelFrame: Section to place in the window; its content scrolls if it does not fit.
+        """
+        section = ttk.LabelFrame(self.root, text="5. Microscope and stimulus timing", padding=SECTION_PADDING_PX)
+        section.columnconfigure(0, weight=1)
+        section.rowconfigure(0, weight=1)
+        self.forms_canvas = tk.Canvas(
+            section, highlightthickness=0, borderwidth=0, background=DARK_CONSOLE_THEME["panel_bg"]
+        )
+        self.forms_canvas.grid(row=0, column=0, sticky="nsew")
+        scrollbar = ttk.Scrollbar(section, orient="vertical", command=self.forms_canvas.yview)
+        scrollbar.grid(row=0, column=1, sticky="ns")
+        self.forms_canvas.configure(yscrollcommand=scrollbar.set)
+        self.forms_canvas.bind("<Configure>", self._on_forms_canvas_resize)
+        self.forms_canvas.bind("<Enter>", lambda _: self._bind_forms_mousewheel())
+        self.forms_canvas.bind("<Leave>", lambda _: self._unbind_forms_mousewheel())
+
+        content = ttk.Frame(self.forms_canvas)
+        content.columnconfigure(0, weight=3)
+        content.columnconfigure(1, weight=2)
+        content.bind("<Configure>", lambda _: self._sync_forms_scrollregion())
+        self.forms_canvas_window = self.forms_canvas.create_window((0, 0), window=content, anchor="nw")
+        self.forms_container = content
+
+        self.section_frames[SECTION_MICROSCOPE] = ttk.Frame(content)
+        self.section_frames[SECTION_MICROSCOPE].grid(row=0, column=0, sticky="new")
+        self._build_volume_panel(content).grid(row=0, column=1, sticky="new", padx=(2 * OUTER_PADDING_PX, 0))
+        self.more_settings_button = ttk.Button(content, command=self._toggle_more_settings)
+        self.more_settings_button.grid(row=1, column=0, sticky="w", pady=FIELD_GAP_PX)
+        self.section_frames[SECTION_MORE] = ttk.Frame(content)
+        self.section_frames[SECTION_MORE].grid(row=2, column=0, columnspan=2, sticky="ew")
+        self._toggle_more_settings()
+        return section
+
+    def _build_volume_panel(self, parent):
+        """Create the text that says how many volumes to enter in ScanImage.
+
+        Args:
+            parent (ttk.Frame): Frame to add to.
+
+        Returns:
+            ttk.Frame: Panel to place.
+        """
+        panel = ttk.Frame(parent)
+        ttk.Label(panel, textvariable=self.volumes_title_var).grid(row=0, column=0, columnspan=2, sticky="w")
+        ttk.Label(panel, textvariable=self.volumes_parts_var).grid(row=1, column=0, sticky="sw")
+        ttk.Label(panel, textvariable=self.volumes_total_var, style="Total.TLabel").grid(
+            row=1, column=1, sticky="w", padx=(FIELD_GAP_PX, 0)
+        )
+        ttk.Label(panel, textvariable=self.volumes_explanation_var, style="Muted.TLabel", justify="left").grid(
+            row=2, column=0, columnspan=2, sticky="w"
+        )
+        ttk.Label(panel, textvariable=self.volumes_warning_var, style="Warning.TLabel", justify="left").grid(
+            row=3, column=0, columnspan=2, sticky="w"
+        )
+        return panel
+
+    def _toggle_more_settings(self):
+        """Show or hide the settings that rarely change."""
+        more_frame = self.section_frames[SECTION_MORE]
+        if more_frame.winfo_manager():
+            more_frame.grid_remove()
+            self.more_settings_button.configure(text="Show more settings")
+        else:
+            more_frame.grid()
+            self.more_settings_button.configure(text="Hide more settings")
+
+    def _build_review_section(self):
+        """Create step 6: summary, timeline and legend.
+
+        Returns:
+            ttk.LabelFrame: Section to place in the window.
+        """
+        section = ttk.LabelFrame(self.root, text="6. Review", padding=SECTION_PADDING_PX)
+        section.columnconfigure(0, weight=1)
+        ttk.Label(section, textvariable=self.summary_var, style="Muted.TLabel").grid(row=0, column=0, sticky="ew")
+        self.review_timeline = ReviewTimeline(section)
+        self.review_timeline.grid(row=1, column=0, sticky="ew", pady=(FIELD_GAP_PX, 0))
+        return section
+
+    def _build_footer(self):
+        """Create the line that is always visible: status, volumes, Quit and Run.
+
+        Returns:
+            ttk.Frame: Footer to place in the window.
+        """
+        footer = ttk.Frame(self.root, padding=OUTER_PADDING_PX)
+        footer.columnconfigure(0, weight=1)
+        ttk.Label(footer, textvariable=self.status_var, style="Muted.TLabel").grid(row=0, column=0, sticky="ew")
+        ttk.Label(footer, textvariable=self.volumes_footer_var).grid(row=0, column=1, padx=OUTER_PADDING_PX)
+        ttk.Button(footer, text="Quit", command=self.root.destroy).grid(row=0, column=2, padx=(0, FIELD_GAP_PX))
+        self.run_button = ttk.Button(
+            footer, text="Run", width=20, command=self.run_plan, state="disabled", style="Accent.TButton"
+        )
+        self.run_button.grid(row=0, column=3)
+        return footer
 
     def _configure_window_geometry(self) -> None:
         default_width, default_height = (int(value) for value in DEFAULT_WINDOW_GEOMETRY.split("x", 1))
@@ -735,71 +570,93 @@ class DotsGuiApp:
         self.auto_n_trials_per_block = True
         defaults = get_mode_defaults(mode)
         self.runtime_defaults = defaults["runtime"]
-        for child in self.forms_container.winfo_children():
-            child.destroy()
-        self.field_vars = {}
-        group_positions = compute_group_grid_positions(INPUT_GROUP_ROWS, FORM_GROUP_COLUMNS)
-
-        group_labels = dict(FIELD_GROUPS)
-        for group_key in INPUT_GROUP_ROWS:
-            row_index, column_index = group_positions[group_key]
-            group_label = group_labels[group_key]
-            frame = ttk.LabelFrame(self.forms_container, text=group_label, padding=10)
-            right_pad = 12 if column_index < FORM_GROUP_COLUMNS - 1 else 0
-            frame.grid(row=row_index, column=column_index, sticky="ew", pady=(0, 12), padx=(0, right_pad))
-            frame.columnconfigure(1, weight=1)
-            self.field_vars[group_key] = {}
-            values = defaults[group_key]
-            for field_index, (field_name, field_value) in enumerate(values.items()):
-                if group_key == "functional_params" and field_name in DERIVED_FUNCTIONAL_FIELDS:
-                    continue
-                label = ttk.Label(frame, text=format_field_label(group_key, field_name))
-                label.grid(row=field_index, column=0, sticky="w")
-                self._install_label_tooltip(label, group_key, field_name, group_label)
-                variable, widget = self._create_input(frame, group_key, field_name, field_value)
-                widget.grid(row=field_index, column=1, sticky="ew", padx=(8, 0), pady=2)
-                self.field_vars[group_key][field_name] = variable
-
+        # The fish stays the same, also if the last changes were not saved by a successful preview
+        entered_metadata = {
+            field: variable.get()
+            for field, variable in self.field_vars.get("metadata", {}).items()
+            if field in REMEMBERED_METADATA_FIELDS
+        }
+        self._create_fields(defaults)
         self._sync_forms_scrollregion()
         self.forms_canvas.yview_moveto(0)
         self._apply_remembered_settings()
+        for field, value in entered_metadata.items():
+            self.field_vars["metadata"][field].set(value)
         self.current_plan = None
         self._mark_dirty("Protocol changed. Preview will refresh automatically.")
 
-    def _create_input(
-        self,
-        parent: ttk.LabelFrame,
-        group_key: str,
-        field_name: str,
-        field_value: Any,
-    ) -> tuple[Any, ttk.Widget]:
-        if field_name == "fish_orientation":
-            variable = tk.StringVar(value=str(field_value))
-            widget = ttk.Combobox(parent, textvariable=variable, state="readonly", values=["bottom-left", "top-right"])
-        elif group_key == "metadata" and field_name in DERIVED_METADATA_FIELDS:
-            text = "" if field_value is None else str(field_value)
-            variable = tk.StringVar(value=text)
-            widget = ttk.Entry(parent, textvariable=variable, state="readonly")
-        elif isinstance(field_value, bool):
-            variable = tk.BooleanVar(value=field_value)
-            widget = ttk.Checkbutton(parent, variable=variable)
-        else:
-            text = "" if field_value is None else str(field_value)
-            variable = tk.StringVar(value=text)
-            widget = ttk.Entry(parent, textvariable=variable)
+    def _create_fields(self, defaults):
+        """Replace all input fields by those of a protocol.
 
-        if isinstance(variable, tk.BooleanVar):
-            variable.trace_add(
-                "write",
-                lambda *_, group=group_key, field=field_name: self._on_field_change(group, field),
-            )
+        Args:
+            defaults (dict): Field group to default values.
+        """
+        for frame in self.section_frames.values():
+            for child in frame.winfo_children():
+                child.destroy()
+        # In the order of the defaults, because the metadata CSV is written in this order
+        self.field_vars = {
+            group: {
+                field: self._create_variable(group, field, value)
+                for field, value in defaults[group].items()
+                if not (group == "functional_params" and field in DERIVED_FUNCTIONAL_FIELDS)
+            }
+            for group in FIELD_GROUP_NAMES
+        }
+        for section, fields in sort_fields_into_sections(defaults).items():
+            frame = self.section_frames[section]
+            column_count = SECTION_COLUMNS[section]
+            for column in range(column_count):
+                frame.columnconfigure(2 * column + 1, weight=1)
+            for index, (group, field) in enumerate(fields):
+                row, column = divmod(index, column_count)
+                self._place_field(frame, group, field, row, 2 * column)
+                if section in (SECTION_MICROSCOPE, SECTION_MORE):
+                    bind_mousewheel = self._bind_form_input_mousewheel
+                else:
+                    bind_mousewheel = self._bind_non_scrollable_input_mousewheel
+                bind_mousewheel(frame.grid_slaves(row=row, column=2 * column + 1)[0])
+
+    def _create_variable(self, group, field, value):
+        """Create the variable that holds one field.
+
+        Args:
+            group (str): Field group.
+            field (str): Parameter name.
+            value (object): Default value.
+
+        Returns:
+            tkinter.Variable: Variable that marks the preview as outdated when it changes.
+        """
+        if isinstance(value, bool):
+            variable = tk.BooleanVar(value=value)
         else:
-            variable.trace_add(
-                "write",
-                lambda *_, group=group_key, field=field_name: self._on_field_change(group, field),
-            )
-        self._bind_form_input_mousewheel(widget)
-        return variable, widget
+            variable = tk.StringVar(value="" if value is None else str(value))
+        variable.trace_add("write", lambda *_: self._on_field_change(group, field))
+        return variable
+
+    def _place_field(self, frame, group, field, row, column):
+        """Create the label and the input of one field.
+
+        Args:
+            frame (ttk.Frame): Frame of the section.
+            group (str): Field group.
+            field (str): Parameter name.
+            row (int): Grid row.
+            column (int): Grid column of the label; the input is in the next one.
+        """
+        variable = self.field_vars[group][field]
+        label = ttk.Label(frame, text=format_field_label(group, field))
+        label.grid(row=row, column=column, sticky="w", padx=(0, FIELD_GAP_PX))
+        self._install_label_tooltip(label, group, field)
+        if field == "fish_orientation":
+            widget = ttk.Combobox(frame, textvariable=variable, state="readonly", values=FISH_ORIENTATIONS, width=12)
+        elif isinstance(variable, tk.BooleanVar):
+            widget = ttk.Checkbutton(frame, variable=variable)
+        else:
+            is_derived = group == "metadata" and field in DERIVED_METADATA_FIELDS
+            widget = ttk.Entry(frame, textvariable=variable, state="readonly" if is_derived else "normal", width=12)
+        widget.grid(row=row, column=column + 1, sticky="ew", padx=(0, FIELD_GAP_PX), pady=2)
 
     def _on_field_change(self, group_key: str, field_name: str) -> None:
         if self._updating_dynamic_n_trials_per_block:
@@ -809,15 +666,30 @@ class DotsGuiApp:
             self.auto_n_trials_per_block = False
         self._mark_dirty(randomize_stimulus_order=randomize_stimulus_order)
 
-    def _install_label_tooltip(self, label: ttk.Label, group_key: str, field_name: str, group_label: str) -> None:
-        help_text = FIELD_HELP_TEXT.get(group_key, {}).get(
-            field_name,
-            f"{group_label} setting: {field_name.replace('_', ' ')}.",
-        )
-        DelayedTooltip(label, help_text, delay_ms=LABEL_TOOLTIP_DELAY_MS)
+    def _install_label_tooltip(self, label, group_key, field_name):
+        """Explain a field when the mouse rests on its label.
 
-    def _sync_forms_scrollregion(self) -> None:
-        self.forms_canvas.configure(scrollregion=self.forms_canvas.bbox("all"))
+        Args:
+            label (ttk.Label): Label of the field.
+            group_key (str): Field group.
+            field_name (str): Parameter name.
+        """
+        help_text = FIELD_HELP_TEXT[group_key][field_name]
+        DelayedTooltip(label, help_text)
+
+    def _sync_forms_scrollregion(self):
+        """Ask for enough height for the whole content, and scroll over it if there is less."""
+        self.forms_canvas.configure(
+            scrollregion=self.forms_canvas.bbox("all"), height=self.forms_container.winfo_reqheight()
+        )
+
+    def _on_forms_canvas_resize(self, event):
+        """Make the content as wide as the section.
+
+        Args:
+            event (tkinter.Event): New size.
+        """
+        self.forms_canvas.itemconfigure(self.forms_canvas_window, width=event.width)
 
     def _bind_forms_mousewheel(self) -> None:
         self.forms_canvas.bind_all("<MouseWheel>", self._on_forms_mousewheel)
@@ -844,7 +716,8 @@ class DotsGuiApp:
 
     def _on_forms_mousewheel(self, event: Any) -> str:
         delta = self._mousewheel_scroll_units(event)
-        if delta is not None:
+        is_scrollable = self.forms_canvas.yview() != (0.0, 1.0)
+        if delta is not None and is_scrollable:
             self.forms_canvas.yview_scroll(delta, "units")
         return "break"
 
@@ -1013,10 +886,41 @@ class DotsGuiApp:
         self.dirty = True
         self.preview_is_current = False
         self._set_run_block_reason(PREVIEW_PENDING_RUN_BLOCK_REASON)
-        self._render_legend()
+        self._show_volumes(None)
         if status:
             self.status_var.set(status)
         self._schedule_auto_preview()
+
+    def _show_volumes(self, plan):
+        """Show how many volumes to enter in ScanImage.
+
+        Args:
+            plan (DotsRunPlan): Current plan, or None while it is outdated, so no old number is shown.
+        """
+        for variable in (
+            self.volumes_parts_var,
+            self.volumes_total_var,
+            self.volumes_explanation_var,
+            self.volumes_warning_var,
+            self.volumes_footer_var,
+        ):
+            variable.set("")
+        if plan is None:
+            return
+        block_volumes = compute_block_volumes(plan)
+        if block_volumes is None:
+            self.volumes_title_var.set("Volumes to enter in ScanImage")
+            self.volumes_total_var.set(format_block_volume_count(plan))
+            self.volumes_footer_var.set(f"ScanImage: {format_block_volume_count(plan)}")
+            return
+        self.volumes_title_var.set("Volumes per block to enter in ScanImage")
+        self.volumes_parts_var.set(f"{block_volumes.computed} computed + {block_volumes.buffer} buffer =")
+        self.volumes_total_var.set(str(block_volumes.total))
+        self.volumes_explanation_var.set(explain_block_volumes(plan))
+        self.volumes_warning_var.set(warn_short_gap(block_volumes))
+        self.volumes_footer_var.set(
+            f"Volumes per block: {block_volumes.computed} + {block_volumes.buffer} = {block_volumes.total}"
+        )
 
     def _set_run_block_reason(self, reason: str | None) -> None:
         self.run_block_reason = reason
@@ -1142,8 +1046,7 @@ class DotsGuiApp:
         summary_text = build_base_preview_summary(self.current_plan)
         summary_text, run_block_reason = enrich_preview_summary_with_block_planning(self.current_plan, summary_text)
         self.summary_var.set(build_compact_preview_summary(self.current_plan))
-        self.volumes_var.set(f"Volumes to enter in ScanImage: {format_block_volume_count(self.current_plan)}")
-        self.volumes_explanation_var.set(explain_block_volumes(self.current_plan))
+        self._show_volumes(self.current_plan)
         if run_block_reason:
             self.status_var.set(f"Preview is current, but run is blocked: {run_block_reason}")
         else:
@@ -1152,9 +1055,7 @@ class DotsGuiApp:
         self.dirty = False
         self._set_run_block_reason(run_block_reason)
         self._remember_current_settings()
-        self._reset_timeline_view()
-        self._render_legend()
-        self._draw_timeline()
+        self.review_timeline.show_plan(self.current_plan)
 
     def _remember_current_settings(self) -> None:
         if not self.current_plan:
@@ -1172,302 +1073,6 @@ class DotsGuiApp:
             self.remembered_settings = settings
         except OSError as exc:
             self.status_var.set(f"Preview is current, but GUI settings were not saved: {exc}")
-
-    def _stimulus_identity_color_map(self) -> dict[str, str]:
-        if not self.current_plan:
-            return {}
-        stimulus_identities = collect_timeline_stimulus_identities(self.current_plan.timeline)
-        if not stimulus_identities:
-            return {}
-        colors = self._generate_distinct_colors(len(stimulus_identities))
-        return dict(zip(stimulus_identities, colors))
-
-    @staticmethod
-    def _generate_distinct_colors(count: int) -> list[str]:
-        if count <= 0:
-            return []
-        colors: list[str] = []
-        for idx in range(count):
-            hue = idx / count
-            rgb = colorsys.hsv_to_rgb(hue, 0.65, 0.95)
-            colors.append("#{0:02x}{1:02x}{2:02x}".format(*(int(channel * 255) for channel in rgb)))
-        return colors
-
-    def _render_legend(self) -> None:
-        for child in self.legend_frame.winfo_children():
-            child.destroy()
-        legend_bg = DARK_CONSOLE_THEME["panel_bg"]
-        entries: list[tuple[str, str]] = [
-            (kind.replace("_", " "), color) for kind, color in BASE_TIMELINE_COLORS.items()
-        ]
-        entries.extend(
-            (f"stimulus: {stimulus_name}", color) for stimulus_name, color in self._stimulus_identity_color_map().items()
-        )
-        positions = compute_legend_grid_positions(len(entries), LEGEND_ENTRIES_PER_ROW)
-        for idx, (label, color) in enumerate(entries):
-            row_index, column_index = positions[idx]
-            swatch = tk.Canvas(self.legend_frame, width=18, height=18, highlightthickness=0, background=legend_bg)
-            swatch.grid(row=row_index, column=column_index, padx=(0, 4), pady=(0, 4))
-            swatch.create_rectangle(1, 1, 17, 17, fill=color, outline="")
-            ttk.Label(self.legend_frame, text=label).grid(
-                row=row_index,
-                column=column_index + 1,
-                padx=(0, 16),
-                pady=(0, 4),
-                sticky="w",
-            )
-
-    def _reset_timeline_view(self) -> None:
-        total_duration = max(self.current_plan.total_duration_sec if self.current_plan else 1.0, TIMELINE_MIN_VISIBLE_SEC)
-        self.timeline_view_start_sec = 0.0
-        self.timeline_view_end_sec = total_duration
-        self.hovered_timeline_segment_order = None
-        self._hide_timeline_hover_popup()
-
-    def _timeline_geometry(self) -> tuple[int, int, int, int]:
-        width = max(self.timeline_canvas.winfo_width(), 640)
-        label_width = 160
-        right_margin = 30
-        timeline_width = max(width - label_width - right_margin, 200)
-        return width, label_width, right_margin, timeline_width
-
-    def _timeline_x_to_sec(self, x: float) -> float:
-        _, label_width, _, timeline_width = self._timeline_geometry()
-        visible_duration = max(self.timeline_view_end_sec - self.timeline_view_start_sec, TIMELINE_MIN_VISIBLE_SEC)
-        x_fraction = (float(x) - label_width) / timeline_width
-        x_fraction = max(0.0, min(x_fraction, 1.0))
-        return self.timeline_view_start_sec + x_fraction * visible_duration
-
-    def _on_timeline_mousewheel(self, event: Any) -> str:
-        if not self.current_plan:
-            return "break"
-        if getattr(event, "num", None) == 4:
-            zoom_factor = TIMELINE_ZOOM_IN_FACTOR
-        elif getattr(event, "num", None) == 5:
-            zoom_factor = TIMELINE_ZOOM_OUT_FACTOR
-        else:
-            event_delta = int(getattr(event, "delta", 0))
-            if event_delta == 0:
-                return "break"
-            zoom_factor = TIMELINE_ZOOM_IN_FACTOR if event_delta > 0 else TIMELINE_ZOOM_OUT_FACTOR
-        anchor_sec = self._timeline_x_to_sec(getattr(event, "x", 0))
-        self.timeline_view_start_sec, self.timeline_view_end_sec = zoom_timeline_view(
-            self.timeline_view_start_sec,
-            self.timeline_view_end_sec,
-            self.current_plan.total_duration_sec,
-            anchor_sec,
-            zoom_factor,
-        )
-        self._draw_timeline()
-        self._refresh_timeline_hover(getattr(event, "x", 0), getattr(event, "y", 0))
-        return "break"
-
-    def _on_timeline_pan_start(self, event: Any) -> str:
-        if self.current_plan:
-            self._timeline_pan_last_x = int(getattr(event, "x", 0))
-        return "break"
-
-    def _on_timeline_pan_drag(self, event: Any) -> str:
-        if not self.current_plan or self._timeline_pan_last_x is None:
-            return "break"
-        x = int(getattr(event, "x", 0))
-        _, _, _, timeline_width = self._timeline_geometry()
-        visible_duration = max(self.timeline_view_end_sec - self.timeline_view_start_sec, TIMELINE_MIN_VISIBLE_SEC)
-        delta_sec = ((self._timeline_pan_last_x - x) / timeline_width) * visible_duration
-        self.timeline_view_start_sec, self.timeline_view_end_sec = pan_timeline_view(
-            self.timeline_view_start_sec,
-            self.timeline_view_end_sec,
-            self.current_plan.total_duration_sec,
-            delta_sec,
-        )
-        self._timeline_pan_last_x = x
-        self._draw_timeline()
-        self._refresh_timeline_hover(x, int(getattr(event, "y", 0)))
-        return "break"
-
-    def _on_timeline_pan_end(self, _: Any) -> str:
-        self._timeline_pan_last_x = None
-        return "break"
-
-    def _on_timeline_motion(self, event: Any) -> None:
-        self._refresh_timeline_hover(int(getattr(event, "x", 0)), int(getattr(event, "y", 0)))
-
-    def _on_timeline_leave(self, _: Any) -> None:
-        self.hovered_timeline_segment_order = None
-        self._timeline_pan_last_x = None
-        self._hide_timeline_hover_popup()
-        self._draw_timeline()
-
-    def _refresh_timeline_hover(self, x: int, y: int) -> None:
-        if not self.current_plan:
-            self._hide_timeline_hover_popup()
-            return
-        segment = self._timeline_segment_at_pointer()
-        next_order = segment.order if segment else None
-        if next_order != self.hovered_timeline_segment_order:
-            self.hovered_timeline_segment_order = next_order
-            self._draw_timeline()
-        if segment:
-            self._show_timeline_hover_popup(build_timeline_segment_description(self.current_plan, segment), x, y)
-        else:
-            self._hide_timeline_hover_popup()
-
-    def _timeline_segment_at_pointer(self) -> TimelineSegment | None:
-        for item_id in self.timeline_canvas.find_withtag("current"):
-            segment = self.timeline_segment_items.get(item_id)
-            if segment is not None:
-                return segment
-        return None
-
-    def _show_timeline_hover_popup(self, text: str, x: int, y: int) -> None:
-        if self.timeline_hover_popup is None or not self.timeline_hover_popup.winfo_exists():
-            self.timeline_hover_popup = tk.Toplevel(self.timeline_canvas)
-            self.timeline_hover_popup.wm_overrideredirect(True)
-            self.timeline_hover_label = tk.Label(
-                self.timeline_hover_popup,
-                text=text,
-                justify="left",
-                background=TOOLTIP_BG_COLOR,
-                foreground=TOOLTIP_FG_COLOR,
-                relief="solid",
-                borderwidth=1,
-                padx=8,
-                pady=6,
-                wraplength=420,
-            )
-            self.timeline_hover_label.pack()
-        elif self.timeline_hover_label is not None:
-            self.timeline_hover_label.configure(text=text)
-        root_x = self.timeline_canvas.winfo_rootx() + x + 16
-        root_y = self.timeline_canvas.winfo_rooty() + y + 18
-        self.timeline_hover_popup.wm_geometry(f"+{root_x}+{root_y}")
-
-    def _hide_timeline_hover_popup(self) -> None:
-        if self.timeline_hover_popup is not None:
-            try:
-                self.timeline_hover_popup.destroy()
-            except tk.TclError:
-                pass
-        self.timeline_hover_popup = None
-        self.timeline_hover_label = None
-
-    def _draw_timeline(self) -> None:
-        canvas = self.timeline_canvas
-        canvas.delete("all")
-        self.timeline_segment_items = {}
-        if not self.current_plan:
-            canvas.create_text(24, 24, anchor="nw", text="No preview yet.", fill=DARK_CONSOLE_THEME["muted_fg"])
-            return
-
-        width, label_width, right_margin, timeline_width = self._timeline_geometry()
-        height = max(canvas.winfo_height(), 320)
-        top = 40
-        row_height = 36
-        total_duration = max(self.current_plan.total_duration_sec, 1e-6)
-        self.timeline_view_start_sec, self.timeline_view_end_sec = clamp_timeline_view(
-            self.timeline_view_start_sec,
-            self.timeline_view_end_sec,
-            total_duration,
-        )
-        visible_start = self.timeline_view_start_sec
-        visible_end = self.timeline_view_end_sec
-        visible_duration = max(visible_end - visible_start, TIMELINE_MIN_VISIBLE_SEC)
-
-        canvas.create_text(16, 16, anchor="nw", text=format_duration(visible_start), fill=DARK_CONSOLE_THEME["muted_fg"])
-        canvas.create_text(
-            width / 2,
-            16,
-            text=f"Visible: {format_duration(visible_duration)}",
-            fill=DARK_CONSOLE_THEME["muted_fg"],
-        )
-        canvas.create_text(width - 16, 16, anchor="ne", text=format_duration(visible_end), fill=DARK_CONSOLE_THEME["muted_fg"])
-
-        tracks = [
-            ("rest", "Rest"),
-            ("interblock_pause", "Inter-block"),
-            ("prestim_pause", "Pre"),
-            ("stimulus", "Stimulus"),
-            ("poststim_pause", "Post"),
-        ]
-        stimulus_identity_colors = self._stimulus_identity_color_map()
-        track_y = {kind: top + idx * row_height for idx, (kind, _) in enumerate(tracks)}
-        block_guide_y = top + len(tracks) * row_height + 24
-
-        for kind, label in tracks:
-            y = track_y[kind]
-            canvas.create_text(12, y + 12, anchor="w", text=label, fill=DARK_CONSOLE_THEME["text_fg"])
-            canvas.create_line(label_width, y + 24, width - right_margin, y + 24, fill=DARK_CONSOLE_THEME["grid"])
-
-        for segment in self.current_plan.timeline:
-            if segment.duration_sec <= 0 or segment.kind not in track_y:
-                continue
-            if segment.end_sec < visible_start or segment.start_sec > visible_end:
-                continue
-            clipped_start = max(segment.start_sec, visible_start)
-            clipped_end = min(segment.end_sec, visible_end)
-            x0 = label_width + ((clipped_start - visible_start) / visible_duration) * timeline_width
-            x1 = label_width + ((clipped_end - visible_start) / visible_duration) * timeline_width
-            if x1 - x0 < 2:
-                x1 = x0 + 2
-            y = track_y[segment.kind]
-            color = BASE_TIMELINE_COLORS.get(segment.kind, "#e5e7eb")
-            if segment.kind == "stimulus":
-                color = stimulus_identity_colors.get(segment.stimulus_name, "#fca5a5")
-            outline = DARK_CONSOLE_THEME["hover_outline"] if segment.order == self.hovered_timeline_segment_order else ""
-            width_px = 2 if segment.order == self.hovered_timeline_segment_order else 1
-            item_id = canvas.create_rectangle(
-                x0,
-                y + 6,
-                x1,
-                y + 22,
-                fill=color,
-                outline=outline,
-                width=width_px,
-            )
-            self.timeline_segment_items[item_id] = segment
-            if segment.kind == "stimulus" and (x1 - x0) > 40:
-                canvas.create_text((x0 + x1) / 2, y + 14, text=segment.stimulus_name or segment.label, font=("TkDefaultFont", 8))
-
-        for segment in self.current_plan.timeline:
-            if segment.kind != "trigger":
-                continue
-            if segment.start_sec < visible_start or segment.start_sec > visible_end:
-                continue
-            x = label_width + ((segment.start_sec - visible_start) / visible_duration) * timeline_width
-            canvas.create_line(
-                x,
-                top - 6,
-                x,
-                top + len(tracks) * row_height,
-                fill=DARK_CONSOLE_THEME["trigger"],
-                dash=(3, 3),
-            )
-
-        canvas.create_text(12, block_guide_y, anchor="w", text=TIMELINE_BLOCK_GUIDE_LABEL, fill=DARK_CONSOLE_THEME["text_fg"])
-        canvas.create_line(label_width, block_guide_y, width - right_margin, block_guide_y, fill=DARK_CONSOLE_THEME["grid"])
-        for block, clipped_start, clipped_end in visible_timeline_block_spans(
-            self.current_plan.planned_blocks,
-            visible_start,
-            visible_end,
-        ):
-            x0 = label_width + ((clipped_start - visible_start) / visible_duration) * timeline_width
-            x1 = label_width + ((clipped_end - visible_start) / visible_duration) * timeline_width
-            if x1 - x0 < 2:
-                x1 = x0 + 2
-            color = (
-                DARK_CONSOLE_THEME["baseline_block"]
-                if block.block_kind == "baseline_rest"
-                else DARK_CONSOLE_THEME["stimulus_block"]
-            )
-            canvas.create_line(x0, block_guide_y, x1, block_guide_y, fill=color, width=4)
-            label_x = min(max((x0 + x1) / 2, label_width + 12), width - right_margin - 12)
-            canvas.create_text(
-                label_x,
-                block_guide_y + 12,
-                text=f"B{block.block_num}",
-                fill=color,
-                font=("TkDefaultFont", 8),
-            )
 
     def run_plan(self) -> None:
         print("[dots_gui] Run button handler entered", flush=True)
@@ -1532,61 +1137,6 @@ class DotsGuiApp:
             save_gui_settings(self.remembered_settings)
         except OSError as error:  # only a convenience; the values are saved with the run
             print(f"Warning: the anatomy values could not be remembered: {error}")
-
-
-class DelayedTooltip:
-    def __init__(self, widget: ttk.Label, text: str, delay_ms: int = LABEL_TOOLTIP_DELAY_MS):
-        self.widget = widget
-        self.text = text
-        self.delay_ms = delay_ms
-        self._after_id: str | None = None
-        self._tooltip_window: tk.Toplevel | None = None
-
-        self.widget.bind("<Enter>", self._schedule_show, add="+")
-        self.widget.bind("<Leave>", self._hide, add="+")
-        self.widget.bind("<ButtonPress>", self._hide, add="+")
-        self.widget.bind("<Destroy>", self._hide, add="+")
-
-    def _schedule_show(self, _: Any) -> None:
-        self._cancel_pending()
-        self._after_id = self.widget.after(self.delay_ms, self._show)
-
-    def _show(self) -> None:
-        self._after_id = None
-        if self._tooltip_window is not None or not self.widget.winfo_exists():
-            return
-        x = self.widget.winfo_rootx() + 16
-        y = self.widget.winfo_rooty() + self.widget.winfo_height() + 8
-        tooltip = tk.Toplevel(self.widget)
-        tooltip.wm_overrideredirect(True)
-        tooltip.wm_geometry(f"+{x}+{y}")
-        tooltip.configure(background=TOOLTIP_BG_COLOR)
-        label = tk.Label(
-            tooltip,
-            text=self.text,
-            justify="left",
-            relief="solid",
-            borderwidth=1,
-            wraplength=420,
-            padx=8,
-            pady=6,
-            bg=TOOLTIP_BG_COLOR,
-            fg=TOOLTIP_FG_COLOR,
-            highlightthickness=0,
-        )
-        label.grid(row=0, column=0, sticky="nsew")
-        self._tooltip_window = tooltip
-
-    def _cancel_pending(self) -> None:
-        if self._after_id is not None:
-            self.widget.after_cancel(self._after_id)
-            self._after_id = None
-
-    def _hide(self, _: Any) -> None:
-        self._cancel_pending()
-        if self._tooltip_window is not None:
-            self._tooltip_window.destroy()
-            self._tooltip_window = None
 
 
 def offer_to_copy_left_runs(local_root=run_files.LOCAL_RUNS_DIR):

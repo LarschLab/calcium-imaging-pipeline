@@ -33,6 +33,8 @@ DARK_TTK_STYLE_NAMES = (
     "TLabel",
     "Muted.TLabel",
     "Warning.TLabel",
+    "Total.TLabel",
+    "Root.TFrame",
     "TEntry",
     "TCombobox",
     "TCheckbutton",
@@ -108,6 +110,13 @@ def _style_panels(style):
     style.configure(
         "Warning.TLabel", background=DARK_CONSOLE_THEME["panel_bg"], foreground=DARK_CONSOLE_THEME["accent"]
     )
+    style.configure(
+        "Total.TLabel",
+        background=DARK_CONSOLE_THEME["panel_bg"],
+        foreground=DARK_CONSOLE_THEME["primary"],
+        font=("TkDefaultFont", 22, "bold"),
+    )
+    style.configure("Root.TFrame", background=DARK_CONSOLE_THEME["root_bg"])
 
 
 def _style_inputs(style):
@@ -204,4 +213,9 @@ def _style_buttons(style):
         arrowcolor=DARK_CONSOLE_THEME["primary"],
         lightcolor=DARK_CONSOLE_THEME["border"],
         darkcolor=DARK_CONSOLE_THEME["border"],
+    )
+    style.map(
+        "Vertical.TScrollbar",
+        background=[("disabled", DARK_CONSOLE_THEME["panel_alt_bg"])],
+        arrowcolor=[("disabled", DARK_CONSOLE_THEME["border"])],
     )

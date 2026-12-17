@@ -12,6 +12,19 @@ Append-only handoff log for PsychoPy run scripts, triggers, metadata logging, an
 - Next likely breakpoint:
 - Rerun implications:
 
+## 2026-12-17 - dots GUI update, step 7: main window in the order of work
+- Date and label: 2026-12-17, main window
+- Slice goal: Show everything in the order in which it is used at the rig.
+- What changed:
+  - Order: protocol, fish, orient fish, check responses, microscope and stimulus timing, review. Status, volumes, Quit and Run stay visible at the bottom.
+  - The orientation selector is next to **Orient fish** and nowhere else. The parameter keeps its name and its position in the metadata CSV.
+  - Rarely changed fields are under **Show more settings**. `dots_gui_fields.py` says where each field is shown; fields it does not list appear there automatically.
+  - The timeline has one line instead of five and moved to `review_timeline.py`. Stimulus names are in the tooltip. Tooltips moved to `gui_tooltip.py`.
+  - Remembered fish fields now also survive a protocol change when the preview failed or had not refreshed yet.
+- What remains broken: Nothing known from this slice.
+- Remaining in-slice work: Steps 8 to 10.
+- Rerun implications: None.
+
 ## 2026-12-17 - dots GUI update, step 6: volumes and checklist
 - Date and label: 2026-12-17, volume count with buffer
 - Slice goal: Record the end of every block without missing the next trigger.

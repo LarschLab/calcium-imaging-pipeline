@@ -28,7 +28,9 @@ TRIGGER_PULSE_SEC = 0.05
 # Recorded blocks last 0.32 % longer than planned, because the projector shows about 59.8 instead of
 # 60 frames per second (23 runs from May to December 2026, event logs in 01_raw/2p/metadata)
 PROJECTOR_LAG_FRACTION = 0.0032
-VOLUME_BUFFER_SPARE_SEC = 2.0  # recording goes on this long after the block has ended
+# Recording goes on this long after the block has ended. The 23 measured blocks differ by 0.5 s, so 2 s is
+# enough (requirement C2 in docs/dots-gui-update/spec.md)
+VOLUME_BUFFER_SPARE_SEC = 2.0
 # ScanImage needs time to save a block before it accepts the next trigger. Runs with a gap of 15 s
 # recorded every block (1840 volumes, L989_f05 and L989_f06); shorter gaps are untested
 SHORTEST_TESTED_GAP_SEC = 15.0

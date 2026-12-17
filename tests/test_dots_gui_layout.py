@@ -12,28 +12,25 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "visual_stimulation"))
 
 from dots_gui import (  # noqa: E402
-    BASE_TIMELINE_COLORS,
-    DARK_CONSOLE_THEME,
-    DARK_TTK_STYLE_NAMES,
     DEFAULT_INITIAL_MODE,
-    FORM_GROUP_COLUMNS,
     GUI_SETTINGS_FUNCTIONAL_PARAMS_BY_MODE_KEY,
     GUI_SETTINGS_STIMULI_PARAMS_BY_MODE_KEY,
-    INPUT_GROUP_ROWS,
     DotsGuiApp,
     build_compact_preview_summary,
     build_remembered_gui_settings,
-    build_timeline_segment_description,
-    clamp_timeline_view,
-    compute_legend_grid_positions,
-    compute_group_grid_positions,
-    collect_timeline_stimulus_identities,
     count_unique_presented_stimuli,
     derive_standard_trials_per_block,
     format_field_label,
     load_gui_settings,
-    pan_timeline_view,
     save_gui_settings,
+)
+from gui_theme import DARK_CONSOLE_THEME, DARK_TTK_STYLE_NAMES  # noqa: E402
+from review_timeline import (  # noqa: E402
+    SEGMENT_COLORS,
+    build_timeline_segment_description,
+    clamp_timeline_view,
+    collect_timeline_stimulus_identities,
+    pan_timeline_view,
     visible_timeline_block_spans,
     zoom_timeline_view,
 )
@@ -51,20 +48,6 @@ from dots_protocol import (  # noqa: E402
 
 
 class DotsGuiLayoutTests(unittest.TestCase):
-    def test_group_positions_use_fixed_three_column_row(self) -> None:
-        positions = compute_group_grid_positions(INPUT_GROUP_ROWS, FORM_GROUP_COLUMNS)
-        self.assertEqual(positions["metadata"], (0, 0))
-        self.assertEqual(positions["functional_params"], (0, 1))
-        self.assertEqual(positions["stimuli_params"], (0, 2))
-
-    def test_group_positions_wrap_after_column_count(self) -> None:
-        positions = compute_group_grid_positions(("a", "b", "c", "d"), 3)
-        self.assertEqual(positions["d"], (1, 0))
-
-    def test_group_positions_reject_non_positive_columns(self) -> None:
-        with self.assertRaises(ValueError):
-            compute_group_grid_positions(("metadata",), 0)
-
     def test_standalone_gui_defaults_to_loop_blocks(self) -> None:
         self.assertEqual(DEFAULT_INITIAL_MODE, MODE_LOOP_BLOCKS)
 
@@ -299,16 +282,6 @@ class DotsGuiLayoutTests(unittest.TestCase):
     def test_field_label_fallback_does_not_change_parameter_key(self) -> None:
         self.assertEqual(format_field_label("metadata", "future_field_name"), "future field name")
 
-    def test_legend_positions_wrap_after_entries_per_row(self) -> None:
-        self.assertEqual(
-            compute_legend_grid_positions(6, 4),
-            [(0, 0), (0, 2), (0, 4), (0, 6), (1, 0), (1, 2)],
-        )
-
-    def test_legend_positions_reject_non_positive_entries_per_row(self) -> None:
-        with self.assertRaises(ValueError):
-            compute_legend_grid_positions(1, 0)
-
     def test_timeline_stimulus_identities_use_full_stems(self) -> None:
         timeline = [
             TimelineSegment(order=0, kind="stimulus", start_sec=0, duration_sec=1, label="a", stimulus_name="Ll_RB_trajectory"),
@@ -333,7 +306,7 @@ class DotsGuiLayoutTests(unittest.TestCase):
 
     def test_dark_console_palette_covers_timeline_and_block_guides(self) -> None:
         self.assertEqual(
-            set(BASE_TIMELINE_COLORS),
+            set(SEGMENT_COLORS),
             {"rest", "prestim_pause", "poststim_pause", "interblock_pause"},
         )
         for color_key in (
@@ -695,6 +668,10 @@ class DotsGuiLayoutTests(unittest.TestCase):
         class Canvas:
             def __init__(self) -> None:
                 self.scrolls: list[tuple[int, str]] = []
+
+            def yview(self):
+                """Report that only the upper half is visible."""
+                return (0.0, 0.5)
 
             def yview_scroll(self, delta: int, units: str) -> None:
                 self.scrolls.append((delta, units))
