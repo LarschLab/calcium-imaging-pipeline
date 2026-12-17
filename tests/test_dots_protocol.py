@@ -342,7 +342,7 @@ class DotsProtocolTests(unittest.TestCase):
                 stimuli_dir,
             )
             plan = build_run_plan(MODE_LOOP_BLOCKS, *prepared, load_stimuli_catalog(stimuli_dir, MODE_LOOP_BLOCKS))
-            meta_dir = run_planned_experiment(plan)
+            meta_dir = run_planned_experiment(plan).published_dir
             block_log = pd.read_csv(next(meta_dir.glob("*_block_log.csv"))).set_index("event")["timestamp"]
 
         block_sec = pre_pause_sec + stimulus_sec + post_pause_sec
@@ -416,13 +416,13 @@ class DotsProtocolTests(unittest.TestCase):
             catalog = load_stimuli_catalog(stimuli_dir, MODE_LOOP_STIMULI)
             plan = build_run_plan(MODE_LOOP_STIMULI, metadata, functional, stimuli_params, runtime, catalog)
 
-            meta_dir = run_planned_experiment(plan)
+            meta_dir = run_planned_experiment(plan).published_dir
 
             expected_meta_dir = (
                 Path(runtime["mock_output_root"]) / str(metadata["fish_ID"]) / "01_raw" / "2p" / "metadata"
             )
             self.assertEqual(meta_dir, expected_meta_dir)
-            written_files = {path.name for path in meta_dir.iterdir()}
+            written_files = {path.name for path in meta_dir.glob('*.csv')}
             self.assertTrue(any(name.endswith("_experiment_log.csv") for name in written_files))
             self.assertTrue(any(name.endswith("_block_log.csv") for name in written_files))
             self.assertTrue(any(name.endswith("_trial_sequence.csv") for name in written_files))
@@ -470,11 +470,11 @@ class DotsProtocolTests(unittest.TestCase):
             catalog = load_stimuli_catalog(stimuli_dir, MODE_LOOP_STIMULI)
             plan = build_run_plan(MODE_LOOP_STIMULI, metadata, functional, stimuli_params, runtime, catalog)
 
-            meta_dir = run_planned_experiment(plan)
+            meta_dir = run_planned_experiment(plan).published_dir
 
             expected_meta_dir = Path(runtime["mock_output_root"]) / "L758_f02" / "01_raw" / "2p" / "metadata"
             self.assertEqual(meta_dir, expected_meta_dir)
-            written_files = {path.name for path in meta_dir.iterdir()}
+            written_files = {path.name for path in meta_dir.glob('*.csv')}
             self.assertTrue(any(name.endswith("_fL758_f02_r2_experiment_log.csv") for name in written_files))
             self.assertTrue(any(name.endswith("_fL758_f02_r2_block_log.csv") for name in written_files))
             self.assertTrue(any(name.endswith("_fL758_f02_r2_trial_sequence.csv") for name in written_files))
@@ -510,7 +510,7 @@ class DotsProtocolTests(unittest.TestCase):
                 catalog = load_stimuli_catalog(stimuli_dir, MODE_LOOP_STIMULI)
             plan = build_run_plan(MODE_LOOP_STIMULI, metadata, functional, stimuli_params, runtime, catalog)
 
-            meta_dir = run_planned_experiment(plan)
+            meta_dir = run_planned_experiment(plan).published_dir
             trial_sequence = pd.read_csv(next(path for path in meta_dir.iterdir() if path.name.endswith("_trial_sequence.csv")))
 
             self.assertEqual(plan.trials[0].media_type, "video")
@@ -547,7 +547,7 @@ class DotsProtocolTests(unittest.TestCase):
             catalog = load_stimuli_catalog(stimuli_dir, MODE_LOOP_BLOCKS)
             plan = build_run_plan(MODE_LOOP_BLOCKS, metadata, functional, stimuli_params, runtime, catalog)
 
-            meta_dir = run_planned_experiment(plan)
+            meta_dir = run_planned_experiment(plan).published_dir
             block_log = pd.read_csv(next(path for path in meta_dir.iterdir() if path.name.endswith("_block_log.csv")))
             marker_events = [
                 event

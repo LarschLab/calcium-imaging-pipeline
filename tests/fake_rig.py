@@ -172,13 +172,14 @@ class FakeCircle:
 class FakeDialog:
     """PsychoPy dialog that is accepted without changes."""
 
-    def __init__(self, values, title, sortKeys=True):
+    def __init__(self, values, title, sortKeys=True, fixed=None):
         """Accept the dialog.
 
         Args:
             values (dict): Values shown in the dialog.
             title (str): Dialog title.
             sortKeys (bool): Whether PsychoPy would sort the fields.
+            fixed (list): Fields that cannot be edited.
         """
         self.OK = True
 

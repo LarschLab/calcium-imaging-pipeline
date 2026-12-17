@@ -106,9 +106,9 @@ def record_run(mode, mock_mode=False):
             patch.dict(sys.modules, build_fake_modules(rig)),
             contextlib.redirect_stdout(io.StringIO()),
         ):
-            meta_dir = dots_runner.run_planned_experiment(plan)
+            run = dots_runner.run_planned_experiment(plan)
         rig.close_frames()
-        record = {"actions": rig.actions, "csvs": read_run_csvs(meta_dir)}
+        record = {"actions": rig.actions, "csvs": read_run_csvs(run.published_dir)}
     return record
 
 

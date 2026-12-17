@@ -15,20 +15,20 @@ Use this file when
     - Outputs: in-memory metadata (via scrollable parameter forms) including integer fish session number, selected CSV/MP4 stimulus directory, monitor config, mock-run flags, planned trial order, dynamic `n_trials_per_block` default at two times unique presented stimuli, derived baseline rest duration, derived fish age from remembered birth date, derived functional `framerate`/`n_volumes`, automatic block-duration/frame planning including baseline rest as `B0`, auto-refresh preview timeline with full-stem stimulus identity coloring, manual fish-orientation alignment display, start/stop visual test-bouts launcher that receives the selected fish orientation, pre-run operator checklist
 2. Experiment tree bootstrap
    - Owner region: `visual_stimulation/dots_runner.py` `init_experiment_tree` call and `meta_dir` selection
-   - Output destination: `01_raw/2p/metadata` in the canonical experiment tree
+   - Output destination: `01_raw/2p/metadata` in the canonical experiment tree; stopped and crashed runs go to its `incomplete_runs` subfolder
 3. Stimulus CSV/MP4 loading and trial sequence construction
     - Owner region: `visual_stimulation/dots_protocol.py` stimulus catalog load and run-plan build
     - Outputs: in-memory CSV stimulus tables, MP4 metadata-derived durations, exact trial order, planned schedule rows, planned block rows with `block_kind`, acquisition-window duration, and acquisition frame counts
 4. PsychoPy and Arduino execution loop
-   - Owner region: `visual_stimulation/dots_runner.py` window creation, pin setup, clocks, trial/block loops
+   - Owner region: `visual_stimulation/dots_rig.py` window and pins; `visual_stimulation/dots_runner.py` order of trials, blocks and triggers
    - Behavior: experiment runs start acquisition directly after the GUI pre-run checklist; CSV stimuli render as dot fields; MP4 stimuli play via PsychoPy `MovieStim`; block-based runs trigger acquisition for baseline `B0` and each stimulus block, with an inter-block pause after `B0` and between stimulus blocks
-   - Outputs: event logs held in memory until finalization
+   - Outputs: plan and settings saved on the rig PC before the first trigger; event logs saved there in every pause of at least 0.5 s
 4a. Mock execution loop
-   - Owner region: `visual_stimulation/dots_runner.py` mock backend
+   - Owner region: `MockRig` in `visual_stimulation/dots_rig.py`; the sequence is the same code as for hardware
    - Behavior: no PsychoPy window, no Arduino access, deterministic simulated timestamps
    - Outputs: same CSV artifacts as a hardware run, written under the canonical tree rooted at the selected mock output directory
 5. Finalization and log writing
-    - Owner region: `visual_stimulation/dots_runner.py` save/output block
+    - Owner region: `visual_stimulation/run_files.py` run name, local files in `~/.calcium_imaging_pipeline/runs/<run>/`, copy to the data drive, recovery of runs left behind; `dots_runner.py` builds the tables
     - Outputs: experiment log CSV, block log CSV, trial sequence CSV, planned schedule CSV, planned blocks CSV, metadata CSV; session 2+ filenames add `_r<session>` before the artifact suffix while staying under the base fish metadata folder
 6. Post-run anatomy append
    - Owner region: `visual_stimulation/dots_runner.py` follow-up dialogs after the first metadata write

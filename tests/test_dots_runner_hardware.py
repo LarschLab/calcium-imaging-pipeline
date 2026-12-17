@@ -7,21 +7,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import pandas as pd
-
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "visual_stimulation"))
 
 from dots_protocol import DotsRunPlan, MODE_LOOP_STIMULI, STIMULUS_MEDIA_VIDEO, StimulusSpec, get_mode_defaults  # noqa: E402
-from dots_runner import (  # noqa: E402
-    _append_post_run_metadata,
-    _present_stimulus,
-    _pulse_pin,
-    _run_hardware_experiment,
-    _setup_trigger_pins,
-    run_planned_experiment,
-)
+from dots_rig import HardwareRig, open_trigger_pins, pulse_pin  # noqa: E402
+from dots_runner import run_planned_experiment  # noqa: E402
 
 
 class DotsRunnerHardwareTests(unittest.TestCase):
@@ -36,7 +28,7 @@ class DotsRunnerHardwareTests(unittest.TestCase):
             plan = self._minimal_plan(tmpdir)
             with self._fake_modules(FailingArduino, state):
                 with self.assertRaisesRegex(RuntimeError, "COM3.*not started"):
-                    _run_hardware_experiment(plan)
+                    run_planned_experiment(plan)
 
         self.assertEqual(state["windows"], 0)
 
@@ -55,7 +47,7 @@ class DotsRunnerHardwareTests(unittest.TestCase):
 
         with self._fake_pyfirmata(PinFailArduino):
             with self.assertRaisesRegex(RuntimeError, "COM3.*not started"):
-                _setup_trigger_pins(self._runtime())
+                open_trigger_pins(self._runtime())
 
         self.assertEqual(state["exits"], 1)
 
@@ -79,7 +71,7 @@ class DotsRunnerHardwareTests(unittest.TestCase):
 
         with self._fake_pyfirmata(WriteFailArduino):
             with self.assertRaisesRegex(RuntimeError, "COM3.*not started"):
-                _setup_trigger_pins(self._runtime())
+                open_trigger_pins(self._runtime())
 
         self.assertEqual(state["writes"], 1)
         self.assertEqual(state["exits"], 1)
@@ -99,51 +91,9 @@ class DotsRunnerHardwareTests(unittest.TestCase):
         def wait(duration_sec: float) -> None:
             events.append(("wait", duration_sec))
 
-        _pulse_pin(Pin(), 0.05, wait)
+        pulse_pin(Pin(), 0.05, wait)
 
         self.assertEqual(events, [("write", 1), ("wait", 0.05), ("write", 0)])
-
-    def test_hardware_runner_prints_setup_and_b0_diagnostics(self) -> None:
-        state: dict[str, int] = {"windows": 0, "pin_writes": 0}
-
-        class Pin:
-            def write(self, _: int) -> None:
-                state["pin_writes"] += 1
-
-        class Arduino:
-            def __init__(self, _: str) -> None:
-                pass
-
-            def get_pin(self, _: str) -> Pin:
-                return Pin()
-
-            def exit(self) -> None:
-                pass
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            plan = self._minimal_plan(tmpdir)
-            with (
-                self._fake_modules(Arduino, state),
-                patch("dots_runner._append_post_run_metadata"),
-                patch("builtins.print") as print_mock,
-            ):
-                run_planned_experiment(plan)
-
-        messages = [call.args[0] for call in print_mock.call_args_list]
-        expected = [
-            "[dots_runner] run_planned_experiment entered: mode=loop_stimuli branch=hardware",
-            "[dots_runner] hardware runner entered",
-            f"[dots_runner] metadata directory resolved: {Path(tmpdir) / 'Tester' / 'F001' / '01_raw' / '2p' / 'metadata'}",
-            "[dots_runner] Arduino trigger pins initialized",
-            "[dots_runner] PsychoPy window created",
-            "[dots_runner] B0 acquisition trigger pulse starting",
-            "[dots_runner] B0 acquisition trigger pulse finished",
-            "[dots_runner] final output save starting",
-            "[dots_runner] final output save finished",
-        ]
-        for message in expected:
-            self.assertIn(message, messages)
-        self.assertGreaterEqual(state["pin_writes"], 4)
 
     def test_present_video_stimulus_draws_movie_frames(self) -> None:
         events: list[str] = []
@@ -176,100 +126,12 @@ class DotsRunnerHardwareTests(unittest.TestCase):
             media_type=STIMULUS_MEDIA_VIDEO,
         )
 
-        _present_stimulus(
-            Window(),
-            visual,
-            [],
-            stimulus,
-            False,
-            "fixed",
-            0.2,
-            None,
-            [],
-            [],
-            None,
-            None,
-            0.05,
-            lambda _: None,
-            0,
-            0,
-            "stim_video",
-            False,
-        )
+        rig = HardwareRig.__new__(HardwareRig)  # only the parts that play a video
+        rig.win = Window()
+        rig.visual = visual
+        rig.show_stimulus(stimulus, "fixed", 0.2)
 
         self.assertEqual(events, ["movie:stim_video.mp4:pix:False", "draw", "flip", "draw", "flip"])
-
-    def test_post_run_metadata_opens_metadata_and_anatomy_dialogs(self) -> None:
-        dialog_titles: list[str] = []
-        psychopy = types.ModuleType("psychopy")
-        core = types.ModuleType("psychopy.core")
-        gui = types.ModuleType("psychopy.gui")
-
-        class Dialog:
-            def __init__(self, _: dict[str, object], title: str, sortKeys: bool = False) -> None:
-                dialog_titles.append(title)
-                self.OK = True
-
-        def quit_() -> None:
-            raise AssertionError("core.quit should not be called when dialogs are accepted")
-
-        gui.DlgFromDict = Dialog
-        core.quit = quit_
-        psychopy.core = core
-        psychopy.gui = gui
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            meta_dir = Path(tmpdir)
-            plan = self._minimal_plan(tmpdir)
-            with patch.dict(sys.modules, {"psychopy": psychopy, "psychopy.core": core, "psychopy.gui": gui}):
-                _append_post_run_metadata(
-                    meta_dir,
-                    "2026-04-30-1200",
-                    dict(plan.metadata),
-                    {},
-                    {},
-                    plan.runtime,
-                    plan,
-                )
-
-            metadata_file = meta_dir / "2026-04-30-1200_fF001_metadata.csv"
-            metadata_map = dict(zip(pd.read_csv(metadata_file)["parameter"], pd.read_csv(metadata_file)["value"]))
-
-        self.assertEqual(dialog_titles, ["Metadata", "Anatomy"])
-        self.assertEqual(str(metadata_map["fish_died"]).lower(), "false")
-        self.assertEqual(int(metadata_map["frames_per_slice_anatomy"]), 90)
-
-    def test_post_run_metadata_session_two_uses_session_suffix(self) -> None:
-        psychopy = types.ModuleType("psychopy")
-        core = types.ModuleType("psychopy.core")
-        gui = types.ModuleType("psychopy.gui")
-
-        class Dialog:
-            def __init__(self, _: dict[str, object], title: str, sortKeys: bool = False) -> None:
-                self.OK = True
-
-        gui.DlgFromDict = Dialog
-        core.quit = lambda: None
-        psychopy.core = core
-        psychopy.gui = gui
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            meta_dir = Path(tmpdir)
-            plan = self._minimal_plan(tmpdir)
-            plan.metadata["session"] = 2
-            with patch.dict(sys.modules, {"psychopy": psychopy, "psychopy.core": core, "psychopy.gui": gui}):
-                _append_post_run_metadata(
-                    meta_dir,
-                    "2026-04-30-1200",
-                    dict(plan.metadata),
-                    {},
-                    {},
-                    plan.runtime,
-                    plan,
-                )
-
-            self.assertTrue((meta_dir / "2026-04-30-1200_fF001_r2_metadata.csv").exists())
-            self.assertFalse((meta_dir / "2026-04-30-1200_fF001_metadata.csv").exists())
 
     def _minimal_plan(self, output_root: str) -> DotsRunPlan:
         return DotsRunPlan(

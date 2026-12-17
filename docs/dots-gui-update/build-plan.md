@@ -27,7 +27,8 @@ New and changed code follows Matilde's rules from step 2 on. Step 10 covers only
 | File in `visual_stimulation/` | Purpose |
 |---|---|
 | `dots_protocol.py` | Plan, plus volume and buffer calculation |
-| `dots_runner.py` | Stimuli and triggers; saves locally |
+| `dots_runner.py` | Order of stimuli and triggers; saves locally |
+| `dots_rig.py` (new) | Projector and trigger pins, and a mock of both, so hardware and mock runs share one sequence |
 | `run_files.py` (new) | Run names, local folder, copy to the NAS |
 | `run_process.py` (new) | Start, follow and stop the stimulus process |
 | `timeline_view.py` (new) | Timeline drawing shared by test and experiment |
@@ -63,9 +64,9 @@ Danin decided on 2026-12-17 to do all rig checks once, after step 10, and to kee
 
 | Step | Commit | Tests | Codex | Open points |
 |---|---|---|---|---|
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
+| 1 | 802335a | 166 pass | met | |
+| 2 | a2f801c, 6482570 | five deliberate changes are all caught | two gaps in the reference, fixed | |
+| 3 | this commit | 184 pass, same pins, frames and logs | 3 real findings fixed | Try again and warnings come with step 5 |
 | 4 | | | | |
 | 5 | | | | |
 | 6 | | | | |
@@ -81,4 +82,6 @@ Danin decided on 2026-12-17 to do all rig checks once, after step 10, and to kee
 |---|---|---|
 | Spec review, 2026-12-17 | Drop the restyle of untouched code (step 10) | Danin asked for it and agreed to it as a separate step |
 | Spec review | Stop before the next trigger if a local save fails | Ending a fish recording is worse than a late log. The run continues and reports it (A4) |
+| Step 3 | Lock the metadata file on the NAS between check and replace | The gap is milliseconds, and only a person editing that file at that moment is affected |
+| Step 3 | Keep the position of `fish_died` in the metadata CSV | Parameters are looked up by name. Order is not part of the format |
 | Spec review | Check the projector with an external sensor | Kept as a fallback only (section G) |

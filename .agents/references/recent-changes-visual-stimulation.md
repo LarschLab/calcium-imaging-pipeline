@@ -12,6 +12,19 @@ Append-only handoff log for PsychoPy run scripts, triggers, metadata logging, an
 - Next likely breakpoint:
 - Rerun implications:
 
+## 2026-12-17 - dots GUI update, step 3: run data
+- Date and label: 2026-12-17, protect run data
+- Slice goal: Never lose, mix up or overwrite the files of a run.
+- What changed:
+  - New `run_files.py`: run name from the start time (with seconds if taken), files on the rig PC first, copy to the data drive at the end, `run.json` record, recovery of runs left behind when the GUI starts.
+  - `dots_runner.py` saves the plan before the first trigger and the event log in every pause of at least 0.5 s. Errors no longer lose the log.
+  - New `dots_rig.py`: projector and pins (`HardwareRig`) and a mock (`MockRig`). Hardware and mock runs now share one sequence of events.
+  - Metadata has `run_status`. Stopped and crashed runs go to `metadata/incomplete_runs/` (added to `init_experiment_tree`).
+  - The fish ID and session can no longer be edited after a run.
+- What remains broken: Nothing known from this slice. Not yet run on the rig.
+- Remaining in-slice work: Steps 4 to 10.
+- Rerun implications: None. The time in file names is now the start of the run, before it was the end.
+
 ## 2026-12-17 - dots GUI update, steps 1 and 2
 - Date and label: 2026-12-17, merge of `main` and reference recording
 - Slice goal: Start the update specified in `docs/dots-gui-update/spec.md` from Matilde's current `main`, with a record of today's behaviour to compare against.

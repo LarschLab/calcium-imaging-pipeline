@@ -840,10 +840,6 @@
      "<repo>/visual_stimulation/sample_stimuli/dots_mock"
     ],
     [
-     "fish_died",
-     "False"
-    ],
-    [
      "dots_mode",
      "loop_stimuli"
     ],
@@ -878,6 +874,10 @@
     [
      "mock_mode",
      "False"
+    ],
+    [
+     "run_status",
+     "complete"
     ],
     [
      "pre_stim_resting_sec",
@@ -953,6 +953,10 @@
     ],
     [
      "motion_correction",
+     "False"
+    ],
+    [
+     "fish_died",
      "False"
     ],
     [
@@ -2358,10 +2362,6 @@
      "<repo>/visual_stimulation/sample_stimuli/dots_mock"
     ],
     [
-     "fish_died",
-     "False"
-    ],
-    [
      "dots_mode",
      "loop_blocks"
     ],
@@ -2396,6 +2396,10 @@
     [
      "mock_mode",
      "False"
+    ],
+    [
+     "run_status",
+     "complete"
     ],
     [
      "pre_stim_resting_sec",
@@ -2471,6 +2475,10 @@
     ],
     [
      "motion_correction",
+     "False"
+    ],
+    [
+     "fish_died",
      "False"
     ],
     [
@@ -3994,10 +4002,6 @@
      "<repo>/visual_stimulation/sample_stimuli/dots_mock"
     ],
     [
-     "fish_died",
-     "False"
-    ],
-    [
      "dots_mode",
      "continuous_session"
     ],
@@ -4032,6 +4036,10 @@
     [
      "mock_mode",
      "False"
+    ],
+    [
+     "run_status",
+     "complete"
     ],
     [
      "pre_stim_resting_sec",
@@ -4111,6 +4119,10 @@
     ],
     [
      "motion_correction",
+     "False"
+    ],
+    [
+     "fish_died",
      "False"
     ],
     [
@@ -5398,10 +5410,6 @@
      "<repo>/visual_stimulation/sample_stimuli/dots_mock"
     ],
     [
-     "fish_died",
-     "False"
-    ],
-    [
      "dots_mode",
      "loop_stimuli"
     ],
@@ -5436,6 +5444,10 @@
     [
      "mock_mode",
      "True"
+    ],
+    [
+     "run_status",
+     "complete"
     ],
     [
      "pre_stim_resting_sec",
@@ -5511,6 +5523,10 @@
     ],
     [
      "motion_correction",
+     "False"
+    ],
+    [
+     "fish_died",
      "False"
     ],
     [
@@ -6648,10 +6664,6 @@
      "<repo>/visual_stimulation/sample_stimuli/dots_mock"
     ],
     [
-     "fish_died",
-     "False"
-    ],
-    [
      "dots_mode",
      "loop_blocks"
     ],
@@ -6686,6 +6698,10 @@
     [
      "mock_mode",
      "True"
+    ],
+    [
+     "run_status",
+     "complete"
     ],
     [
      "pre_stim_resting_sec",
@@ -6761,6 +6777,10 @@
     ],
     [
      "motion_correction",
+     "False"
+    ],
+    [
+     "fish_died",
      "False"
     ],
     [
@@ -8016,10 +8036,6 @@
      "<repo>/visual_stimulation/sample_stimuli/dots_mock"
     ],
     [
-     "fish_died",
-     "False"
-    ],
-    [
      "dots_mode",
      "continuous_session"
     ],
@@ -8054,6 +8070,10 @@
     [
      "mock_mode",
      "True"
+    ],
+    [
+     "run_status",
+     "complete"
     ],
     [
      "pre_stim_resting_sec",
@@ -8133,6 +8153,10 @@
     ],
     [
      "motion_correction",
+     "False"
+    ],
+    [
+     "fish_died",
      "False"
     ],
     [

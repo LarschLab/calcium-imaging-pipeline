@@ -4,6 +4,7 @@ import sys
 import unittest
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 from unittest.mock import patch
 
 
@@ -96,10 +97,11 @@ class DotsGuiLayoutTests(unittest.TestCase):
 
     def test_run_plan_prints_diagnostics_around_runner_call(self) -> None:
         app = self._fake_app_for_run(mock_mode=False)
+        run_record = SimpleNamespace(stem="run1", published_dir=Path("/tmp/meta"))
 
         with (
             patch("dots_gui.PreRunChecklistDialog", return_value=type("Checklist", (), {"accepted": True})()),
-            patch("dots_gui.run_planned_experiment", return_value=Path("/tmp/meta")),
+            patch("dots_gui.run_planned_experiment", return_value=run_record),
             patch("dots_gui.show_fish_alignment") as alignment_mock,
             patch("dots_gui.messagebox.showinfo"),
             patch("builtins.print") as print_mock,
@@ -111,7 +113,7 @@ class DotsGuiLayoutTests(unittest.TestCase):
         self.assertIn("[dots_gui] Pre-run checklist accepted", messages)
         self.assertIn("[dots_gui] GUI withdrawn", messages)
         self.assertIn("[dots_gui] Calling run_planned_experiment()", messages)
-        self.assertIn("[dots_gui] run_planned_experiment() returned: /tmp/meta", messages)
+        self.assertIn("[dots_gui] run_planned_experiment() returned: run1", messages)
         alignment_mock.assert_not_called()
 
     def test_run_plan_prints_diagnostics_when_runner_raises(self) -> None:

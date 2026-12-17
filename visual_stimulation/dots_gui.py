@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import colorsys
+import datetime as dt
 import json
 import random
 import subprocess
@@ -32,6 +33,7 @@ from dots_protocol import (
     summarize_plan,
 )
 from dots_runner import run_planned_experiment
+import run_files
 from line_fish_alignment import show_fish_alignment
 
 
@@ -1569,8 +1571,8 @@ class DotsGuiApp:
         print("[dots_gui] GUI withdrawn", flush=True)
         try:
             print("[dots_gui] Calling run_planned_experiment()", flush=True)
-            meta_dir = run_planned_experiment(self.current_plan)
-            print(f"[dots_gui] run_planned_experiment() returned: {meta_dir}", flush=True)
+            run_record = run_planned_experiment(self.current_plan)
+            print(f"[dots_gui] run_planned_experiment() returned: {run_record.stem}", flush=True)
         except Exception as exc:
             print(f"[dots_gui] run_planned_experiment() raised: {exc}", flush=True)
             self.root.deiconify()
@@ -1578,7 +1580,14 @@ class DotsGuiApp:
             self.status_var.set(f"Run failed: {exc}")
             return
 
-        messagebox.showinfo("Run complete", f"Logs saved to:\n{meta_dir}")
+        if run_record.published_dir is None:
+            messagebox.showwarning(
+                "Run not copied",
+                f"The run was not copied to the data drive. All files are on this PC in:\n{run_record.local_dir}\n\n"
+                "The GUI offers to copy them the next time it starts.",
+            )
+        else:
+            messagebox.showinfo("Run complete", f"Logs saved to:\n{run_record.published_dir}")
         self.root.destroy()
 
 
@@ -1691,10 +1700,39 @@ class DelayedTooltip:
             self._tooltip_window = None
 
 
+def offer_to_copy_left_runs(local_root=run_files.LOCAL_RUNS_DIR):
+    """Offer to copy runs that are still only on this PC, for example after a crash.
+
+    Args:
+        local_root (Path): Folder with all local runs.
+    """
+    left_runs = []
+    for record in run_files.find_unpublished_runs(local_root):
+        is_ended = not run_files.may_be_running(record, dt.datetime.now()) or messagebox.askyesno(
+            "Is this experiment still running?",
+            f"{record.stem}\n\nThis run never reported its end. It was planned to last until at most "
+            f"{record.latest_end.replace('T', ' ')}.\n\nHas it ended?",
+        )
+        if is_ended:
+            left_runs.append(record)
+    if not left_runs:
+        return
+    run_names = "\n".join(record.stem for record in left_runs)
+    question = f"These runs are not, or not fully, on the data drive:\n\n{run_names}\n\nCopy them now?"
+    if not messagebox.askyesno("Runs to copy", question):
+        return
+    for record in left_runs:
+        try:
+            run_files.recover_run(record)
+        except OSError as error:
+            messagebox.showwarning("Run not copied", f"{record.stem}\n\n{error}\n\nThe files stay in {record.local_dir}")
+
+
 def launch_dots_gui(initial_mode: str) -> None:
     root = tk.Tk()
     app = DotsGuiApp(root, initial_mode=initial_mode)
     del app
+    root.after_idle(offer_to_copy_left_runs)
     root.mainloop()
 
 

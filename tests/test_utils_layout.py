@@ -11,6 +11,7 @@ def test_init_experiment_tree_uses_current_confocal_layout(tmp_path):
         "01_raw/2p/anatomy",
         "01_raw/2p/functional",
         "01_raw/2p/metadata",
+        "01_raw/2p/metadata/incomplete_runs",
         "02_reg/00_preprocessing/2p_anatomy",
         "02_reg/00_preprocessing/2p_functional/01_individualPlanes",
         "02_reg/00_preprocessing/2p_functional/02_motionCorrected",
