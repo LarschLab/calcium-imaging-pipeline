@@ -469,147 +469,147 @@
     ],
     [
      "B0_start",
-     "0.05"
+     "0.050000"
     ],
     [
      "B0_prestim0_pause",
-     "0.05"
+     "0.050000"
     ],
     [
      "B0_acq_start_stim0",
-     "1.1000000000000012"
+     "1.100000"
     ],
     [
      "B0_stim0_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
-     "1.1500000000000012"
+     "1.150000"
     ],
     [
      "B0_stim0_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv_loom_start",
-     "1.1833333333333345"
+     "1.183333"
     ],
     [
      "B0_poststim0_pause",
-     "1.350000000000001"
+     "1.350000"
     ],
     [
      "B0_prestim1_pause",
-     "3.349999999999994"
+     "3.350000"
     ],
     [
      "B0_acq_start_stim1",
-     "4.399999999999991"
+     "4.400000"
     ],
     [
      "B0_stim1_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
-     "4.44999999999999"
+     "4.450000"
     ],
     [
      "B0_poststim1_pause",
-     "4.59999999999999"
+     "4.600000"
     ],
     [
      "B0_prestim2_pause",
-     "6.599999999999983"
+     "6.600000"
     ],
     [
      "B0_acq_start_stim2",
-     "7.649999999999979"
+     "7.650000"
     ],
     [
      "B0_stim2_<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
-     "7.699999999999979"
+     "7.700000"
     ],
     [
      "B0_poststim2_pause",
-     "23.96666666666659"
+     "23.966667"
     ],
     [
      "B0_prestim3_pause",
-     "25.966666666666477"
+     "25.966667"
     ],
     [
      "B0_acq_start_stim3",
-     "27.01666666666642"
+     "27.016667"
     ],
     [
      "B0_stim3_<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
-     "27.06666666666642"
+     "27.066667"
     ],
     [
      "B0_poststim3_pause",
-     "43.33333333333216"
+     "43.333333"
     ],
     [
      "B0_prestim4_pause",
-     "45.33333333333205"
+     "45.333333"
     ],
     [
      "B0_acq_start_stim4",
-     "46.38333333333199"
+     "46.383333"
     ],
     [
      "B0_stim4_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
-     "46.43333333333199"
+     "46.433333"
     ],
     [
      "B0_stim4_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv_loom_start",
-     "46.46666666666532"
+     "46.466667"
     ],
     [
      "B0_poststim4_pause",
-     "46.633333333331976"
+     "46.633333"
     ],
     [
      "B0_prestim5_pause",
-     "48.63333333333186"
+     "48.633333"
     ],
     [
      "B0_acq_start_stim5",
-     "49.6833333333318"
+     "49.683333"
     ],
     [
      "B0_stim5_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
-     "49.7333333333318"
+     "49.733333"
     ],
     [
      "B0_poststim5_pause",
-     "49.88333333333179"
+     "49.883333"
     ],
     [
      "B0_prestim6_pause",
-     "51.88333333333168"
+     "51.883333"
     ],
     [
      "B0_acq_start_stim6",
-     "52.93333333333162"
+     "52.933333"
     ],
     [
      "B0_stim6_<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
-     "52.983333333331615"
+     "52.983333"
     ],
     [
      "B0_poststim6_pause",
-     "69.24999999999736"
+     "69.250000"
     ],
     [
      "B0_prestim7_pause",
-     "71.24999999999724"
+     "71.250000"
     ],
     [
      "B0_acq_start_stim7",
-     "72.29999999999718"
+     "72.300000"
     ],
     [
      "B0_stim7_<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
-     "72.34999999999718"
+     "72.350000"
     ],
     [
      "B0_poststim7_pause",
-     "88.61666666666292"
+     "88.616667"
     ],
     [
      "B0_end",
-     "90.61666666666281"
+     "90.616667"
     ]
    ],
    "experiment_log": [
@@ -619,147 +619,147 @@
     ],
     [
      "B0_start",
-     "0.05"
+     "0.050000"
     ],
     [
      "B0_prestim0_pause",
-     "0.05"
+     "0.050000"
     ],
     [
      "B0_acq_start_stim0",
-     "1.1000000000000012"
+     "1.100000"
     ],
     [
      "B0_stim0_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
-     "1.1500000000000012"
+     "1.150000"
     ],
     [
      "B0_stim0_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv_loom_start",
-     "1.1833333333333345"
+     "1.183333"
     ],
     [
      "B0_poststim0_pause",
-     "1.350000000000001"
+     "1.350000"
     ],
     [
      "B0_prestim1_pause",
-     "3.349999999999994"
+     "3.350000"
     ],
     [
      "B0_acq_start_stim1",
-     "4.399999999999991"
+     "4.400000"
     ],
     [
      "B0_stim1_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
-     "4.44999999999999"
+     "4.450000"
     ],
     [
      "B0_poststim1_pause",
-     "4.59999999999999"
+     "4.600000"
     ],
     [
      "B0_prestim2_pause",
-     "6.599999999999983"
+     "6.600000"
     ],
     [
      "B0_acq_start_stim2",
-     "7.649999999999979"
+     "7.650000"
     ],
     [
      "B0_stim2_<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
-     "7.699999999999979"
+     "7.700000"
     ],
     [
      "B0_poststim2_pause",
-     "23.96666666666659"
+     "23.966667"
     ],
     [
      "B0_prestim3_pause",
-     "25.966666666666477"
+     "25.966667"
     ],
     [
      "B0_acq_start_stim3",
-     "27.01666666666642"
+     "27.016667"
     ],
     [
      "B0_stim3_<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
-     "27.06666666666642"
+     "27.066667"
     ],
     [
      "B0_poststim3_pause",
-     "43.33333333333216"
+     "43.333333"
     ],
     [
      "B0_prestim4_pause",
-     "45.33333333333205"
+     "45.333333"
     ],
     [
      "B0_acq_start_stim4",
-     "46.38333333333199"
+     "46.383333"
     ],
     [
      "B0_stim4_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
-     "46.43333333333199"
+     "46.433333"
     ],
     [
      "B0_stim4_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv_loom_start",
-     "46.46666666666532"
+     "46.466667"
     ],
     [
      "B0_poststim4_pause",
-     "46.633333333331976"
+     "46.633333"
     ],
     [
      "B0_prestim5_pause",
-     "48.63333333333186"
+     "48.633333"
     ],
     [
      "B0_acq_start_stim5",
-     "49.6833333333318"
+     "49.683333"
     ],
     [
      "B0_stim5_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
-     "49.7333333333318"
+     "49.733333"
     ],
     [
      "B0_poststim5_pause",
-     "49.88333333333179"
+     "49.883333"
     ],
     [
      "B0_prestim6_pause",
-     "51.88333333333168"
+     "51.883333"
     ],
     [
      "B0_acq_start_stim6",
-     "52.93333333333162"
+     "52.933333"
     ],
     [
      "B0_stim6_<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
-     "52.983333333331615"
+     "52.983333"
     ],
     [
      "B0_poststim6_pause",
-     "69.24999999999736"
+     "69.250000"
     ],
     [
      "B0_prestim7_pause",
-     "71.24999999999724"
+     "71.250000"
     ],
     [
      "B0_acq_start_stim7",
-     "72.29999999999718"
+     "72.300000"
     ],
     [
      "B0_stim7_<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
-     "72.34999999999718"
+     "72.350000"
     ],
     [
      "B0_poststim7_pause",
-     "88.61666666666292"
+     "88.616667"
     ],
     [
      "B0_end",
-     "90.61666666666281"
+     "90.616667"
     ]
    ],
    "metadata": [
@@ -2019,131 +2019,131 @@
     ],
     [
      "B0_start",
-     "0.0"
+     "0.000000"
     ],
     [
      "B0_end",
-     "44.63333333333208"
+     "44.633333"
     ],
     [
      "B0_interblock_pause",
-     "44.63333333333208"
+     "44.633333"
     ],
     [
      "B1_start",
-     "0.0"
+     "0.000000"
     ],
     [
      "B1_prestim0_pause",
-     "0.0"
+     "0.000000"
     ],
     [
      "B1_stim0_stim2",
-     "0.9999999999999432"
+     "1.000000"
     ],
     [
      "B1_poststim0_pause",
-     "1.0999999999999375"
+     "1.100000"
     ],
     [
      "B1_prestim1_pause",
-     "3.099999999999824"
+     "3.100000"
     ],
     [
      "B1_stim1_LeConti_trajectory",
-     "4.099999999999767"
+     "4.100000"
     ],
     [
      "B1_poststim1_pause",
-     "20.31666666666552"
+     "20.316667"
     ],
     [
      "B1_prestim2_pause",
-     "22.316666666665405"
+     "22.316667"
     ],
     [
      "B1_stim2_LeB_control_trajectory",
-     "23.31666666666535"
+     "23.316667"
     ],
     [
      "B1_poststim2_pause",
-     "39.53333333333109"
+     "39.533333"
     ],
     [
      "B1_prestim3_pause",
-     "41.53333333333098"
+     "41.533333"
     ],
     [
      "B1_stim3_stim1",
-     "42.53333333333092"
+     "42.533333"
     ],
     [
      "B1_poststim3_pause",
-     "42.63333333333092"
+     "42.633333"
     ],
     [
      "B1_end",
-     "44.6333333333308"
+     "44.633333"
     ],
     [
      "B1_interblock_pause",
-     "44.6333333333308"
+     "44.633333"
     ],
     [
      "B2_start",
-     "0.0"
+     "0.000000"
     ],
     [
      "B2_prestim4_pause",
-     "0.0"
+     "0.000000"
     ],
     [
      "B2_stim4_LeConti_trajectory",
-     "0.9999999999999432"
+     "1.000000"
     ],
     [
      "B2_poststim4_pause",
-     "17.216666666665688"
+     "17.216667"
     ],
     [
      "B2_prestim5_pause",
-     "19.216666666665574"
+     "19.216667"
     ],
     [
      "B2_stim5_stim1",
-     "20.216666666665517"
+     "20.216667"
     ],
     [
      "B2_poststim5_pause",
-     "20.316666666665512"
+     "20.316667"
     ],
     [
      "B2_prestim6_pause",
-     "22.316666666665398"
+     "22.316667"
     ],
     [
      "B2_stim6_stim2",
-     "23.31666666666534"
+     "23.316667"
     ],
     [
      "B2_poststim6_pause",
-     "23.416666666665336"
+     "23.416667"
     ],
     [
      "B2_prestim7_pause",
-     "25.416666666665222"
+     "25.416667"
     ],
     [
      "B2_stim7_LeB_control_trajectory",
-     "26.416666666665165"
+     "26.416667"
     ],
     [
      "B2_poststim7_pause",
-     "42.633333333339465"
+     "42.633333"
     ],
     [
      "B2_end",
-     "44.63333333334106"
+     "44.633333"
     ]
    ],
    "experiment_log": [
@@ -2153,131 +2153,131 @@
     ],
     [
      "B0_start",
-     "0.05"
+     "0.050000"
     ],
     [
      "B0_end",
-     "44.68333333333208"
+     "44.683333"
     ],
     [
      "B0_interblock_pause",
-     "44.68333333333208"
+     "44.683333"
     ],
     [
      "B1_start",
-     "47.733333333331906"
+     "47.733333"
     ],
     [
      "B1_prestim0_pause",
-     "47.733333333331906"
+     "47.733333"
     ],
     [
      "B1_stim0_stim2",
-     "48.73333333333185"
+     "48.733333"
     ],
     [
      "B1_poststim0_pause",
-     "48.833333333331844"
+     "48.833333"
     ],
     [
      "B1_prestim1_pause",
-     "50.83333333333173"
+     "50.833333"
     ],
     [
      "B1_stim1_LeConti_trajectory",
-     "51.83333333333167"
+     "51.833333"
     ],
     [
      "B1_poststim1_pause",
-     "68.04999999999742"
+     "68.050000"
     ],
     [
      "B1_prestim2_pause",
-     "70.04999999999731"
+     "70.050000"
     ],
     [
      "B1_stim2_LeB_control_trajectory",
-     "71.04999999999725"
+     "71.050000"
     ],
     [
      "B1_poststim2_pause",
-     "87.266666666663"
+     "87.266667"
     ],
     [
      "B1_prestim3_pause",
-     "89.26666666666289"
+     "89.266667"
     ],
     [
      "B1_stim3_stim1",
-     "90.26666666666283"
+     "90.266667"
     ],
     [
      "B1_poststim3_pause",
-     "90.36666666666282"
+     "90.366667"
     ],
     [
      "B1_end",
-     "92.36666666666271"
+     "92.366667"
     ],
     [
      "B1_interblock_pause",
-     "92.36666666666271"
+     "92.366667"
     ],
     [
      "B2_start",
-     "95.41666666666254"
+     "95.416667"
     ],
     [
      "B2_prestim4_pause",
-     "95.41666666666254"
+     "95.416667"
     ],
     [
      "B2_stim4_LeConti_trajectory",
-     "96.41666666666248"
+     "96.416667"
     ],
     [
      "B2_poststim4_pause",
-     "112.63333333332822"
+     "112.633333"
     ],
     [
      "B2_prestim5_pause",
-     "114.63333333332811"
+     "114.633333"
     ],
     [
      "B2_stim5_stim1",
-     "115.63333333332805"
+     "115.633333"
     ],
     [
      "B2_poststim5_pause",
-     "115.73333333332805"
+     "115.733333"
     ],
     [
      "B2_prestim6_pause",
-     "117.73333333332793"
+     "117.733333"
     ],
     [
      "B2_stim6_stim2",
-     "118.73333333332788"
+     "118.733333"
     ],
     [
      "B2_poststim6_pause",
-     "118.83333333332787"
+     "118.833333"
     ],
     [
      "B2_prestim7_pause",
-     "120.83333333332776"
+     "120.833333"
     ],
     [
      "B2_stim7_LeB_control_trajectory",
-     "121.8333333333277"
+     "121.833333"
     ],
     [
      "B2_poststim7_pause",
-     "138.050000000002"
+     "138.050000"
     ],
     [
      "B2_end",
-     "140.0500000000036"
+     "140.050000"
     ]
    ],
    "metadata": [
@@ -3655,131 +3655,131 @@
     ],
     [
      "B0_start",
-     "0.0"
+     "0.000000"
     ],
     [
      "B0_end",
-     "44.63333333333208"
+     "44.633333"
     ],
     [
      "B0_interblock_pause",
-     "44.63333333333208"
+     "44.633333"
     ],
     [
      "B1_start",
-     "0.0"
+     "0.000000"
     ],
     [
      "B1_prestim0_pause",
-     "0.0"
+     "0.000000"
     ],
     [
      "B1_stim0_stim2",
-     "0.9999999999999432"
+     "1.000000"
     ],
     [
      "B1_poststim0_pause",
-     "1.0999999999999375"
+     "1.100000"
     ],
     [
      "B1_prestim1_pause",
-     "3.099999999999824"
+     "3.100000"
     ],
     [
      "B1_stim1_LeConti_trajectory",
-     "4.099999999999767"
+     "4.100000"
     ],
     [
      "B1_poststim1_pause",
-     "20.31666666666552"
+     "20.316667"
     ],
     [
      "B1_prestim2_pause",
-     "22.316666666665405"
+     "22.316667"
     ],
     [
      "B1_stim2_LeB_control_trajectory",
-     "23.31666666666535"
+     "23.316667"
     ],
     [
      "B1_poststim2_pause",
-     "39.53333333333109"
+     "39.533333"
     ],
     [
      "B1_prestim3_pause",
-     "41.53333333333098"
+     "41.533333"
     ],
     [
      "B1_stim3_stim1",
-     "42.53333333333092"
+     "42.533333"
     ],
     [
      "B1_poststim3_pause",
-     "42.63333333333092"
+     "42.633333"
     ],
     [
      "B1_end",
-     "44.6333333333308"
+     "44.633333"
     ],
     [
      "B1_interblock_pause",
-     "44.6333333333308"
+     "44.633333"
     ],
     [
      "B2_start",
-     "0.0"
+     "0.000000"
     ],
     [
      "B2_prestim4_pause",
-     "0.0"
+     "0.000000"
     ],
     [
      "B2_stim4_LeConti_trajectory",
-     "0.9999999999999432"
+     "1.000000"
     ],
     [
      "B2_poststim4_pause",
-     "17.216666666665688"
+     "17.216667"
     ],
     [
      "B2_prestim5_pause",
-     "19.216666666665574"
+     "19.216667"
     ],
     [
      "B2_stim5_stim1",
-     "20.216666666665517"
+     "20.216667"
     ],
     [
      "B2_poststim5_pause",
-     "20.316666666665512"
+     "20.316667"
     ],
     [
      "B2_prestim6_pause",
-     "22.316666666665398"
+     "22.316667"
     ],
     [
      "B2_stim6_stim2",
-     "23.31666666666534"
+     "23.316667"
     ],
     [
      "B2_poststim6_pause",
-     "23.416666666665336"
+     "23.416667"
     ],
     [
      "B2_prestim7_pause",
-     "25.416666666665222"
+     "25.416667"
     ],
     [
      "B2_stim7_LeB_control_trajectory",
-     "26.416666666665165"
+     "26.416667"
     ],
     [
      "B2_poststim7_pause",
-     "42.633333333339465"
+     "42.633333"
     ],
     [
      "B2_end",
-     "44.63333333334106"
+     "44.633333"
     ]
    ],
    "experiment_log": [
@@ -3789,131 +3789,131 @@
     ],
     [
      "B0_start",
-     "0.05"
+     "0.050000"
     ],
     [
      "B0_end",
-     "44.68333333333208"
+     "44.683333"
     ],
     [
      "B0_interblock_pause",
-     "44.68333333333208"
+     "44.683333"
     ],
     [
      "B1_start",
-     "47.733333333331906"
+     "47.733333"
     ],
     [
      "B1_prestim0_pause",
-     "47.733333333331906"
+     "47.733333"
     ],
     [
      "B1_stim0_stim2",
-     "48.73333333333185"
+     "48.733333"
     ],
     [
      "B1_poststim0_pause",
-     "48.833333333331844"
+     "48.833333"
     ],
     [
      "B1_prestim1_pause",
-     "50.83333333333173"
+     "50.833333"
     ],
     [
      "B1_stim1_LeConti_trajectory",
-     "51.83333333333167"
+     "51.833333"
     ],
     [
      "B1_poststim1_pause",
-     "68.04999999999742"
+     "68.050000"
     ],
     [
      "B1_prestim2_pause",
-     "70.04999999999731"
+     "70.050000"
     ],
     [
      "B1_stim2_LeB_control_trajectory",
-     "71.04999999999725"
+     "71.050000"
     ],
     [
      "B1_poststim2_pause",
-     "87.266666666663"
+     "87.266667"
     ],
     [
      "B1_prestim3_pause",
-     "89.26666666666289"
+     "89.266667"
     ],
     [
      "B1_stim3_stim1",
-     "90.26666666666283"
+     "90.266667"
     ],
     [
      "B1_poststim3_pause",
-     "90.36666666666282"
+     "90.366667"
     ],
     [
      "B1_end",
-     "92.36666666666271"
+     "92.366667"
     ],
     [
      "B1_interblock_pause",
-     "92.36666666666271"
+     "92.366667"
     ],
     [
      "B2_start",
-     "95.41666666666254"
+     "95.416667"
     ],
     [
      "B2_prestim4_pause",
-     "95.41666666666254"
+     "95.416667"
     ],
     [
      "B2_stim4_LeConti_trajectory",
-     "96.41666666666248"
+     "96.416667"
     ],
     [
      "B2_poststim4_pause",
-     "112.63333333332822"
+     "112.633333"
     ],
     [
      "B2_prestim5_pause",
-     "114.63333333332811"
+     "114.633333"
     ],
     [
      "B2_stim5_stim1",
-     "115.63333333332805"
+     "115.633333"
     ],
     [
      "B2_poststim5_pause",
-     "115.73333333332805"
+     "115.733333"
     ],
     [
      "B2_prestim6_pause",
-     "117.73333333332793"
+     "117.733333"
     ],
     [
      "B2_stim6_stim2",
-     "118.73333333332788"
+     "118.733333"
     ],
     [
      "B2_poststim6_pause",
-     "118.83333333332787"
+     "118.833333"
     ],
     [
      "B2_prestim7_pause",
-     "120.83333333332776"
+     "120.833333"
     ],
     [
      "B2_stim7_LeB_control_trajectory",
-     "121.8333333333277"
+     "121.833333"
     ],
     [
      "B2_poststim7_pause",
-     "138.050000000002"
+     "138.050000"
     ],
     [
      "B2_end",
-     "140.0500000000036"
+     "140.050000"
     ]
    ],
    "metadata": [
@@ -4032,6 +4032,4028 @@
     [
      "mock_mode",
      "False"
+    ],
+    [
+     "pre_stim_resting_sec",
+     "44.63333333333333"
+    ],
+    [
+     "pre_stim_pause_sec",
+     "1.0"
+    ],
+    [
+     "post_stim_pause_sec",
+     "2.0"
+    ],
+    [
+     "inter_block_pause_sec",
+     "3.0"
+    ],
+    [
+     "n_trials_per_block",
+     "4"
+    ],
+    [
+     "n_rep_stim",
+     "2"
+    ],
+    [
+     "dot_radius_cm",
+     "0.2"
+    ],
+    [
+     "max_n_dots",
+     "6"
+    ],
+    [
+     "mode",
+     "linear"
+    ],
+    [
+     "n_frames",
+     "3"
+    ],
+    [
+     "n_slices",
+     "5"
+    ],
+    [
+     "n_volumes",
+     "270"
+    ],
+    [
+     "step_size",
+     "10"
+    ],
+    [
+     "framerate",
+     "2.0"
+    ],
+    [
+     "AOM_mW",
+     "32"
+    ],
+    [
+     "ETL_start",
+     "-20"
+    ],
+    [
+     "pump_speed",
+     "0"
+    ],
+    [
+     "volume_flyback",
+     "0"
+    ],
+    [
+     "frame_flyback",
+     "0"
+    ],
+    [
+     "motion_correction",
+     "False"
+    ],
+    [
+     "frames_per_slice_anatomy",
+     "90"
+    ],
+    [
+     "step_size_um_anatomy",
+     "2"
+    ],
+    [
+     "wavelenght_anatomy",
+     "850"
+    ],
+    [
+     "AOM_anatomy",
+     "57"
+    ]
+   ],
+   "planned_blocks": [
+    [
+     "mode",
+     "block_num",
+     "block_kind",
+     "trial_indices",
+     "start_sec",
+     "end_sec",
+     "duration_sec",
+     "acquisition_frame_count"
+    ],
+    [
+     "continuous_session",
+     "0",
+     "baseline_rest",
+     "",
+     "0.0",
+     "44.633333",
+     "44.633333",
+     "90"
+    ],
+    [
+     "continuous_session",
+     "1",
+     "stimulus_block",
+     "0, 1, 2, 3",
+     "47.633333",
+     "92.266667",
+     "44.633333",
+     "90"
+    ],
+    [
+     "continuous_session",
+     "2",
+     "stimulus_block",
+     "4, 5, 6, 7",
+     "95.266667",
+     "139.9",
+     "44.633333",
+     "90"
+    ]
+   ],
+   "planned_schedule": [
+    [
+     "mode",
+     "order",
+     "kind",
+     "label",
+     "start_sec",
+     "duration_sec",
+     "end_sec",
+     "trial_index",
+     "block_num",
+     "stimulus_key",
+     "stimulus_name",
+     "stimulus_path"
+    ],
+    [
+     "continuous_session",
+     "0",
+     "trigger",
+     "B0_start",
+     "0.0",
+     "0.0",
+     "0.0",
+     "",
+     "0",
+     "",
+     "",
+     ""
+    ],
+    [
+     "continuous_session",
+     "1",
+     "rest",
+     "Baseline rest",
+     "0.0",
+     "44.633333",
+     "44.633333",
+     "",
+     "0",
+     "",
+     "",
+     ""
+    ],
+    [
+     "continuous_session",
+     "2",
+     "trigger",
+     "B0_end",
+     "44.633333",
+     "0.0",
+     "44.633333",
+     "",
+     "0",
+     "",
+     "",
+     ""
+    ],
+    [
+     "continuous_session",
+     "3",
+     "interblock_pause",
+     "Block 0 pause",
+     "44.633333",
+     "3.0",
+     "47.633333",
+     "",
+     "0",
+     "",
+     "",
+     ""
+    ],
+    [
+     "continuous_session",
+     "4",
+     "trigger",
+     "B1_start",
+     "47.633333",
+     "0.0",
+     "47.633333",
+     "",
+     "1",
+     "",
+     "",
+     ""
+    ],
+    [
+     "continuous_session",
+     "5",
+     "prestim_pause",
+     "Trial 1 pre-pause",
+     "47.633333",
+     "1.0",
+     "48.633333",
+     "0.0",
+     "1",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "continuous_session",
+     "6",
+     "trigger",
+     "B1_acq_start_stim0",
+     "48.633333",
+     "0.0",
+     "48.633333",
+     "0.0",
+     "1",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "continuous_session",
+     "7",
+     "trigger",
+     "B1_aux_pulse_stim0",
+     "48.633333",
+     "0.0",
+     "48.633333",
+     "0.0",
+     "1",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "continuous_session",
+     "8",
+     "stimulus",
+     "stim2",
+     "48.633333",
+     "0.1",
+     "48.733333",
+     "0.0",
+     "1",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "continuous_session",
+     "9",
+     "trigger",
+     "B1_aux_pulse_end_stim0",
+     "48.733333",
+     "0.0",
+     "48.733333",
+     "0.0",
+     "1",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "continuous_session",
+     "10",
+     "poststim_pause",
+     "Trial 1 post-pause",
+     "48.733333",
+     "2.0",
+     "50.733333",
+     "0.0",
+     "1",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "continuous_session",
+     "11",
+     "prestim_pause",
+     "Trial 2 pre-pause",
+     "50.733333",
+     "1.0",
+     "51.733333",
+     "1.0",
+     "1",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "12",
+     "trigger",
+     "B1_acq_start_stim1",
+     "51.733333",
+     "0.0",
+     "51.733333",
+     "1.0",
+     "1",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "13",
+     "trigger",
+     "B1_aux_pulse_stim1",
+     "51.733333",
+     "0.0",
+     "51.733333",
+     "1.0",
+     "1",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "14",
+     "stimulus",
+     "LeConti_trajectory",
+     "51.733333",
+     "16.216667",
+     "67.95",
+     "1.0",
+     "1",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "15",
+     "trigger",
+     "B1_aux_pulse_end_stim1",
+     "67.95",
+     "0.0",
+     "67.95",
+     "1.0",
+     "1",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "16",
+     "poststim_pause",
+     "Trial 2 post-pause",
+     "67.95",
+     "2.0",
+     "69.95",
+     "1.0",
+     "1",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "17",
+     "prestim_pause",
+     "Trial 3 pre-pause",
+     "69.95",
+     "1.0",
+     "70.95",
+     "2.0",
+     "1",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "18",
+     "trigger",
+     "B1_acq_start_stim2",
+     "70.95",
+     "0.0",
+     "70.95",
+     "2.0",
+     "1",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "19",
+     "trigger",
+     "B1_aux_pulse_stim2",
+     "70.95",
+     "0.0",
+     "70.95",
+     "2.0",
+     "1",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "20",
+     "stimulus",
+     "LeB_control_trajectory",
+     "70.95",
+     "16.216667",
+     "87.166667",
+     "2.0",
+     "1",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "21",
+     "trigger",
+     "B1_aux_pulse_end_stim2",
+     "87.166667",
+     "0.0",
+     "87.166667",
+     "2.0",
+     "1",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "22",
+     "poststim_pause",
+     "Trial 3 post-pause",
+     "87.166667",
+     "2.0",
+     "89.166667",
+     "2.0",
+     "1",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "23",
+     "prestim_pause",
+     "Trial 4 pre-pause",
+     "89.166667",
+     "1.0",
+     "90.166667",
+     "3.0",
+     "1",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "continuous_session",
+     "24",
+     "trigger",
+     "B1_acq_start_stim3",
+     "90.166667",
+     "0.0",
+     "90.166667",
+     "3.0",
+     "1",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "continuous_session",
+     "25",
+     "trigger",
+     "B1_aux_pulse_stim3",
+     "90.166667",
+     "0.0",
+     "90.166667",
+     "3.0",
+     "1",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "continuous_session",
+     "26",
+     "stimulus",
+     "stim1",
+     "90.166667",
+     "0.1",
+     "90.266667",
+     "3.0",
+     "1",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "continuous_session",
+     "27",
+     "trigger",
+     "B1_aux_pulse_end_stim3",
+     "90.266667",
+     "0.0",
+     "90.266667",
+     "3.0",
+     "1",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "continuous_session",
+     "28",
+     "poststim_pause",
+     "Trial 4 post-pause",
+     "90.266667",
+     "2.0",
+     "92.266667",
+     "3.0",
+     "1",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "continuous_session",
+     "29",
+     "trigger",
+     "B1_end",
+     "92.266667",
+     "0.0",
+     "92.266667",
+     "",
+     "1",
+     "",
+     "",
+     ""
+    ],
+    [
+     "continuous_session",
+     "30",
+     "interblock_pause",
+     "Block 1 pause",
+     "92.266667",
+     "3.0",
+     "95.266667",
+     "",
+     "1",
+     "",
+     "",
+     ""
+    ],
+    [
+     "continuous_session",
+     "31",
+     "trigger",
+     "B2_start",
+     "95.266667",
+     "0.0",
+     "95.266667",
+     "",
+     "2",
+     "",
+     "",
+     ""
+    ],
+    [
+     "continuous_session",
+     "32",
+     "prestim_pause",
+     "Trial 5 pre-pause",
+     "95.266667",
+     "1.0",
+     "96.266667",
+     "4.0",
+     "2",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "33",
+     "trigger",
+     "B2_acq_start_stim4",
+     "96.266667",
+     "0.0",
+     "96.266667",
+     "4.0",
+     "2",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "34",
+     "trigger",
+     "B2_aux_pulse_stim4",
+     "96.266667",
+     "0.0",
+     "96.266667",
+     "4.0",
+     "2",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "35",
+     "stimulus",
+     "LeConti_trajectory",
+     "96.266667",
+     "16.216667",
+     "112.483333",
+     "4.0",
+     "2",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "36",
+     "trigger",
+     "B2_aux_pulse_end_stim4",
+     "112.483333",
+     "0.0",
+     "112.483333",
+     "4.0",
+     "2",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "37",
+     "poststim_pause",
+     "Trial 5 post-pause",
+     "112.483333",
+     "2.0",
+     "114.483333",
+     "4.0",
+     "2",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "38",
+     "prestim_pause",
+     "Trial 6 pre-pause",
+     "114.483333",
+     "1.0",
+     "115.483333",
+     "5.0",
+     "2",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "continuous_session",
+     "39",
+     "trigger",
+     "B2_acq_start_stim5",
+     "115.483333",
+     "0.0",
+     "115.483333",
+     "5.0",
+     "2",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "continuous_session",
+     "40",
+     "trigger",
+     "B2_aux_pulse_stim5",
+     "115.483333",
+     "0.0",
+     "115.483333",
+     "5.0",
+     "2",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "continuous_session",
+     "41",
+     "stimulus",
+     "stim1",
+     "115.483333",
+     "0.1",
+     "115.583333",
+     "5.0",
+     "2",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "continuous_session",
+     "42",
+     "trigger",
+     "B2_aux_pulse_end_stim5",
+     "115.583333",
+     "0.0",
+     "115.583333",
+     "5.0",
+     "2",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "continuous_session",
+     "43",
+     "poststim_pause",
+     "Trial 6 post-pause",
+     "115.583333",
+     "2.0",
+     "117.583333",
+     "5.0",
+     "2",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "continuous_session",
+     "44",
+     "prestim_pause",
+     "Trial 7 pre-pause",
+     "117.583333",
+     "1.0",
+     "118.583333",
+     "6.0",
+     "2",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "continuous_session",
+     "45",
+     "trigger",
+     "B2_acq_start_stim6",
+     "118.583333",
+     "0.0",
+     "118.583333",
+     "6.0",
+     "2",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "continuous_session",
+     "46",
+     "trigger",
+     "B2_aux_pulse_stim6",
+     "118.583333",
+     "0.0",
+     "118.583333",
+     "6.0",
+     "2",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "continuous_session",
+     "47",
+     "stimulus",
+     "stim2",
+     "118.583333",
+     "0.1",
+     "118.683333",
+     "6.0",
+     "2",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "continuous_session",
+     "48",
+     "trigger",
+     "B2_aux_pulse_end_stim6",
+     "118.683333",
+     "0.0",
+     "118.683333",
+     "6.0",
+     "2",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "continuous_session",
+     "49",
+     "poststim_pause",
+     "Trial 7 post-pause",
+     "118.683333",
+     "2.0",
+     "120.683333",
+     "6.0",
+     "2",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "continuous_session",
+     "50",
+     "prestim_pause",
+     "Trial 8 pre-pause",
+     "120.683333",
+     "1.0",
+     "121.683333",
+     "7.0",
+     "2",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "51",
+     "trigger",
+     "B2_acq_start_stim7",
+     "121.683333",
+     "0.0",
+     "121.683333",
+     "7.0",
+     "2",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "52",
+     "trigger",
+     "B2_aux_pulse_stim7",
+     "121.683333",
+     "0.0",
+     "121.683333",
+     "7.0",
+     "2",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "53",
+     "stimulus",
+     "LeB_control_trajectory",
+     "121.683333",
+     "16.216667",
+     "137.9",
+     "7.0",
+     "2",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "54",
+     "trigger",
+     "B2_aux_pulse_end_stim7",
+     "137.9",
+     "0.0",
+     "137.9",
+     "7.0",
+     "2",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "55",
+     "poststim_pause",
+     "Trial 8 post-pause",
+     "137.9",
+     "2.0",
+     "139.9",
+     "7.0",
+     "2",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "continuous_session",
+     "56",
+     "trigger",
+     "B2_end",
+     "139.9",
+     "0.0",
+     "139.9",
+     "",
+     "2",
+     "",
+     "",
+     ""
+    ]
+   ],
+   "trial_sequence": [
+    [
+     "stimulus"
+    ],
+    [
+     "stim2"
+    ],
+    [
+     "LeConti_trajectory"
+    ],
+    [
+     "LeB_control_trajectory"
+    ],
+    [
+     "stim1"
+    ],
+    [
+     "LeConti_trajectory"
+    ],
+    [
+     "stim1"
+    ],
+    [
+     "stim2"
+    ],
+    [
+     "LeB_control_trajectory"
+    ]
+   ]
+  }
+ },
+ "mock loop_stimuli": {
+  "actions": [],
+  "csvs": {
+   "block_log": [
+    [
+     "event",
+     "timestamp"
+    ],
+    [
+     "B0_start",
+     "0.000000"
+    ],
+    [
+     "B0_prestim0_pause",
+     "0.000000"
+    ],
+    [
+     "B0_acq_start_stim0",
+     "1.000000"
+    ],
+    [
+     "B0_stim0_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
+     "1.000000"
+    ],
+    [
+     "B0_stim0_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv_loom_start",
+     "1.033333"
+    ],
+    [
+     "B0_poststim0_pause",
+     "1.100000"
+    ],
+    [
+     "B0_prestim1_pause",
+     "3.100000"
+    ],
+    [
+     "B0_acq_start_stim1",
+     "4.100000"
+    ],
+    [
+     "B0_stim1_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
+     "4.100000"
+    ],
+    [
+     "B0_poststim1_pause",
+     "4.200000"
+    ],
+    [
+     "B0_prestim2_pause",
+     "6.200000"
+    ],
+    [
+     "B0_acq_start_stim2",
+     "7.200000"
+    ],
+    [
+     "B0_stim2_<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
+     "7.200000"
+    ],
+    [
+     "B0_poststim2_pause",
+     "23.416667"
+    ],
+    [
+     "B0_prestim3_pause",
+     "25.416667"
+    ],
+    [
+     "B0_acq_start_stim3",
+     "26.416667"
+    ],
+    [
+     "B0_stim3_<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
+     "26.416667"
+    ],
+    [
+     "B0_poststim3_pause",
+     "42.633333"
+    ],
+    [
+     "B0_prestim4_pause",
+     "44.633333"
+    ],
+    [
+     "B0_acq_start_stim4",
+     "45.633333"
+    ],
+    [
+     "B0_stim4_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
+     "45.633333"
+    ],
+    [
+     "B0_stim4_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv_loom_start",
+     "45.666667"
+    ],
+    [
+     "B0_poststim4_pause",
+     "45.733333"
+    ],
+    [
+     "B0_prestim5_pause",
+     "47.733333"
+    ],
+    [
+     "B0_acq_start_stim5",
+     "48.733333"
+    ],
+    [
+     "B0_stim5_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
+     "48.733333"
+    ],
+    [
+     "B0_poststim5_pause",
+     "48.833333"
+    ],
+    [
+     "B0_prestim6_pause",
+     "50.833333"
+    ],
+    [
+     "B0_acq_start_stim6",
+     "51.833333"
+    ],
+    [
+     "B0_stim6_<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
+     "51.833333"
+    ],
+    [
+     "B0_poststim6_pause",
+     "68.050000"
+    ],
+    [
+     "B0_prestim7_pause",
+     "70.050000"
+    ],
+    [
+     "B0_acq_start_stim7",
+     "71.050000"
+    ],
+    [
+     "B0_stim7_<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
+     "71.050000"
+    ],
+    [
+     "B0_poststim7_pause",
+     "87.266667"
+    ],
+    [
+     "B0_end",
+     "89.266667"
+    ]
+   ],
+   "experiment_log": [
+    [
+     "event",
+     "timestamp"
+    ],
+    [
+     "B0_start",
+     "0.000000"
+    ],
+    [
+     "B0_prestim0_pause",
+     "0.000000"
+    ],
+    [
+     "B0_acq_start_stim0",
+     "1.000000"
+    ],
+    [
+     "B0_stim0_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
+     "1.000000"
+    ],
+    [
+     "B0_stim0_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv_loom_start",
+     "1.033333"
+    ],
+    [
+     "B0_poststim0_pause",
+     "1.100000"
+    ],
+    [
+     "B0_prestim1_pause",
+     "3.100000"
+    ],
+    [
+     "B0_acq_start_stim1",
+     "4.100000"
+    ],
+    [
+     "B0_stim1_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
+     "4.100000"
+    ],
+    [
+     "B0_poststim1_pause",
+     "4.200000"
+    ],
+    [
+     "B0_prestim2_pause",
+     "6.200000"
+    ],
+    [
+     "B0_acq_start_stim2",
+     "7.200000"
+    ],
+    [
+     "B0_stim2_<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
+     "7.200000"
+    ],
+    [
+     "B0_poststim2_pause",
+     "23.416667"
+    ],
+    [
+     "B0_prestim3_pause",
+     "25.416667"
+    ],
+    [
+     "B0_acq_start_stim3",
+     "26.416667"
+    ],
+    [
+     "B0_stim3_<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
+     "26.416667"
+    ],
+    [
+     "B0_poststim3_pause",
+     "42.633333"
+    ],
+    [
+     "B0_prestim4_pause",
+     "44.633333"
+    ],
+    [
+     "B0_acq_start_stim4",
+     "45.633333"
+    ],
+    [
+     "B0_stim4_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
+     "45.633333"
+    ],
+    [
+     "B0_stim4_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv_loom_start",
+     "45.666667"
+    ],
+    [
+     "B0_poststim4_pause",
+     "45.733333"
+    ],
+    [
+     "B0_prestim5_pause",
+     "47.733333"
+    ],
+    [
+     "B0_acq_start_stim5",
+     "48.733333"
+    ],
+    [
+     "B0_stim5_<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
+     "48.733333"
+    ],
+    [
+     "B0_poststim5_pause",
+     "48.833333"
+    ],
+    [
+     "B0_prestim6_pause",
+     "50.833333"
+    ],
+    [
+     "B0_acq_start_stim6",
+     "51.833333"
+    ],
+    [
+     "B0_stim6_<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
+     "51.833333"
+    ],
+    [
+     "B0_poststim6_pause",
+     "68.050000"
+    ],
+    [
+     "B0_prestim7_pause",
+     "70.050000"
+    ],
+    [
+     "B0_acq_start_stim7",
+     "71.050000"
+    ],
+    [
+     "B0_stim7_<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
+     "71.050000"
+    ],
+    [
+     "B0_poststim7_pause",
+     "87.266667"
+    ],
+    [
+     "B0_end",
+     "89.266667"
+    ]
+   ],
+   "metadata": [
+    [
+     "parameter",
+     "value"
+    ],
+    [
+     "experiment_name",
+     "social_buffering"
+    ],
+    [
+     "experimenter",
+     "Lukas"
+    ],
+    [
+     "experiment_date",
+     "2026-01-01-1200"
+    ],
+    [
+     "fish_ID",
+     "X000_f01"
+    ],
+    [
+     "session",
+     "1"
+    ],
+    [
+     "fish_birth",
+     ""
+    ],
+    [
+     "fish_age_dpf",
+     ""
+    ],
+    [
+     "genotype",
+     "huc:H2B-GCamp6s"
+    ],
+    [
+     "size",
+     "medium"
+    ],
+    [
+     "time_embedding",
+     ""
+    ],
+    [
+     "fish_orientation",
+     "bottom-left"
+    ],
+    [
+     "respond_to_omr",
+     "True"
+    ],
+    [
+     "respond_to_vibrations",
+     "True"
+    ],
+    [
+     "respond_to_bouts",
+     "False"
+    ],
+    [
+     "embedding_comments",
+     ""
+    ],
+    [
+     "projector_LED_current",
+     "30"
+    ],
+    [
+     "general_comments",
+     ""
+    ],
+    [
+     "path_to_stimuli",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock"
+    ],
+    [
+     "fish_died",
+     "False"
+    ],
+    [
+     "dots_mode",
+     "loop_stimuli"
+    ],
+    [
+     "planned_total_duration_sec",
+     "89.266667"
+    ],
+    [
+     "planned_total_trials",
+     "8"
+    ],
+    [
+     "planned_block_count",
+     "1"
+    ],
+    [
+     "planned_block_durations_sec",
+     "89.266667"
+    ],
+    [
+     "planned_block_frame_counts",
+     "179"
+    ],
+    [
+     "planned_total_acquisition_frames",
+     "179"
+    ],
+    [
+     "planned_order_locked",
+     "True"
+    ],
+    [
+     "mock_mode",
+     "True"
+    ],
+    [
+     "pre_stim_resting_sec",
+     "0"
+    ],
+    [
+     "pre_stim_pause_sec",
+     "1.0"
+    ],
+    [
+     "post_stim_pause_sec",
+     "2.0"
+    ],
+    [
+     "inter_block_pause_sec",
+     "3.0"
+    ],
+    [
+     "n_trials_per_block",
+     "4"
+    ],
+    [
+     "n_rep_stim",
+     "2"
+    ],
+    [
+     "max_n_dots",
+     "5"
+    ],
+    [
+     "mode",
+     "resonant"
+    ],
+    [
+     "n_frames",
+     "3"
+    ],
+    [
+     "n_slices",
+     "5"
+    ],
+    [
+     "n_volumes",
+     "179"
+    ],
+    [
+     "step_size",
+     "10"
+    ],
+    [
+     "framerate",
+     "2.0"
+    ],
+    [
+     "AOM_mW",
+     "24"
+    ],
+    [
+     "ETL_start",
+     "-20"
+    ],
+    [
+     "pump_speed",
+     "0"
+    ],
+    [
+     "volume_flyback",
+     "0"
+    ],
+    [
+     "frame_flyback",
+     "0"
+    ],
+    [
+     "motion_correction",
+     "False"
+    ],
+    [
+     "frames_per_slice_anatomy",
+     "90"
+    ],
+    [
+     "step_size_um_anatomy",
+     "2"
+    ],
+    [
+     "wavelenght_anatomy",
+     "850"
+    ],
+    [
+     "AOM_anatomy",
+     "57"
+    ]
+   ],
+   "planned_blocks": [
+    [
+     "mode",
+     "block_num",
+     "block_kind",
+     "trial_indices",
+     "start_sec",
+     "end_sec",
+     "duration_sec",
+     "acquisition_frame_count"
+    ],
+    [
+     "loop_stimuli",
+     "0",
+     "stimulus_block",
+     "0, 1, 2, 3, 4, 5, 6, 7",
+     "0.0",
+     "89.266667",
+     "89.266667",
+     "179"
+    ]
+   ],
+   "planned_schedule": [
+    [
+     "mode",
+     "order",
+     "kind",
+     "label",
+     "start_sec",
+     "duration_sec",
+     "end_sec",
+     "trial_index",
+     "block_num",
+     "stimulus_key",
+     "stimulus_name",
+     "stimulus_path"
+    ],
+    [
+     "loop_stimuli",
+     "0",
+     "trigger",
+     "B0_start",
+     "0.0",
+     "0.0",
+     "0.0",
+     "",
+     "0",
+     "",
+     "",
+     ""
+    ],
+    [
+     "loop_stimuli",
+     "1",
+     "prestim_pause",
+     "Trial 1 pre-pause",
+     "0.0",
+     "1.0",
+     "1.0",
+     "0.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_stimuli",
+     "2",
+     "trigger",
+     "B0_acq_start_stim0",
+     "1.0",
+     "0.0",
+     "1.0",
+     "0.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_stimuli",
+     "3",
+     "trigger",
+     "B0_aux_pulse_stim0",
+     "1.0",
+     "0.0",
+     "1.0",
+     "0.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_stimuli",
+     "4",
+     "stimulus",
+     "stim1",
+     "1.0",
+     "0.1",
+     "1.1",
+     "0.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_stimuli",
+     "5",
+     "trigger",
+     "B0_aux_pulse_end_stim0",
+     "1.1",
+     "0.0",
+     "1.1",
+     "0.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_stimuli",
+     "6",
+     "poststim_pause",
+     "Trial 1 post-pause",
+     "1.1",
+     "2.0",
+     "3.1",
+     "0.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_stimuli",
+     "7",
+     "prestim_pause",
+     "Trial 2 pre-pause",
+     "3.1",
+     "1.0",
+     "4.1",
+     "1.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_stimuli",
+     "8",
+     "trigger",
+     "B0_acq_start_stim1",
+     "4.1",
+     "0.0",
+     "4.1",
+     "1.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_stimuli",
+     "9",
+     "trigger",
+     "B0_aux_pulse_stim1",
+     "4.1",
+     "0.0",
+     "4.1",
+     "1.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_stimuli",
+     "10",
+     "stimulus",
+     "stim2",
+     "4.1",
+     "0.1",
+     "4.2",
+     "1.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_stimuli",
+     "11",
+     "trigger",
+     "B0_aux_pulse_end_stim1",
+     "4.2",
+     "0.0",
+     "4.2",
+     "1.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_stimuli",
+     "12",
+     "poststim_pause",
+     "Trial 2 post-pause",
+     "4.2",
+     "2.0",
+     "6.2",
+     "1.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_stimuli",
+     "13",
+     "prestim_pause",
+     "Trial 3 pre-pause",
+     "6.2",
+     "1.0",
+     "7.2",
+     "2.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "14",
+     "trigger",
+     "B0_acq_start_stim2",
+     "7.2",
+     "0.0",
+     "7.2",
+     "2.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "15",
+     "trigger",
+     "B0_aux_pulse_stim2",
+     "7.2",
+     "0.0",
+     "7.2",
+     "2.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "16",
+     "stimulus",
+     "LeB_control_trajectory",
+     "7.2",
+     "16.216667",
+     "23.416667",
+     "2.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "17",
+     "trigger",
+     "B0_aux_pulse_end_stim2",
+     "23.416667",
+     "0.0",
+     "23.416667",
+     "2.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "18",
+     "poststim_pause",
+     "Trial 3 post-pause",
+     "23.416667",
+     "2.0",
+     "25.416667",
+     "2.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "19",
+     "prestim_pause",
+     "Trial 4 pre-pause",
+     "25.416667",
+     "1.0",
+     "26.416667",
+     "3.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "20",
+     "trigger",
+     "B0_acq_start_stim3",
+     "26.416667",
+     "0.0",
+     "26.416667",
+     "3.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "21",
+     "trigger",
+     "B0_aux_pulse_stim3",
+     "26.416667",
+     "0.0",
+     "26.416667",
+     "3.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "22",
+     "stimulus",
+     "LeConti_trajectory",
+     "26.416667",
+     "16.216667",
+     "42.633333",
+     "3.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "23",
+     "trigger",
+     "B0_aux_pulse_end_stim3",
+     "42.633333",
+     "0.0",
+     "42.633333",
+     "3.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "24",
+     "poststim_pause",
+     "Trial 4 post-pause",
+     "42.633333",
+     "2.0",
+     "44.633333",
+     "3.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "25",
+     "prestim_pause",
+     "Trial 5 pre-pause",
+     "44.633333",
+     "1.0",
+     "45.633333",
+     "4.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_stimuli",
+     "26",
+     "trigger",
+     "B0_acq_start_stim4",
+     "45.633333",
+     "0.0",
+     "45.633333",
+     "4.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_stimuli",
+     "27",
+     "trigger",
+     "B0_aux_pulse_stim4",
+     "45.633333",
+     "0.0",
+     "45.633333",
+     "4.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_stimuli",
+     "28",
+     "stimulus",
+     "stim1",
+     "45.633333",
+     "0.1",
+     "45.733333",
+     "4.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_stimuli",
+     "29",
+     "trigger",
+     "B0_aux_pulse_end_stim4",
+     "45.733333",
+     "0.0",
+     "45.733333",
+     "4.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_stimuli",
+     "30",
+     "poststim_pause",
+     "Trial 5 post-pause",
+     "45.733333",
+     "2.0",
+     "47.733333",
+     "4.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_stimuli",
+     "31",
+     "prestim_pause",
+     "Trial 6 pre-pause",
+     "47.733333",
+     "1.0",
+     "48.733333",
+     "5.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_stimuli",
+     "32",
+     "trigger",
+     "B0_acq_start_stim5",
+     "48.733333",
+     "0.0",
+     "48.733333",
+     "5.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_stimuli",
+     "33",
+     "trigger",
+     "B0_aux_pulse_stim5",
+     "48.733333",
+     "0.0",
+     "48.733333",
+     "5.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_stimuli",
+     "34",
+     "stimulus",
+     "stim2",
+     "48.733333",
+     "0.1",
+     "48.833333",
+     "5.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_stimuli",
+     "35",
+     "trigger",
+     "B0_aux_pulse_end_stim5",
+     "48.833333",
+     "0.0",
+     "48.833333",
+     "5.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_stimuli",
+     "36",
+     "poststim_pause",
+     "Trial 6 post-pause",
+     "48.833333",
+     "2.0",
+     "50.833333",
+     "5.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_stimuli",
+     "37",
+     "prestim_pause",
+     "Trial 7 pre-pause",
+     "50.833333",
+     "1.0",
+     "51.833333",
+     "6.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "38",
+     "trigger",
+     "B0_acq_start_stim6",
+     "51.833333",
+     "0.0",
+     "51.833333",
+     "6.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "39",
+     "trigger",
+     "B0_aux_pulse_stim6",
+     "51.833333",
+     "0.0",
+     "51.833333",
+     "6.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "40",
+     "stimulus",
+     "LeB_control_trajectory",
+     "51.833333",
+     "16.216667",
+     "68.05",
+     "6.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "41",
+     "trigger",
+     "B0_aux_pulse_end_stim6",
+     "68.05",
+     "0.0",
+     "68.05",
+     "6.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "42",
+     "poststim_pause",
+     "Trial 7 post-pause",
+     "68.05",
+     "2.0",
+     "70.05",
+     "6.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "43",
+     "prestim_pause",
+     "Trial 8 pre-pause",
+     "70.05",
+     "1.0",
+     "71.05",
+     "7.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "44",
+     "trigger",
+     "B0_acq_start_stim7",
+     "71.05",
+     "0.0",
+     "71.05",
+     "7.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "45",
+     "trigger",
+     "B0_aux_pulse_stim7",
+     "71.05",
+     "0.0",
+     "71.05",
+     "7.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "46",
+     "stimulus",
+     "LeConti_trajectory",
+     "71.05",
+     "16.216667",
+     "87.266667",
+     "7.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "47",
+     "trigger",
+     "B0_aux_pulse_end_stim7",
+     "87.266667",
+     "0.0",
+     "87.266667",
+     "7.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "48",
+     "poststim_pause",
+     "Trial 8 post-pause",
+     "87.266667",
+     "2.0",
+     "89.266667",
+     "7.0",
+     "0",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_stimuli",
+     "49",
+     "trigger",
+     "B0_end",
+     "89.266667",
+     "0.0",
+     "89.266667",
+     "",
+     "0",
+     "",
+     "",
+     ""
+    ]
+   ],
+   "trial_sequence": [
+    [
+     "stimulus"
+    ],
+    [
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ]
+   ]
+  }
+ },
+ "mock loop_blocks": {
+  "actions": [],
+  "csvs": {
+   "block_log": [
+    [
+     "event",
+     "timestamp"
+    ],
+    [
+     "B0_start",
+     "0.000000"
+    ],
+    [
+     "B0_end",
+     "44.633333"
+    ],
+    [
+     "B0_interblock_pause",
+     "44.633333"
+    ],
+    [
+     "B1_start",
+     "0.000000"
+    ],
+    [
+     "B1_prestim0_pause",
+     "0.000000"
+    ],
+    [
+     "B1_stim0_stim2",
+     "1.000000"
+    ],
+    [
+     "B1_poststim0_pause",
+     "1.100000"
+    ],
+    [
+     "B1_prestim1_pause",
+     "3.100000"
+    ],
+    [
+     "B1_stim1_LeConti_trajectory",
+     "4.100000"
+    ],
+    [
+     "B1_poststim1_pause",
+     "20.316667"
+    ],
+    [
+     "B1_prestim2_pause",
+     "22.316667"
+    ],
+    [
+     "B1_stim2_LeB_control_trajectory",
+     "23.316667"
+    ],
+    [
+     "B1_poststim2_pause",
+     "39.533333"
+    ],
+    [
+     "B1_prestim3_pause",
+     "41.533333"
+    ],
+    [
+     "B1_stim3_stim1",
+     "42.533333"
+    ],
+    [
+     "B1_poststim3_pause",
+     "42.633333"
+    ],
+    [
+     "B1_end",
+     "44.633333"
+    ],
+    [
+     "B1_interblock_pause",
+     "44.633333"
+    ],
+    [
+     "B2_start",
+     "0.000000"
+    ],
+    [
+     "B2_prestim4_pause",
+     "0.000000"
+    ],
+    [
+     "B2_stim4_LeConti_trajectory",
+     "1.000000"
+    ],
+    [
+     "B2_poststim4_pause",
+     "17.216667"
+    ],
+    [
+     "B2_prestim5_pause",
+     "19.216667"
+    ],
+    [
+     "B2_stim5_stim1",
+     "20.216667"
+    ],
+    [
+     "B2_poststim5_pause",
+     "20.316667"
+    ],
+    [
+     "B2_prestim6_pause",
+     "22.316667"
+    ],
+    [
+     "B2_stim6_stim2",
+     "23.316667"
+    ],
+    [
+     "B2_poststim6_pause",
+     "23.416667"
+    ],
+    [
+     "B2_prestim7_pause",
+     "25.416667"
+    ],
+    [
+     "B2_stim7_LeB_control_trajectory",
+     "26.416667"
+    ],
+    [
+     "B2_poststim7_pause",
+     "42.633333"
+    ],
+    [
+     "B2_end",
+     "44.633333"
+    ]
+   ],
+   "experiment_log": [
+    [
+     "event",
+     "timestamp"
+    ],
+    [
+     "B0_start",
+     "0.000000"
+    ],
+    [
+     "B0_end",
+     "44.633333"
+    ],
+    [
+     "B0_interblock_pause",
+     "44.633333"
+    ],
+    [
+     "B1_start",
+     "47.633333"
+    ],
+    [
+     "B1_prestim0_pause",
+     "47.633333"
+    ],
+    [
+     "B1_stim0_stim2",
+     "48.633333"
+    ],
+    [
+     "B1_poststim0_pause",
+     "48.733333"
+    ],
+    [
+     "B1_prestim1_pause",
+     "50.733333"
+    ],
+    [
+     "B1_stim1_LeConti_trajectory",
+     "51.733333"
+    ],
+    [
+     "B1_poststim1_pause",
+     "67.950000"
+    ],
+    [
+     "B1_prestim2_pause",
+     "69.950000"
+    ],
+    [
+     "B1_stim2_LeB_control_trajectory",
+     "70.950000"
+    ],
+    [
+     "B1_poststim2_pause",
+     "87.166667"
+    ],
+    [
+     "B1_prestim3_pause",
+     "89.166667"
+    ],
+    [
+     "B1_stim3_stim1",
+     "90.166667"
+    ],
+    [
+     "B1_poststim3_pause",
+     "90.266667"
+    ],
+    [
+     "B1_end",
+     "92.266667"
+    ],
+    [
+     "B1_interblock_pause",
+     "92.266667"
+    ],
+    [
+     "B2_start",
+     "95.266667"
+    ],
+    [
+     "B2_prestim4_pause",
+     "95.266667"
+    ],
+    [
+     "B2_stim4_LeConti_trajectory",
+     "96.266667"
+    ],
+    [
+     "B2_poststim4_pause",
+     "112.483333"
+    ],
+    [
+     "B2_prestim5_pause",
+     "114.483333"
+    ],
+    [
+     "B2_stim5_stim1",
+     "115.483333"
+    ],
+    [
+     "B2_poststim5_pause",
+     "115.583333"
+    ],
+    [
+     "B2_prestim6_pause",
+     "117.583333"
+    ],
+    [
+     "B2_stim6_stim2",
+     "118.583333"
+    ],
+    [
+     "B2_poststim6_pause",
+     "118.683333"
+    ],
+    [
+     "B2_prestim7_pause",
+     "120.683333"
+    ],
+    [
+     "B2_stim7_LeB_control_trajectory",
+     "121.683333"
+    ],
+    [
+     "B2_poststim7_pause",
+     "137.900000"
+    ],
+    [
+     "B2_end",
+     "139.900000"
+    ]
+   ],
+   "metadata": [
+    [
+     "parameter",
+     "value"
+    ],
+    [
+     "experiment_name",
+     "groupsize_thalamus_exp02"
+    ],
+    [
+     "experimenter",
+     "Matilde"
+    ],
+    [
+     "experiment_date",
+     "2026-01-01-1200"
+    ],
+    [
+     "fish_ID",
+     "X000_f01"
+    ],
+    [
+     "session",
+     "1"
+    ],
+    [
+     "fish_birth",
+     ""
+    ],
+    [
+     "fish_age_dpf",
+     ""
+    ],
+    [
+     "genotype",
+     "huc:H2B-GCamp6s"
+    ],
+    [
+     "size",
+     "medium"
+    ],
+    [
+     "time_embedding",
+     ""
+    ],
+    [
+     "fish_orientation",
+     "bottom-left"
+    ],
+    [
+     "respond_to_omr",
+     "False"
+    ],
+    [
+     "respond_to_vibrations",
+     "False"
+    ],
+    [
+     "respond_to_bouts",
+     "False"
+    ],
+    [
+     "embedding_comments",
+     ""
+    ],
+    [
+     "projector_LED_current",
+     "40"
+    ],
+    [
+     "general_comments",
+     ""
+    ],
+    [
+     "path_to_stimuli",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock"
+    ],
+    [
+     "fish_died",
+     "False"
+    ],
+    [
+     "dots_mode",
+     "loop_blocks"
+    ],
+    [
+     "planned_total_duration_sec",
+     "139.9"
+    ],
+    [
+     "planned_total_trials",
+     "8"
+    ],
+    [
+     "planned_block_count",
+     "3"
+    ],
+    [
+     "planned_block_durations_sec",
+     "44.633333, 44.633333, 44.633333"
+    ],
+    [
+     "planned_block_frame_counts",
+     "90, 90, 90"
+    ],
+    [
+     "planned_total_acquisition_frames",
+     "270"
+    ],
+    [
+     "planned_order_locked",
+     "True"
+    ],
+    [
+     "mock_mode",
+     "True"
+    ],
+    [
+     "pre_stim_resting_sec",
+     "44.63333333333333"
+    ],
+    [
+     "pre_stim_pause_sec",
+     "1.0"
+    ],
+    [
+     "post_stim_pause_sec",
+     "2.0"
+    ],
+    [
+     "inter_block_pause_sec",
+     "3.0"
+    ],
+    [
+     "n_trials_per_block",
+     "4"
+    ],
+    [
+     "n_rep_stim",
+     "2"
+    ],
+    [
+     "max_n_dots",
+     "6"
+    ],
+    [
+     "mode",
+     "resonant"
+    ],
+    [
+     "n_frames",
+     "3"
+    ],
+    [
+     "n_slices",
+     "5"
+    ],
+    [
+     "n_volumes",
+     "270"
+    ],
+    [
+     "step_size",
+     "10"
+    ],
+    [
+     "framerate",
+     "2.0"
+    ],
+    [
+     "AOM_mW",
+     "32"
+    ],
+    [
+     "ETL_start",
+     "-20"
+    ],
+    [
+     "pump_speed",
+     "0"
+    ],
+    [
+     "volume_flyback",
+     "0"
+    ],
+    [
+     "frame_flyback",
+     "0"
+    ],
+    [
+     "motion_correction",
+     "False"
+    ],
+    [
+     "frames_per_slice_anatomy",
+     "90"
+    ],
+    [
+     "step_size_um_anatomy",
+     "2"
+    ],
+    [
+     "wavelenght_anatomy",
+     "850"
+    ],
+    [
+     "AOM_anatomy",
+     "57"
+    ]
+   ],
+   "planned_blocks": [
+    [
+     "mode",
+     "block_num",
+     "block_kind",
+     "trial_indices",
+     "start_sec",
+     "end_sec",
+     "duration_sec",
+     "acquisition_frame_count"
+    ],
+    [
+     "loop_blocks",
+     "0",
+     "baseline_rest",
+     "",
+     "0.0",
+     "44.633333",
+     "44.633333",
+     "90"
+    ],
+    [
+     "loop_blocks",
+     "1",
+     "stimulus_block",
+     "0, 1, 2, 3",
+     "47.633333",
+     "92.266667",
+     "44.633333",
+     "90"
+    ],
+    [
+     "loop_blocks",
+     "2",
+     "stimulus_block",
+     "4, 5, 6, 7",
+     "95.266667",
+     "139.9",
+     "44.633333",
+     "90"
+    ]
+   ],
+   "planned_schedule": [
+    [
+     "mode",
+     "order",
+     "kind",
+     "label",
+     "start_sec",
+     "duration_sec",
+     "end_sec",
+     "trial_index",
+     "block_num",
+     "stimulus_key",
+     "stimulus_name",
+     "stimulus_path"
+    ],
+    [
+     "loop_blocks",
+     "0",
+     "trigger",
+     "B0_start",
+     "0.0",
+     "0.0",
+     "0.0",
+     "",
+     "0",
+     "",
+     "",
+     ""
+    ],
+    [
+     "loop_blocks",
+     "1",
+     "rest",
+     "Baseline rest",
+     "0.0",
+     "44.633333",
+     "44.633333",
+     "",
+     "0",
+     "",
+     "",
+     ""
+    ],
+    [
+     "loop_blocks",
+     "2",
+     "trigger",
+     "B0_end",
+     "44.633333",
+     "0.0",
+     "44.633333",
+     "",
+     "0",
+     "",
+     "",
+     ""
+    ],
+    [
+     "loop_blocks",
+     "3",
+     "interblock_pause",
+     "Block 0 pause",
+     "44.633333",
+     "3.0",
+     "47.633333",
+     "",
+     "0",
+     "",
+     "",
+     ""
+    ],
+    [
+     "loop_blocks",
+     "4",
+     "trigger",
+     "B1_start",
+     "47.633333",
+     "0.0",
+     "47.633333",
+     "",
+     "1",
+     "",
+     "",
+     ""
+    ],
+    [
+     "loop_blocks",
+     "5",
+     "prestim_pause",
+     "Trial 1 pre-pause",
+     "47.633333",
+     "1.0",
+     "48.633333",
+     "0.0",
+     "1",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_blocks",
+     "6",
+     "trigger",
+     "B1_acq_start_stim0",
+     "48.633333",
+     "0.0",
+     "48.633333",
+     "0.0",
+     "1",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_blocks",
+     "7",
+     "trigger",
+     "B1_aux_pulse_stim0",
+     "48.633333",
+     "0.0",
+     "48.633333",
+     "0.0",
+     "1",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_blocks",
+     "8",
+     "stimulus",
+     "stim2",
+     "48.633333",
+     "0.1",
+     "48.733333",
+     "0.0",
+     "1",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_blocks",
+     "9",
+     "trigger",
+     "B1_aux_pulse_end_stim0",
+     "48.733333",
+     "0.0",
+     "48.733333",
+     "0.0",
+     "1",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_blocks",
+     "10",
+     "poststim_pause",
+     "Trial 1 post-pause",
+     "48.733333",
+     "2.0",
+     "50.733333",
+     "0.0",
+     "1",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_blocks",
+     "11",
+     "prestim_pause",
+     "Trial 2 pre-pause",
+     "50.733333",
+     "1.0",
+     "51.733333",
+     "1.0",
+     "1",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "12",
+     "trigger",
+     "B1_acq_start_stim1",
+     "51.733333",
+     "0.0",
+     "51.733333",
+     "1.0",
+     "1",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "13",
+     "trigger",
+     "B1_aux_pulse_stim1",
+     "51.733333",
+     "0.0",
+     "51.733333",
+     "1.0",
+     "1",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "14",
+     "stimulus",
+     "LeConti_trajectory",
+     "51.733333",
+     "16.216667",
+     "67.95",
+     "1.0",
+     "1",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "15",
+     "trigger",
+     "B1_aux_pulse_end_stim1",
+     "67.95",
+     "0.0",
+     "67.95",
+     "1.0",
+     "1",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "16",
+     "poststim_pause",
+     "Trial 2 post-pause",
+     "67.95",
+     "2.0",
+     "69.95",
+     "1.0",
+     "1",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "17",
+     "prestim_pause",
+     "Trial 3 pre-pause",
+     "69.95",
+     "1.0",
+     "70.95",
+     "2.0",
+     "1",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "18",
+     "trigger",
+     "B1_acq_start_stim2",
+     "70.95",
+     "0.0",
+     "70.95",
+     "2.0",
+     "1",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "19",
+     "trigger",
+     "B1_aux_pulse_stim2",
+     "70.95",
+     "0.0",
+     "70.95",
+     "2.0",
+     "1",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "20",
+     "stimulus",
+     "LeB_control_trajectory",
+     "70.95",
+     "16.216667",
+     "87.166667",
+     "2.0",
+     "1",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "21",
+     "trigger",
+     "B1_aux_pulse_end_stim2",
+     "87.166667",
+     "0.0",
+     "87.166667",
+     "2.0",
+     "1",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "22",
+     "poststim_pause",
+     "Trial 3 post-pause",
+     "87.166667",
+     "2.0",
+     "89.166667",
+     "2.0",
+     "1",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "23",
+     "prestim_pause",
+     "Trial 4 pre-pause",
+     "89.166667",
+     "1.0",
+     "90.166667",
+     "3.0",
+     "1",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_blocks",
+     "24",
+     "trigger",
+     "B1_acq_start_stim3",
+     "90.166667",
+     "0.0",
+     "90.166667",
+     "3.0",
+     "1",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_blocks",
+     "25",
+     "trigger",
+     "B1_aux_pulse_stim3",
+     "90.166667",
+     "0.0",
+     "90.166667",
+     "3.0",
+     "1",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_blocks",
+     "26",
+     "stimulus",
+     "stim1",
+     "90.166667",
+     "0.1",
+     "90.266667",
+     "3.0",
+     "1",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_blocks",
+     "27",
+     "trigger",
+     "B1_aux_pulse_end_stim3",
+     "90.266667",
+     "0.0",
+     "90.266667",
+     "3.0",
+     "1",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_blocks",
+     "28",
+     "poststim_pause",
+     "Trial 4 post-pause",
+     "90.266667",
+     "2.0",
+     "92.266667",
+     "3.0",
+     "1",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_blocks",
+     "29",
+     "trigger",
+     "B1_end",
+     "92.266667",
+     "0.0",
+     "92.266667",
+     "",
+     "1",
+     "",
+     "",
+     ""
+    ],
+    [
+     "loop_blocks",
+     "30",
+     "interblock_pause",
+     "Block 1 pause",
+     "92.266667",
+     "3.0",
+     "95.266667",
+     "",
+     "1",
+     "",
+     "",
+     ""
+    ],
+    [
+     "loop_blocks",
+     "31",
+     "trigger",
+     "B2_start",
+     "95.266667",
+     "0.0",
+     "95.266667",
+     "",
+     "2",
+     "",
+     "",
+     ""
+    ],
+    [
+     "loop_blocks",
+     "32",
+     "prestim_pause",
+     "Trial 5 pre-pause",
+     "95.266667",
+     "1.0",
+     "96.266667",
+     "4.0",
+     "2",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "33",
+     "trigger",
+     "B2_acq_start_stim4",
+     "96.266667",
+     "0.0",
+     "96.266667",
+     "4.0",
+     "2",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "34",
+     "trigger",
+     "B2_aux_pulse_stim4",
+     "96.266667",
+     "0.0",
+     "96.266667",
+     "4.0",
+     "2",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "35",
+     "stimulus",
+     "LeConti_trajectory",
+     "96.266667",
+     "16.216667",
+     "112.483333",
+     "4.0",
+     "2",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "36",
+     "trigger",
+     "B2_aux_pulse_end_stim4",
+     "112.483333",
+     "0.0",
+     "112.483333",
+     "4.0",
+     "2",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "37",
+     "poststim_pause",
+     "Trial 5 post-pause",
+     "112.483333",
+     "2.0",
+     "114.483333",
+     "4.0",
+     "2",
+     "LeConti_trajectory",
+     "LeConti_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeConti_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "38",
+     "prestim_pause",
+     "Trial 6 pre-pause",
+     "114.483333",
+     "1.0",
+     "115.483333",
+     "5.0",
+     "2",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_blocks",
+     "39",
+     "trigger",
+     "B2_acq_start_stim5",
+     "115.483333",
+     "0.0",
+     "115.483333",
+     "5.0",
+     "2",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_blocks",
+     "40",
+     "trigger",
+     "B2_aux_pulse_stim5",
+     "115.483333",
+     "0.0",
+     "115.483333",
+     "5.0",
+     "2",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_blocks",
+     "41",
+     "stimulus",
+     "stim1",
+     "115.483333",
+     "0.1",
+     "115.583333",
+     "5.0",
+     "2",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_blocks",
+     "42",
+     "trigger",
+     "B2_aux_pulse_end_stim5",
+     "115.583333",
+     "0.0",
+     "115.583333",
+     "5.0",
+     "2",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_blocks",
+     "43",
+     "poststim_pause",
+     "Trial 6 post-pause",
+     "115.583333",
+     "2.0",
+     "117.583333",
+     "5.0",
+     "2",
+     "stim1",
+     "stim1",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim1.csv"
+    ],
+    [
+     "loop_blocks",
+     "44",
+     "prestim_pause",
+     "Trial 7 pre-pause",
+     "117.583333",
+     "1.0",
+     "118.583333",
+     "6.0",
+     "2",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_blocks",
+     "45",
+     "trigger",
+     "B2_acq_start_stim6",
+     "118.583333",
+     "0.0",
+     "118.583333",
+     "6.0",
+     "2",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_blocks",
+     "46",
+     "trigger",
+     "B2_aux_pulse_stim6",
+     "118.583333",
+     "0.0",
+     "118.583333",
+     "6.0",
+     "2",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_blocks",
+     "47",
+     "stimulus",
+     "stim2",
+     "118.583333",
+     "0.1",
+     "118.683333",
+     "6.0",
+     "2",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_blocks",
+     "48",
+     "trigger",
+     "B2_aux_pulse_end_stim6",
+     "118.683333",
+     "0.0",
+     "118.683333",
+     "6.0",
+     "2",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_blocks",
+     "49",
+     "poststim_pause",
+     "Trial 7 post-pause",
+     "118.683333",
+     "2.0",
+     "120.683333",
+     "6.0",
+     "2",
+     "stim2",
+     "stim2",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/stim2.csv"
+    ],
+    [
+     "loop_blocks",
+     "50",
+     "prestim_pause",
+     "Trial 8 pre-pause",
+     "120.683333",
+     "1.0",
+     "121.683333",
+     "7.0",
+     "2",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "51",
+     "trigger",
+     "B2_acq_start_stim7",
+     "121.683333",
+     "0.0",
+     "121.683333",
+     "7.0",
+     "2",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "52",
+     "trigger",
+     "B2_aux_pulse_stim7",
+     "121.683333",
+     "0.0",
+     "121.683333",
+     "7.0",
+     "2",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "53",
+     "stimulus",
+     "LeB_control_trajectory",
+     "121.683333",
+     "16.216667",
+     "137.9",
+     "7.0",
+     "2",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "54",
+     "trigger",
+     "B2_aux_pulse_end_stim7",
+     "137.9",
+     "0.0",
+     "137.9",
+     "7.0",
+     "2",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "55",
+     "poststim_pause",
+     "Trial 8 post-pause",
+     "137.9",
+     "2.0",
+     "139.9",
+     "7.0",
+     "2",
+     "LeB_control_trajectory",
+     "LeB_control_trajectory",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock/LeB_control_trajectory.csv"
+    ],
+    [
+     "loop_blocks",
+     "56",
+     "trigger",
+     "B2_end",
+     "139.9",
+     "0.0",
+     "139.9",
+     "",
+     "2",
+     "",
+     "",
+     ""
+    ]
+   ],
+   "trial_sequence": [
+    [
+     "stimulus"
+    ],
+    [
+     "stim2"
+    ],
+    [
+     "LeConti_trajectory"
+    ],
+    [
+     "LeB_control_trajectory"
+    ],
+    [
+     "stim1"
+    ],
+    [
+     "LeConti_trajectory"
+    ],
+    [
+     "stim1"
+    ],
+    [
+     "stim2"
+    ],
+    [
+     "LeB_control_trajectory"
+    ]
+   ]
+  }
+ },
+ "mock continuous_session": {
+  "actions": [],
+  "csvs": {
+   "block_log": [
+    [
+     "event",
+     "timestamp"
+    ],
+    [
+     "B0_start",
+     "0.000000"
+    ],
+    [
+     "B0_end",
+     "44.633333"
+    ],
+    [
+     "B0_interblock_pause",
+     "44.633333"
+    ],
+    [
+     "B1_start",
+     "0.000000"
+    ],
+    [
+     "B1_prestim0_pause",
+     "0.000000"
+    ],
+    [
+     "B1_stim0_stim2",
+     "1.000000"
+    ],
+    [
+     "B1_poststim0_pause",
+     "1.100000"
+    ],
+    [
+     "B1_prestim1_pause",
+     "3.100000"
+    ],
+    [
+     "B1_stim1_LeConti_trajectory",
+     "4.100000"
+    ],
+    [
+     "B1_poststim1_pause",
+     "20.316667"
+    ],
+    [
+     "B1_prestim2_pause",
+     "22.316667"
+    ],
+    [
+     "B1_stim2_LeB_control_trajectory",
+     "23.316667"
+    ],
+    [
+     "B1_poststim2_pause",
+     "39.533333"
+    ],
+    [
+     "B1_prestim3_pause",
+     "41.533333"
+    ],
+    [
+     "B1_stim3_stim1",
+     "42.533333"
+    ],
+    [
+     "B1_poststim3_pause",
+     "42.633333"
+    ],
+    [
+     "B1_end",
+     "44.633333"
+    ],
+    [
+     "B1_interblock_pause",
+     "44.633333"
+    ],
+    [
+     "B2_start",
+     "0.000000"
+    ],
+    [
+     "B2_prestim4_pause",
+     "0.000000"
+    ],
+    [
+     "B2_stim4_LeConti_trajectory",
+     "1.000000"
+    ],
+    [
+     "B2_poststim4_pause",
+     "17.216667"
+    ],
+    [
+     "B2_prestim5_pause",
+     "19.216667"
+    ],
+    [
+     "B2_stim5_stim1",
+     "20.216667"
+    ],
+    [
+     "B2_poststim5_pause",
+     "20.316667"
+    ],
+    [
+     "B2_prestim6_pause",
+     "22.316667"
+    ],
+    [
+     "B2_stim6_stim2",
+     "23.316667"
+    ],
+    [
+     "B2_poststim6_pause",
+     "23.416667"
+    ],
+    [
+     "B2_prestim7_pause",
+     "25.416667"
+    ],
+    [
+     "B2_stim7_LeB_control_trajectory",
+     "26.416667"
+    ],
+    [
+     "B2_poststim7_pause",
+     "42.633333"
+    ],
+    [
+     "B2_end",
+     "44.633333"
+    ]
+   ],
+   "experiment_log": [
+    [
+     "event",
+     "timestamp"
+    ],
+    [
+     "B0_start",
+     "0.000000"
+    ],
+    [
+     "B0_end",
+     "44.633333"
+    ],
+    [
+     "B0_interblock_pause",
+     "44.633333"
+    ],
+    [
+     "B1_start",
+     "47.633333"
+    ],
+    [
+     "B1_prestim0_pause",
+     "47.633333"
+    ],
+    [
+     "B1_stim0_stim2",
+     "48.633333"
+    ],
+    [
+     "B1_poststim0_pause",
+     "48.733333"
+    ],
+    [
+     "B1_prestim1_pause",
+     "50.733333"
+    ],
+    [
+     "B1_stim1_LeConti_trajectory",
+     "51.733333"
+    ],
+    [
+     "B1_poststim1_pause",
+     "67.950000"
+    ],
+    [
+     "B1_prestim2_pause",
+     "69.950000"
+    ],
+    [
+     "B1_stim2_LeB_control_trajectory",
+     "70.950000"
+    ],
+    [
+     "B1_poststim2_pause",
+     "87.166667"
+    ],
+    [
+     "B1_prestim3_pause",
+     "89.166667"
+    ],
+    [
+     "B1_stim3_stim1",
+     "90.166667"
+    ],
+    [
+     "B1_poststim3_pause",
+     "90.266667"
+    ],
+    [
+     "B1_end",
+     "92.266667"
+    ],
+    [
+     "B1_interblock_pause",
+     "92.266667"
+    ],
+    [
+     "B2_start",
+     "95.266667"
+    ],
+    [
+     "B2_prestim4_pause",
+     "95.266667"
+    ],
+    [
+     "B2_stim4_LeConti_trajectory",
+     "96.266667"
+    ],
+    [
+     "B2_poststim4_pause",
+     "112.483333"
+    ],
+    [
+     "B2_prestim5_pause",
+     "114.483333"
+    ],
+    [
+     "B2_stim5_stim1",
+     "115.483333"
+    ],
+    [
+     "B2_poststim5_pause",
+     "115.583333"
+    ],
+    [
+     "B2_prestim6_pause",
+     "117.583333"
+    ],
+    [
+     "B2_stim6_stim2",
+     "118.583333"
+    ],
+    [
+     "B2_poststim6_pause",
+     "118.683333"
+    ],
+    [
+     "B2_prestim7_pause",
+     "120.683333"
+    ],
+    [
+     "B2_stim7_LeB_control_trajectory",
+     "121.683333"
+    ],
+    [
+     "B2_poststim7_pause",
+     "137.900000"
+    ],
+    [
+     "B2_end",
+     "139.900000"
+    ]
+   ],
+   "metadata": [
+    [
+     "parameter",
+     "value"
+    ],
+    [
+     "experiment_name",
+     "groupsize_thalamus_exp02"
+    ],
+    [
+     "experimenter",
+     "Matilde"
+    ],
+    [
+     "experiment_date",
+     "2026-01-01-1200"
+    ],
+    [
+     "fish_ID",
+     "X000_f01"
+    ],
+    [
+     "session",
+     "1"
+    ],
+    [
+     "fish_birth",
+     ""
+    ],
+    [
+     "fish_age_dpf",
+     ""
+    ],
+    [
+     "genotype",
+     "huc:H2B-GCamp6s"
+    ],
+    [
+     "size",
+     "medium"
+    ],
+    [
+     "time_embedding",
+     ""
+    ],
+    [
+     "fish_orientation",
+     "bottom-left"
+    ],
+    [
+     "respond_to_omr",
+     "False"
+    ],
+    [
+     "respond_to_vibrations",
+     "False"
+    ],
+    [
+     "respond_to_bouts",
+     "False"
+    ],
+    [
+     "embedding_comments",
+     ""
+    ],
+    [
+     "projector_power",
+     "40"
+    ],
+    [
+     "general_comments",
+     ""
+    ],
+    [
+     "path_to_stimuli",
+     "<repo>/visual_stimulation/sample_stimuli/dots_mock"
+    ],
+    [
+     "fish_died",
+     "False"
+    ],
+    [
+     "dots_mode",
+     "continuous_session"
+    ],
+    [
+     "planned_total_duration_sec",
+     "139.9"
+    ],
+    [
+     "planned_total_trials",
+     "8"
+    ],
+    [
+     "planned_block_count",
+     "3"
+    ],
+    [
+     "planned_block_durations_sec",
+     "44.633333, 44.633333, 44.633333"
+    ],
+    [
+     "planned_block_frame_counts",
+     "90, 90, 90"
+    ],
+    [
+     "planned_total_acquisition_frames",
+     "270"
+    ],
+    [
+     "planned_order_locked",
+     "True"
+    ],
+    [
+     "mock_mode",
+     "True"
     ],
     [
      "pre_stim_resting_sec",

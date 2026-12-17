@@ -26,16 +26,19 @@ from tests.fake_rig import SimulatedRig, build_fake_modules  # noqa: E402
 
 REFERENCE_PATH = Path(__file__).with_name("reference") / "dots_runs.json"
 SHUFFLE_SEED = 7
+TIME_DECIMALS = 6
+MOCK_PREFIX = "mock "
 # Unequal pauses: a mix-up between the pauses before and after a stimulus changes the record
 TEST_PAUSES = {"pre_stim_pause_sec": 1.0, "post_stim_pause_sec": 2.0, "inter_block_pause_sec": 3.0}
 
 
-def build_reference_plan(mode, output_root):
+def build_reference_plan(mode, output_root, mock_mode=False):
     """Build a short, fixed plan from the sample stimuli.
 
     Args:
         mode (str): Protocol, one of ``dots_protocol.MODE_CHOICES``.
         output_root (Path): Folder that takes the place of the data drive.
+        mock_mode (bool): Whether the run only simulates the rig.
 
     Returns:
         dots_protocol.DotsRunPlan: Plan with unequal pauses and a fixed stimulus order.
@@ -43,7 +46,15 @@ def build_reference_plan(mode, output_root):
     config = dots_protocol.get_mode_defaults(mode)
     config["metadata"].update({"experiment_date": "2026-01-01-1200", "fish_birth": None, "fish_ID": "X000_f01"})
     config["stimuli_params"].update({**TEST_PAUSES, "n_rep_stim": 2, "n_trials_per_block": 4})
-    config["runtime"].update({"data_path": str(output_root), "stimulus_shuffle_seed": SHUFFLE_SEED})
+    config["runtime"].update(
+        {
+            "data_path": str(output_root / "data_drive"),
+            "mock_mode": mock_mode,
+            "mock_output_root": str(output_root / "mock_runs"),
+            "local_runs_dir": str(output_root / "local_runs"),
+            "stimulus_shuffle_seed": SHUFFLE_SEED,
+        }
+    )
     stimuli_dir = dots_protocol.SAMPLE_STIMULI_DIR
     prepared = dots_protocol.prepare_run_config(
         mode,
@@ -70,22 +81,27 @@ def read_run_csvs(meta_dir):
     for csv_path in sorted(meta_dir.glob("*.csv")):
         artifact = csv_path.stem.split("X000_f01_", 1)[1]
         text = csv_path.read_text(encoding="utf-8").replace(str(REPO_ROOT), "<repo>").replace("\\", "/")
-        tables[artifact] = list(csv.reader(io.StringIO(text)))
+        rows = list(csv.reader(io.StringIO(text)))
+        if rows[0] == ["event", "timestamp"]:
+            # The last digits of a float depend on the order of additions
+            rows[1:] = [[event, f"{float(timestamp):.{TIME_DECIMALS}f}"] for event, timestamp in rows[1:]]
+        tables[artifact] = rows
     return tables
 
 
-def record_run(mode):
+def record_run(mode, mock_mode=False):
     """Run one protocol on the simulated rig and record what it did.
 
     Args:
         mode (str): Protocol, one of ``dots_protocol.MODE_CHOICES``.
+        mock_mode (bool): Whether to record a mock run, which has no actions.
 
     Returns:
         dict: ``actions`` (pin changes and frames in order) and ``csvs``.
     """
     rig = SimulatedRig()
     with tempfile.TemporaryDirectory() as output_root:
-        plan = build_reference_plan(mode, Path(output_root))
+        plan = build_reference_plan(mode, Path(output_root), mock_mode)
         with (
             patch.dict(sys.modules, build_fake_modules(rig)),
             contextlib.redirect_stdout(io.StringIO()),
@@ -97,12 +113,13 @@ def record_run(mode):
 
 
 def record_all_runs():
-    """Record every protocol.
+    """Record every protocol, on the simulated rig and as a mock run.
 
     Returns:
-        dict: Protocol name to its record.
+        dict: Run name to its record. Mock runs are named ``mock <protocol>``.
     """
     records = {mode: record_run(mode) for mode in dots_protocol.MODE_CHOICES}
+    records.update({f"{MOCK_PREFIX}{mode}": record_run(mode, mock_mode=True) for mode in dots_protocol.MODE_CHOICES})
     return records
 
 
