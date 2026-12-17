@@ -12,6 +12,20 @@ Append-only handoff log for PsychoPy run scripts, triggers, metadata logging, an
 - Next likely breakpoint:
 - Rerun implications:
 
+## 2026-12-17 - dots GUI update, step 4: own process
+- Date and label: 2026-12-17, stimuli in their own process
+- Slice goal: Let the GUI follow and stop an experiment without being able to delay it.
+- What changed:
+  - New `run_process.py`: starts the experiment with `spawn` (as Windows does), lock-free stop flag, progress messages that are dropped if nobody reads them. The result is read from `run.json`, never from messages.
+  - New `run_window.py`: shows the current event and has **Stop experiment**. The main window is hidden meanwhile.
+  - `dots_rig.py` checks for a stop before every frame and counts late frames with PsychoPy's counter, without the gaps during trigger pulses. Saved as `n_dropped_frames`; all intervals stay in `<run>_frame_intervals.csv` on the rig PC.
+  - Stopped and crashed runs set both trigger pins low.
+  - Only one of visual test, fish alignment and experiment can use the projector.
+  - `gui_theme.py` holds the dark look that was in `dots_gui.py`, unchanged.
+- What remains broken: Nothing known from this slice. Tested with the real PsychoPy on a Mac, not yet on the rig.
+- Remaining in-slice work: Steps 5 to 10.
+- Rerun implications: None.
+
 ## 2026-12-17 - dots GUI update, step 3: run data
 - Date and label: 2026-12-17, protect run data
 - Slice goal: Never lose, mix up or overwrite the files of a run.

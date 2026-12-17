@@ -21,6 +21,7 @@ Use this file when
     - Outputs: in-memory CSV stimulus tables, MP4 metadata-derived durations, exact trial order, planned schedule rows, planned block rows with `block_kind`, acquisition-window duration, and acquisition frame counts
 4. PsychoPy and Arduino execution loop
    - Owner region: `visual_stimulation/dots_rig.py` window and pins; `visual_stimulation/dots_runner.py` order of trials, blocks and triggers
+   - Process: `visual_stimulation/run_process.py` runs it in its own process, so the GUI can neither delay nor end it; `visual_stimulation/run_window.py` follows and stops it
    - Behavior: experiment runs start acquisition directly after the GUI pre-run checklist; CSV stimuli render as dot fields; MP4 stimuli play via PsychoPy `MovieStim`; block-based runs trigger acquisition for baseline `B0` and each stimulus block, with an inter-block pause after `B0` and between stimulus blocks
    - Outputs: plan and settings saved on the rig PC before the first trigger; event logs saved there in every pause of at least 0.5 s
 4a. Mock execution loop

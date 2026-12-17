@@ -12,8 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "visual_stimulation"))
 
 from dots_protocol import DotsRunPlan, MODE_LOOP_STIMULI, STIMULUS_MEDIA_VIDEO, StimulusSpec, get_mode_defaults  # noqa: E402
-from dots_rig import HardwareRig, open_trigger_pins, pulse_pin  # noqa: E402
-from dots_runner import run_planned_experiment  # noqa: E402
+from dots_rig import HardwareRig, StopRequested, never_stop, open_trigger_pins, pulse_pin  # noqa: E402
+import run_files  # noqa: E402
+from tests.dots_reference import run_in_this_process  # noqa: E402
 
 
 class DotsRunnerHardwareTests(unittest.TestCase):
@@ -27,8 +28,12 @@ class DotsRunnerHardwareTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             plan = self._minimal_plan(tmpdir)
             with self._fake_modules(FailingArduino, state):
-                with self.assertRaisesRegex(RuntimeError, "COM3.*not started"):
-                    run_planned_experiment(plan)
+                record = run_in_this_process(plan)
+            left_runs = run_files.find_unpublished_runs(record.local_dir.parent)
+
+        self.assertEqual(record.status, "not started")
+        self.assertRegex(record.error, "COM3.*not started")
+        self.assertEqual(left_runs, [])
 
         self.assertEqual(state["windows"], 0)
 
@@ -129,9 +134,23 @@ class DotsRunnerHardwareTests(unittest.TestCase):
         rig = HardwareRig.__new__(HardwareRig)  # only the parts that play a video
         rig.win = Window()
         rig.visual = visual
+        rig.should_stop = never_stop
         rig.show_stimulus(stimulus, "fixed", 0.2)
 
         self.assertEqual(events, ["movie:stim_video.mp4:pix:False", "draw", "flip", "draw", "flip"])
+
+        def stop_after_first_frame():
+            """Ask for a stop once one more frame was shown.
+
+            Returns:
+                bool: True after the third frame in total.
+            """
+            return events.count("flip") == 3
+
+        rig.should_stop = stop_after_first_frame
+        with self.assertRaises(StopRequested):
+            rig.show_stimulus(stimulus, "fixed", 0.2)
+        self.assertEqual(events[-3:], ["draw", "flip", "draw"])  # the second frame was not shown
 
     def _minimal_plan(self, output_root: str) -> DotsRunPlan:
         return DotsRunPlan(
@@ -144,7 +163,7 @@ class DotsRunnerHardwareTests(unittest.TestCase):
             },
             functional_params={},
             stimuli_params={"max_n_dots": 1},
-            runtime={**self._runtime(), "data_path": output_root},
+            runtime={**self._runtime(), "data_path": output_root, "local_runs_dir": output_root + "/local_runs"},
             stimuli_catalog=[],
             trials=[],
             planned_blocks=[],

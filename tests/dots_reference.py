@@ -22,6 +22,7 @@ sys.path.insert(0, str(REPO_ROOT / "visual_stimulation"))
 
 import dots_protocol  # noqa: E402
 import dots_runner  # noqa: E402
+import run_files  # noqa: E402
 from tests.fake_rig import SimulatedRig, build_fake_modules  # noqa: E402
 
 REFERENCE_PATH = Path(__file__).with_name("reference") / "dots_runs.json"
@@ -30,6 +31,7 @@ TIME_DECIMALS = 6
 MOCK_PREFIX = "mock "
 # Unequal pauses: a mix-up between the pauses before and after a stimulus changes the record
 TEST_PAUSES = {"pre_stim_pause_sec": 1.0, "post_stim_pause_sec": 2.0, "inter_block_pause_sec": 3.0}
+TEST_REPETITIONS = {"n_rep_stim": 2, "n_trials_per_block": 4}
 
 
 def build_reference_plan(mode, output_root, mock_mode=False):
@@ -45,7 +47,7 @@ def build_reference_plan(mode, output_root, mock_mode=False):
     """
     config = dots_protocol.get_mode_defaults(mode)
     config["metadata"].update({"experiment_date": "2026-01-01-1200", "fish_birth": None, "fish_ID": "X000_f01"})
-    config["stimuli_params"].update({**TEST_PAUSES, "n_rep_stim": 2, "n_trials_per_block": 4})
+    config["stimuli_params"].update({**TEST_PAUSES, **TEST_REPETITIONS})
     config["runtime"].update(
         {
             "data_path": str(output_root / "data_drive"),
@@ -66,6 +68,23 @@ def build_reference_plan(mode, output_root, mock_mode=False):
     )
     plan = dots_protocol.build_run_plan(mode, *prepared, dots_protocol.load_stimuli_catalog(stimuli_dir, mode))
     return plan
+
+
+def run_in_this_process(plan):
+    """Do everything the GUI does for a run, but without a second process.
+
+    Args:
+        plan (dots_protocol.DotsRunPlan): What to show and when.
+
+    Returns:
+        run_files.RunRecord: Record of the ended run.
+    """
+    record = dots_runner.prepare_run(plan)
+    dots_runner.present_run(plan, record)
+    if record.status != run_files.STATUS_NOT_STARTED:
+        dots_runner.publish_or_warn(record)
+        dots_runner.ask_post_run_metadata(record, plan)
+    return record
 
 
 def read_run_csvs(meta_dir):
@@ -106,7 +125,7 @@ def record_run(mode, mock_mode=False):
             patch.dict(sys.modules, build_fake_modules(rig)),
             contextlib.redirect_stdout(io.StringIO()),
         ):
-            run = dots_runner.run_planned_experiment(plan)
+            run = run_in_this_process(plan)
         rig.close_frames()
         record = {"actions": rig.actions, "csvs": read_run_csvs(run.published_dir)}
     return record

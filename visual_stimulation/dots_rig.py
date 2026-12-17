@@ -12,14 +12,28 @@ DOT_COLOR = "black"
 RADIUS_MODE_PER_FRAME = "per_frame"
 
 
+class StopRequested(Exception):
+    """The operator asked to stop the experiment."""
+
+
+def never_stop():
+    """Stand in for a stop button when there is none.
+
+    Returns:
+        bool: Always False.
+    """
+    return False
+
+
 class HardwareRig:
     """PsychoPy window on the projector and trigger pins on the Arduino."""
 
-    def __init__(self, plan):
+    def __init__(self, plan, should_stop=never_stop):
         """Open the Arduino, then the window, so a missing Arduino never opens a window.
 
         Args:
             plan (DotsRunPlan): Plan with the rig settings in ``runtime``.
+            should_stop (callable): Checked before every frame; must return at once.
 
         Raises:
             RuntimeError: If the Arduino cannot be opened.
@@ -28,6 +42,7 @@ class HardwareRig:
 
         self.visual = visual
         self.wait = core.wait
+        self.should_stop = should_stop
         self.trigger_pulse_sec = float(plan.runtime.get("trigger_pulse_sec", TRIGGER_PULSE_SEC))
         self.is_rotated = str(plan.metadata.get("fish_orientation", "")).lower() == "bottom-left"
         self.win = None
@@ -54,11 +69,31 @@ class HardwareRig:
 
     def pulse_acquisition(self):
         """Send one trigger pulse to ScanImage."""
-        pulse_pin(self.pin_acq, self.trigger_pulse_sec, self.wait)
+        self._pulse(self.pin_acq)
 
     def pulse_aux(self):
         """Send one pulse on the stimulus marker pin."""
-        pulse_pin(self.pin_aux, self.trigger_pulse_sec, self.wait)
+        self._pulse(self.pin_aux)
+
+    def _pulse(self, pin):
+        """Pulse a pin. No frames are shown meanwhile, so this gap does not count as a late frame.
+
+        Args:
+            pin (pyfirmata.Pin): Pin to pulse.
+        """
+        self.win.recordFrameIntervals = False
+        pulse_pin(pin, self.trigger_pulse_sec, self.wait)
+        self.win.recordFrameIntervals = True
+
+    def _show_frame(self):
+        """Show the drawn frame, unless the operator asked to stop.
+
+        Raises:
+            StopRequested: If the operator asked to stop.
+        """
+        if self.should_stop():
+            raise StopRequested
+        self.win.flip()
 
     def set_aux(self, level):
         """Set the stimulus marker pin.
@@ -83,13 +118,13 @@ class HardwareRig:
         """
         frame_count = int(round(FPS * float(duration_sec), 1))
         if task is not None and frame_count > 0:
-            self.win.flip()
+            self._show_frame()
             task_start_sec = self.get_time()
             task()
             missed_frames = int((self.get_time() - task_start_sec) * FPS)
             frame_count -= 1 + missed_frames
         for _ in range(frame_count):
-            self.win.flip()
+            self._show_frame()
 
     def show_stimulus(self, stimulus, radius_mode, fixed_radius_cm, on_loom_start=None):
         """Show one stimulus from its first to its last frame.
@@ -119,7 +154,7 @@ class HardwareRig:
         movie = self.visual.MovieStim(self.win, filename=str(video_path), units="pix", loop=False)
         while not movie.isFinished:
             movie.draw()
-            self.win.flip()
+            self._show_frame()
 
     def _show_dots(self, stimulus, radius_mode, fixed_radius_cm, on_loom_start):
         """Draw the dots of a CSV stimulus, one row per frame.
@@ -143,7 +178,23 @@ class HardwareRig:
                 # A fish facing the other way sees the stimulus turned by 180 degrees
                 dot.pos = (-x_cm, -y_cm) if self.is_rotated else (x_cm, y_cm)
                 dot.draw()
-            self.win.flip()
+            self._show_frame()
+
+    def get_dropped_frames(self):
+        """Return how many frames came late since the first trigger.
+
+        Returns:
+            int: Frames that took more than 1.2 times the measured frame time (PsychoPy's limit).
+        """
+        return self.win.nDroppedFrames
+
+    def get_frame_intervals(self):
+        """Return the time between frames since the first trigger.
+
+        Returns:
+            list[float]: Intervals in seconds, without the gaps during trigger pulses.
+        """
+        return self.win.frameIntervals
 
     def close(self):
         """Close the window and release the Arduino."""
@@ -155,9 +206,23 @@ class HardwareRig:
 class MockRig:
     """Stand-in for the rig that only advances a clock, so a run takes no time."""
 
-    def __init__(self):
-        """Start the clock at zero."""
+    def __init__(self, should_stop=never_stop):
+        """Start the clock at zero.
+
+        Args:
+            should_stop (callable): Checked before every pause and stimulus.
+        """
         self.time_sec = 0.0
+        self.should_stop = should_stop
+
+    def _check_stop(self):
+        """Stop if the operator asked to.
+
+        Raises:
+            StopRequested: If the operator asked to stop.
+        """
+        if self.should_stop():
+            raise StopRequested
 
     def get_time(self):
         """Return the simulated time.
@@ -190,6 +255,7 @@ class MockRig:
             duration_sec (float): Time to advance in seconds.
             task (callable): Optional work to do at the start.
         """
+        self._check_stop()
         if task is not None:
             task()
         self.time_sec += float(duration_sec)
@@ -203,12 +269,28 @@ class MockRig:
             fixed_radius_cm (float): Not used.
             on_loom_start (callable): Called with the frame number at the loom start, or None.
         """
+        self._check_stop()
         start_sec = self.time_sec
         loom_frame = find_loom_start(stimulus) if on_loom_start is not None else None
         if loom_frame is not None:
             self.time_sec = start_sec + loom_frame / FPS
             on_loom_start(loom_frame)
         self.time_sec = start_sec + stimulus.duration_sec
+
+    def get_dropped_frames(self):
+        """Return nothing: a mock run shows no frames.
+
+        Returns:
+            None: Always.
+        """
+
+    def get_frame_intervals(self):
+        """Return nothing: a mock run shows no frames.
+
+        Returns:
+            list: Always empty.
+        """
+        return []
 
     def close(self):
         """Do nothing: a mock run opened nothing."""

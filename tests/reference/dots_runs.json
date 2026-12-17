@@ -956,6 +956,10 @@
      "False"
     ],
     [
+     "n_dropped_frames",
+     "0"
+    ],
+    [
      "fish_died",
      "False"
     ],
@@ -2476,6 +2480,10 @@
     [
      "motion_correction",
      "False"
+    ],
+    [
+     "n_dropped_frames",
+     "0"
     ],
     [
      "fish_died",
@@ -4120,6 +4128,10 @@
     [
      "motion_correction",
      "False"
+    ],
+    [
+     "n_dropped_frames",
+     "0"
     ],
     [
      "fish_died",

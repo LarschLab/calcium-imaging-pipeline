@@ -32,9 +32,12 @@ from dots_protocol import (
     prepare_run_config,
     summarize_plan,
 )
-from dots_runner import run_planned_experiment
+import dots_runner
 import run_files
+from gui_theme import DARK_CONSOLE_THEME, DARK_TTK_STYLE_NAMES, TOOLTIP_BG_COLOR, TOOLTIP_FG_COLOR, apply_dark_theme
 from line_fish_alignment import show_fish_alignment
+from run_process import RunProcess
+from run_window import RunWindow
 
 
 FIELD_GROUPS = (
@@ -171,43 +174,6 @@ FIELD_DISPLAY_LABELS: dict[str, dict[str, str]] = {
         "dot_radius_cm": "Dot radius (cm)",
     },
 }
-
-DARK_CONSOLE_THEME = {
-    "root_bg": "#0b1120",
-    "panel_bg": "#111827",
-    "panel_alt_bg": "#0f172a",
-    "field_bg": "#182235",
-    "field_fg": "#e5edf7",
-    "muted_fg": "#94a3b8",
-    "text_fg": "#e5edf7",
-    "border": "#263244",
-    "grid": "#263244",
-    "primary": "#22d3ee",
-    "primary_hover": "#67e8f9",
-    "accent": "#f59e0b",
-    "danger": "#f97316",
-    "canvas_bg": "#0f172a",
-    "hover_outline": "#f8fafc",
-    "trigger": "#e5edf7",
-    "baseline_block": "#38bdf8",
-    "stimulus_block": "#f8fafc",
-}
-TOOLTIP_BG_COLOR = "#020617"
-TOOLTIP_FG_COLOR = DARK_CONSOLE_THEME["text_fg"]
-DARK_TTK_STYLE_NAMES = (
-    "TFrame",
-    "Panel.TFrame",
-    "TLabelframe",
-    "TLabelframe.Label",
-    "TLabel",
-    "Muted.TLabel",
-    "TEntry",
-    "TCombobox",
-    "TCheckbutton",
-    "TButton",
-    "Accent.TButton",
-    "Vertical.TScrollbar",
-)
 
 BASE_TIMELINE_COLORS = {
     "rest": "#1d4ed8",
@@ -526,136 +492,9 @@ class DotsGuiApp:
         self.visual_test_bouts_process: subprocess.Popen[Any] | None = None
         self.visual_test_bouts_button: ttk.Button | None = None
 
-        self._configure_dark_console_theme()
+        apply_dark_theme(self.root)
         self._build_layout()
         self._load_mode(initial_mode)
-
-    def _configure_dark_console_theme(self) -> None:
-        self.root.configure(background=DARK_CONSOLE_THEME["root_bg"])
-        self.root.option_add("*Background", DARK_CONSOLE_THEME["panel_bg"])
-        self.root.option_add("*Foreground", DARK_CONSOLE_THEME["text_fg"])
-        self.root.option_add("*selectBackground", DARK_CONSOLE_THEME["primary"])
-        self.root.option_add("*selectForeground", "#04111f")
-        self.root.option_add("*Entry.Background", DARK_CONSOLE_THEME["field_bg"])
-        self.root.option_add("*Entry.Foreground", DARK_CONSOLE_THEME["field_fg"])
-        self.root.option_add("*Listbox.Background", DARK_CONSOLE_THEME["field_bg"])
-        self.root.option_add("*Listbox.Foreground", DARK_CONSOLE_THEME["field_fg"])
-        self.root.option_add("*Listbox.selectBackground", DARK_CONSOLE_THEME["primary"])
-        self.root.option_add("*Listbox.selectForeground", "#04111f")
-        self.root.option_add("*TCombobox*Listbox.background", DARK_CONSOLE_THEME["field_bg"])
-        self.root.option_add("*TCombobox*Listbox.foreground", DARK_CONSOLE_THEME["field_fg"])
-        self.root.option_add("*TCombobox*Listbox.selectBackground", DARK_CONSOLE_THEME["primary"])
-        self.root.option_add("*TCombobox*Listbox.selectForeground", "#04111f")
-        style = ttk.Style(self.root)
-        if "clam" in style.theme_names():
-            style.theme_use("clam")
-        style.configure(".", font=("TkDefaultFont", 10))
-        style.configure("TFrame", background=DARK_CONSOLE_THEME["panel_bg"])
-        style.configure(
-            "Panel.TFrame",
-            background=DARK_CONSOLE_THEME["panel_bg"],
-            bordercolor=DARK_CONSOLE_THEME["border"],
-            relief="flat",
-        )
-        style.configure(
-            "TLabelframe",
-            background=DARK_CONSOLE_THEME["panel_bg"],
-            foreground=DARK_CONSOLE_THEME["primary"],
-            bordercolor=DARK_CONSOLE_THEME["border"],
-            relief="solid",
-        )
-        style.configure(
-            "TLabelframe.Label",
-            background=DARK_CONSOLE_THEME["panel_bg"],
-            foreground=DARK_CONSOLE_THEME["primary"],
-            font=("TkDefaultFont", 10, "bold"),
-        )
-        style.configure("TLabel", background=DARK_CONSOLE_THEME["panel_bg"], foreground=DARK_CONSOLE_THEME["text_fg"])
-        style.configure(
-            "Muted.TLabel",
-            background=DARK_CONSOLE_THEME["panel_bg"],
-            foreground=DARK_CONSOLE_THEME["muted_fg"],
-        )
-        style.configure(
-            "TEntry",
-            fieldbackground=DARK_CONSOLE_THEME["field_bg"],
-            foreground=DARK_CONSOLE_THEME["field_fg"],
-            insertcolor=DARK_CONSOLE_THEME["field_fg"],
-            bordercolor=DARK_CONSOLE_THEME["border"],
-            lightcolor=DARK_CONSOLE_THEME["border"],
-            darkcolor=DARK_CONSOLE_THEME["border"],
-            selectbackground=DARK_CONSOLE_THEME["primary"],
-            selectforeground="#04111f",
-            padding=4,
-        )
-        style.configure(
-            "TCombobox",
-            fieldbackground=DARK_CONSOLE_THEME["field_bg"],
-            foreground=DARK_CONSOLE_THEME["field_fg"],
-            background=DARK_CONSOLE_THEME["field_bg"],
-            arrowcolor=DARK_CONSOLE_THEME["primary"],
-            bordercolor=DARK_CONSOLE_THEME["border"],
-            lightcolor=DARK_CONSOLE_THEME["border"],
-            darkcolor=DARK_CONSOLE_THEME["border"],
-            selectbackground=DARK_CONSOLE_THEME["primary"],
-            selectforeground="#04111f",
-            padding=4,
-        )
-        style.map(
-            "TCombobox",
-            fieldbackground=[("readonly", DARK_CONSOLE_THEME["field_bg"])],
-            foreground=[("readonly", DARK_CONSOLE_THEME["field_fg"])],
-        )
-        style.configure(
-            "TCheckbutton",
-            background=DARK_CONSOLE_THEME["panel_bg"],
-            foreground=DARK_CONSOLE_THEME["text_fg"],
-            indicatorcolor=DARK_CONSOLE_THEME["field_bg"],
-        )
-        style.map(
-            "TCheckbutton",
-            foreground=[("active", DARK_CONSOLE_THEME["primary_hover"])],
-            background=[("active", DARK_CONSOLE_THEME["panel_bg"])],
-        )
-        style.configure(
-            "TButton",
-            background=DARK_CONSOLE_THEME["field_bg"],
-            foreground=DARK_CONSOLE_THEME["text_fg"],
-            bordercolor=DARK_CONSOLE_THEME["border"],
-            lightcolor=DARK_CONSOLE_THEME["border"],
-            darkcolor=DARK_CONSOLE_THEME["border"],
-            focusthickness=1,
-            focuscolor=DARK_CONSOLE_THEME["primary"],
-            padding=(10, 5),
-        )
-        style.map(
-            "TButton",
-            background=[("active", DARK_CONSOLE_THEME["border"]), ("disabled", DARK_CONSOLE_THEME["panel_alt_bg"])],
-            foreground=[("active", DARK_CONSOLE_THEME["primary_hover"]), ("disabled", DARK_CONSOLE_THEME["muted_fg"])],
-        )
-        style.configure(
-            "Accent.TButton",
-            background=DARK_CONSOLE_THEME["primary"],
-            foreground="#04111f",
-            bordercolor=DARK_CONSOLE_THEME["primary"],
-            lightcolor=DARK_CONSOLE_THEME["primary"],
-            darkcolor=DARK_CONSOLE_THEME["primary"],
-            font=("TkDefaultFont", 10, "bold"),
-        )
-        style.map(
-            "Accent.TButton",
-            background=[("active", DARK_CONSOLE_THEME["primary_hover"]), ("disabled", DARK_CONSOLE_THEME["panel_alt_bg"])],
-            foreground=[("active", "#04111f"), ("disabled", DARK_CONSOLE_THEME["muted_fg"])],
-        )
-        style.configure(
-            "Vertical.TScrollbar",
-            background=DARK_CONSOLE_THEME["field_bg"],
-            troughcolor=DARK_CONSOLE_THEME["panel_alt_bg"],
-            bordercolor=DARK_CONSOLE_THEME["border"],
-            arrowcolor=DARK_CONSOLE_THEME["primary"],
-            lightcolor=DARK_CONSOLE_THEME["border"],
-            darkcolor=DARK_CONSOLE_THEME["border"],
-        )
 
     def _build_layout(self) -> None:
         self.root.columnconfigure(0, weight=1)
@@ -990,6 +829,9 @@ class DotsGuiApp:
         return str(orientation_var.get() or "bottom-left")
 
     def _show_fish_alignment_from_current_inputs(self) -> None:
+        if self._is_visual_test_running():
+            messagebox.showwarning("Projector in use", "Stop the visual test first.")
+            return
         runtime = self.current_plan.runtime if self.current_plan else self.runtime_defaults
         try:
             show_fish_alignment(self._selected_fish_orientation(), runtime)
@@ -999,8 +841,18 @@ class DotsGuiApp:
             return
         self.status_var.set("Fish orientation display closed.")
 
+    def _is_visual_test_running(self):
+        """Check whether the visual test is using the projector.
+
+        Returns:
+            bool: True while its process runs.
+        """
+        process = self.visual_test_bouts_process
+        is_running = process is not None and process.poll() is None
+        return is_running
+
     def _toggle_visual_test_bouts(self) -> None:
-        if self.visual_test_bouts_process and self.visual_test_bouts_process.poll() is None:
+        if self._is_visual_test_running():
             self._stop_visual_test_bouts()
             return
         self._reset_visual_test_bouts_state()
@@ -1561,34 +1413,62 @@ class DotsGuiApp:
         if not self.current_plan:
             messagebox.showwarning("Preview pending", PREVIEW_PENDING_RUN_BLOCK_REASON)
             return
+        if self._is_visual_test_running():
+            messagebox.showwarning("Projector in use", "Stop the visual test first.")
+            return
         checklist = PreRunChecklistDialog(self.root, build_pre_run_checklist_items(self.current_plan))
         if not checklist.accepted:
             print("[dots_gui] Pre-run checklist cancelled", flush=True)
             return
         print("[dots_gui] Pre-run checklist accepted", flush=True)
 
-        self.root.withdraw()
-        print("[dots_gui] GUI withdrawn", flush=True)
         try:
-            print("[dots_gui] Calling run_planned_experiment()", flush=True)
-            run_record = run_planned_experiment(self.current_plan)
-            print(f"[dots_gui] run_planned_experiment() returned: {run_record.stem}", flush=True)
-        except Exception as exc:
-            print(f"[dots_gui] run_planned_experiment() raised: {exc}", flush=True)
-            self.root.deiconify()
-            messagebox.showerror("Run failed", str(exc))
-            self.status_var.set(f"Run failed: {exc}")
+            run_process = RunProcess(self.current_plan, dots_runner.prepare_run(self.current_plan))
+            run_process.start()
+        except Exception as error:
+            print(f"[dots_gui] The experiment could not be started: {error}", flush=True)
+            messagebox.showerror("Run failed", str(error))
+            self.status_var.set(f"Run failed: {error}")
             return
+        print(f"[dots_gui] Experiment started: {run_process.record.stem}", flush=True)
+        self.root.withdraw()
+        RunWindow(self.root, run_process, self._on_run_finished)
 
-        if run_record.published_dir is None:
-            messagebox.showwarning(
-                "Run not copied",
-                f"The run was not copied to the data drive. All files are on this PC in:\n{run_record.local_dir}\n\n"
-                "The GUI offers to copy them the next time it starts.",
+    def _on_run_finished(self, record):
+        """Copy the files of a run that has ended, then ask for what is only known now.
+
+        Args:
+            record (run_files.RunRecord): Ended run.
+        """
+        print(f"[dots_gui] Experiment ended: {record.stem} ({record.status})", flush=True)
+        if record.status == run_files.STATUS_NOT_STARTED:
+            self.root.deiconify()
+            messagebox.showerror("Run failed", record.error)
+            self.status_var.set(f"Run failed: {record.error}")
+            return
+        dots_runner.publish_or_warn(record)
+        dots_runner.ask_post_run_metadata(record, self.current_plan)
+        self._show_run_result(record)
+        self.root.destroy()
+
+    def _show_run_result(self, record):
+        """Tell the operator how the run ended and where its files are.
+
+        Args:
+            record (run_files.RunRecord): Ended run.
+        """
+        if record.published_dir is None:
+            location = (
+                f"The run was not copied to the data drive. All files are on this PC in:\n{record.local_dir}\n\n"
+                "The GUI offers to copy them the next time it starts."
             )
         else:
-            messagebox.showinfo("Run complete", f"Logs saved to:\n{run_record.published_dir}")
-        self.root.destroy()
+            location = f"Logs saved to:\n{record.published_dir}"
+        problems = record.warnings + ([record.error] if record.error else [])
+        message = "\n\n".join([location, *problems])
+        is_fine = record.status == run_files.STATUS_COMPLETE and record.published_dir and not problems
+        show_message = messagebox.showinfo if is_fine else messagebox.showwarning
+        show_message(f"Run {record.status}", message)
 
 
 class PreRunChecklistDialog:

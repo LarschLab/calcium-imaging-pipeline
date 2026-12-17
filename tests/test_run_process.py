@@ -1,0 +1,183 @@
+"""Test that the experiment runs in its own process and never depends on the GUI."""
+
+import json
+import subprocess
+import sys
+import tempfile
+import textwrap
+import time
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "visual_stimulation"))
+
+import dots_runner  # noqa: E402
+import run_files  # noqa: E402
+from dots_protocol import MODE_CHOICES, MODE_LOOP_BLOCKS, MODE_LOOP_STIMULI  # noqa: E402
+from run_process import MAX_WAITING_MESSAGES, RunProcess, run_worker  # noqa: E402
+from tests import dots_reference, fake_worker  # noqa: E402
+
+TIMEOUT_SEC = 60
+LAUNCHERS = ("dots_loop_stimuli.py", "dots_loop_blocks.py", "dots_continous_session.py")
+
+
+def wait_until(condition):
+    """Wait until something is true.
+
+    Args:
+        condition (callable): Function without arguments.
+
+    Raises:
+        TimeoutError: If it does not happen in time.
+    """
+    deadline = time.monotonic() + TIMEOUT_SEC
+    while not condition():
+        if time.monotonic() > deadline:
+            raise TimeoutError("The stimulus process did not get there in time")
+        time.sleep(0.01)
+
+
+class RunProcessTests(unittest.TestCase):
+    """Start real processes the way Windows does."""
+
+    def setUp(self):
+        """Create an output folder."""
+        temporary_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary_dir.cleanup)
+        self.output_root = Path(temporary_dir.name)
+
+    def start_run(self, mode, worker, mock_mode=False):
+        """Start the short reference plan in its own process.
+
+        Args:
+            mode (str): Protocol.
+            worker (callable): Function to run in the process.
+            mock_mode (bool): Whether the plan is a mock run.
+
+        Returns:
+            RunProcess: Started run.
+        """
+        plan = dots_reference.build_reference_plan(mode, self.output_root, mock_mode)
+        run = RunProcess(plan, dots_runner.prepare_run(plan), worker)
+        run.start()
+        self.addCleanup(run.process.join, TIMEOUT_SEC)
+        return run
+
+    def read_actions(self, record):
+        """Read what the simulated rig did.
+
+        Args:
+            record (run_files.RunRecord): Ended run.
+
+        Returns:
+            list: Actions of the rig.
+        """
+        return json.loads((record.local_dir / fake_worker.ACTIONS_FILE_NAME).read_text(encoding="utf-8"))
+
+    def test_process_does_the_same_as_the_reference(self):
+        """Order, pins and frames are the same when the plan was sent to another process."""
+        reference = json.loads(dots_reference.REFERENCE_PATH.read_text(encoding="utf-8"))
+        for mode in MODE_CHOICES:
+            with self.subTest(mode=mode):
+                self.output_root = self.output_root / "next"
+                record = self.start_run(mode, fake_worker.run_on_fake_rig).finish()
+                self.assertEqual(record.status, "complete")
+                self.assertEqual(self.read_actions(record), reference[mode]["actions"])
+
+    def test_reader_that_never_reads_changes_nothing(self):
+        """Far more messages than the queue and the pipe hold do not block the run or its end."""
+        with patch.dict(dots_reference.TEST_REPETITIONS, {"n_rep_stim": 500}):
+            run = self.start_run(MODE_LOOP_STIMULI, run_worker, mock_mode=True)
+        record = run.finish()
+        events = (next(record.local_dir.glob("*_experiment_log.csv"))).read_text(encoding="utf-8").splitlines()
+        self.assertGreater(len(events), 50 * MAX_WAITING_MESSAGES)
+        self.assertEqual(record.status, "complete")
+
+    def test_stop_ends_dots_and_pauses_within_a_second(self):
+        """A stop is obeyed in the baseline pause and during a stimulus, and leaves both pins low."""
+        for moment in ("B0_start", "_LeConti"):  # a long pause and a long stimulus
+            with self.subTest(moment=moment):
+                self.output_root = self.output_root / "next"
+                run = self.start_run(MODE_LOOP_BLOCKS, fake_worker.run_slowly)
+                wait_until(lambda: moment in (run.read_progress() or {"event": ""})["event"])
+                stop_time = time.monotonic()
+                run.request_stop()
+                record = run.finish()
+                self.assertLess(time.monotonic() - stop_time, 1.0)
+                self.assertEqual(record.status, "stopped")
+                last_pins = [action[1:3] for action in self.read_actions(record) if action[0] == "pin"][-2:]
+                self.assertEqual(last_pins, [["d:11:o", 0], ["d:13:o", 0]])
+
+    def test_killed_process_is_marked_as_crashed(self):
+        """If the process dies, the GUI finds the run as it was saved last."""
+        run = self.start_run(MODE_LOOP_BLOCKS, fake_worker.run_slowly)
+        wait_until(lambda: (run.read_progress() or {"block_num": 0})["block_num"] == 1)
+        run.process.kill()
+        record = run.finish()
+        self.assertEqual(record.status, "crashed")
+        self.assertIn("ended unexpectedly", record.error)
+        events = next(record.local_dir.glob("*_experiment_log.csv")).read_text(encoding="utf-8")
+        self.assertIn("B0_end", events)
+
+    def test_experiment_goes_on_when_the_gui_dies(self):
+        """A GUI process that disappears mid-run does not end the experiment."""
+        script = f"""
+            import os, sys, time
+            sys.path[:0] = [{str(ROOT)!r}, {str(ROOT / 'visual_stimulation')!r}]
+            from pathlib import Path
+            import dots_runner
+            from run_process import RunProcess
+            from tests import dots_reference, fake_worker
+            if __name__ == "__main__":
+                plan = dots_reference.build_reference_plan("loop_blocks", Path({str(self.output_root)!r}))
+                run = RunProcess(plan, dots_runner.prepare_run(plan), fake_worker.run_slowly)
+                run.start()
+                while run.read_progress() is None:
+                    time.sleep(0.01)
+                os._exit(1)
+            """
+        script_path = self.output_root / "dying_gui.py"
+        script_path.write_text(textwrap.dedent(script), encoding="utf-8")
+        subprocess.run([sys.executable, str(script_path)], check=False, timeout=TIMEOUT_SEC, stdout=subprocess.DEVNULL)
+        (local_dir,) = (self.output_root / "local_runs").iterdir()
+        self.assertEqual(run_files.load_record(local_dir).status, "running")
+        wait_until(lambda: (local_dir / fake_worker.ACTIONS_FILE_NAME).exists())
+        self.assertEqual(run_files.load_record(local_dir).status, "complete")
+
+    def test_every_launcher_can_start_the_process(self):
+        """The new process imports the launcher again; that must not open a second GUI."""
+        for launcher in LAUNCHERS:
+            with self.subTest(launcher=launcher):
+                output_root = self.output_root / launcher
+                script = f"""
+                    import runpy, sys
+                    from pathlib import Path
+                    sys.path[:0] = [{str(ROOT)!r}, {str(ROOT / 'visual_stimulation')!r}]
+                    import dots_gui, dots_runner
+                    from run_process import RunProcess
+                    from tests import dots_reference
+
+                    def run_mock(initial_mode):
+                        plan = dots_reference.build_reference_plan(initial_mode, Path({str(output_root)!r}), True)
+                        run = RunProcess(plan, dots_runner.prepare_run(plan))
+                        run.start()
+                        print("status:", run.finish().status)
+
+                    dots_gui.launch_dots_gui = run_mock
+                    runpy.run_path({str(ROOT / 'visual_stimulation' / launcher)!r}, run_name="__main__")
+                    """
+                result = subprocess.run(
+                    [sys.executable, "-c", textwrap.dedent(script)],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                    timeout=TIMEOUT_SEC,
+                )
+                self.assertIn("status: complete", result.stdout, result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

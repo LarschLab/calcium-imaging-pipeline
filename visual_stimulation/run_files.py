@@ -33,6 +33,7 @@ STATUS_RUNNING = "running"
 STATUS_COMPLETE = "complete"
 STATUS_STOPPED = "stopped"
 STATUS_CRASHED = "crashed"
+STATUS_NOT_STARTED = "not started"  # failed before the first trigger, so there is nothing to keep
 
 START_TIME_FORMAT = "%Y-%m-%d-%H%M"
 START_TIME_WITH_SECONDS_FORMAT = "%Y-%m-%d-%H%M%S"
@@ -52,7 +53,9 @@ class RunRecord:
         status: One of the ``STATUS_`` values.
         published_dir: Folder the run was copied to, or None.
         published_metadata_hash: SHA-256 of the metadata file as last copied, or None.
+        n_dropped_frames: Frames that came late, or None for a mock run.
         warnings: Problems during the run that the operator should know about.
+        error: What ended the run early, or None.
     """
 
     stem: str
@@ -62,7 +65,9 @@ class RunRecord:
     status: str = STATUS_RUNNING
     published_dir: Path | None = None
     published_metadata_hash: str | None = None
+    n_dropped_frames: int | None = None
     warnings: list[str] = field(default_factory=list)
+    error: str | None = None
 
 
 def build_run_stem(start_time, metadata, time_format=START_TIME_FORMAT):
@@ -241,8 +246,37 @@ def finish_run(record, status):
         status (str): ``STATUS_COMPLETE``, ``STATUS_STOPPED`` or ``STATUS_CRASHED``.
     """
     record.status = status
-    update_local_metadata(record, {"run_status": status})
+    new_values = {"run_status": status}
+    if record.n_dropped_frames is not None:
+        new_values["n_dropped_frames"] = record.n_dropped_frames
+    update_local_metadata(record, new_values)
     save_record(record)
+
+
+def has_started(record):
+    """Check whether a run got as far as saving its plan, which happens before the first trigger.
+
+    Args:
+        record (RunRecord): Run to check.
+
+    Returns:
+        bool: True if there is something to keep.
+    """
+    is_started = get_artifact_path(record.local_dir, record.stem, METADATA_ARTIFACT).exists()
+    return is_started
+
+
+def close_dead_run(record):
+    """Mark a run whose process died as ended.
+
+    Args:
+        record (RunRecord): Run still marked as running; its status is changed.
+    """
+    if has_started(record):
+        finish_run(record, STATUS_CRASHED)
+    else:
+        record.status = STATUS_NOT_STARTED
+        save_record(record)
 
 
 def publish_run(record):
@@ -369,9 +403,9 @@ def find_unpublished_runs(local_root):
         except (OSError, ValueError, KeyError, TypeError) as error:
             print(f"Warning: skipping unreadable run {record_path.parent}: {error}")
             continue
-        metadata_path = get_artifact_path(record.local_dir, record.stem, METADATA_ARTIFACT)
-        if not metadata_path.exists():  # ended before anything was saved, so before the first trigger
+        if not has_started(record):
             continue
+        metadata_path = get_artifact_path(record.local_dir, record.stem, METADATA_ARTIFACT)
         is_up_to_date = record.published_dir and record.published_metadata_hash == hash_file(metadata_path)
         if not is_up_to_date:
             unpublished_runs.append(record)
@@ -388,5 +422,5 @@ def recover_run(record):
         OSError: If the run cannot be copied.
     """
     if record.status == STATUS_RUNNING:  # its process died before it could finish the run
-        finish_run(record, STATUS_CRASHED)
+        close_dead_run(record)
     publish_run(record)

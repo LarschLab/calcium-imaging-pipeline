@@ -31,6 +31,8 @@ New and changed code follows Matilde's rules from step 2 on. Step 10 covers only
 | `dots_rig.py` (new) | Projector and trigger pins, and a mock of both, so hardware and mock runs share one sequence |
 | `run_files.py` (new) | Run names, local folder, copy to the NAS |
 | `run_process.py` (new) | Start, follow and stop the stimulus process |
+| `run_window.py` (new) | Window during the experiment: progress and stop |
+| `gui_theme.py` (new) | Dark look, moved out of `dots_gui.py` so all windows share it |
 | `timeline_view.py` (new) | Timeline drawing shared by test and experiment |
 | `dots_dialogs.py` (new) | Checklist and popup after the run |
 | `dots_gui.py` | Main window |
@@ -67,7 +69,7 @@ Danin decided on 2026-12-17 to do all rig checks once, after step 10, and to kee
 | 1 | 802335a | 166 pass | met | |
 | 2 | a2f801c, 6482570 | five deliberate changes are all caught | two gaps in the reference, fixed | |
 | 3 | this commit | 184 pass, same pins, frames and logs | 3 real findings fixed | Try again and warnings come with step 5 |
-| 4 | | | | |
+| 4 | this commit | 195 pass; real PsychoPy on a Mac: 2 of 2664 frames late | 4 findings, all fixed | Ctrl+C and stop time on the rig |
 | 5 | | | | |
 | 6 | | | | |
 | 7 | | | | |

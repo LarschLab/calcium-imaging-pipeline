@@ -95,41 +95,46 @@ class DotsGuiLayoutTests(unittest.TestCase):
         )
         self.assertNotIn("\n", summary)
 
-    def test_run_plan_prints_diagnostics_around_runner_call(self) -> None:
+    def test_run_plan_starts_process_and_run_window(self):
+        """After the checklist, the experiment starts in its own process and the main window hides."""
         app = self._fake_app_for_run(mock_mode=False)
-        run_record = SimpleNamespace(stem="run1", published_dir=Path("/tmp/meta"))
-
         with (
-            patch("dots_gui.PreRunChecklistDialog", return_value=type("Checklist", (), {"accepted": True})()),
-            patch("dots_gui.run_planned_experiment", return_value=run_record),
-            patch("dots_gui.show_fish_alignment") as alignment_mock,
-            patch("dots_gui.messagebox.showinfo"),
-            patch("builtins.print") as print_mock,
+            patch("dots_gui.PreRunChecklistDialog", return_value=SimpleNamespace(accepted=True)),
+            patch("dots_gui.dots_runner.prepare_run", return_value=SimpleNamespace(stem="run1")),
+            patch("dots_gui.RunProcess") as process_mock,
+            patch("dots_gui.RunWindow") as window_mock,
         ):
             app.run_plan()
+        process_mock.return_value.start.assert_called_once()
+        self.assertEqual(window_mock.call_args.args[1], process_mock.return_value)
 
-        messages = [call.args[0] for call in print_mock.call_args_list]
-        self.assertIn("[dots_gui] Run button handler entered", messages)
-        self.assertIn("[dots_gui] Pre-run checklist accepted", messages)
-        self.assertIn("[dots_gui] GUI withdrawn", messages)
-        self.assertIn("[dots_gui] Calling run_planned_experiment()", messages)
-        self.assertIn("[dots_gui] run_planned_experiment() returned: run1", messages)
-        alignment_mock.assert_not_called()
-
-    def test_run_plan_prints_diagnostics_when_runner_raises(self) -> None:
+    def test_run_that_cannot_start_keeps_the_main_window(self):
+        """If the data drive is missing, nothing is started and the reason is shown."""
         app = self._fake_app_for_run(mock_mode=True)
-
         with (
-            patch("dots_gui.PreRunChecklistDialog", return_value=type("Checklist", (), {"accepted": True})()),
-            patch("dots_gui.run_planned_experiment", side_effect=RuntimeError("boom")),
-            patch("dots_gui.messagebox.showerror"),
-            patch("builtins.print") as print_mock,
+            patch("dots_gui.PreRunChecklistDialog", return_value=SimpleNamespace(accepted=True)),
+            patch("dots_gui.dots_runner.prepare_run", side_effect=OSError("drive missing")),
+            patch("dots_gui.RunProcess") as process_mock,
+            patch("dots_gui.messagebox.showerror") as error_mock,
         ):
             app.run_plan()
+        process_mock.assert_not_called()
+        self.assertEqual(error_mock.call_args.args[1], "drive missing")
 
-        messages = [call.args[0] for call in print_mock.call_args_list]
-        self.assertIn("[dots_gui] Calling run_planned_experiment()", messages)
-        self.assertIn("[dots_gui] run_planned_experiment() raised: boom", messages)
+    def test_only_one_thing_uses_the_projector(self):
+        """Neither the experiment nor the alignment starts while the visual test runs."""
+        app = self._fake_app_for_run(mock_mode=True)
+        app.visual_test_bouts_process = SimpleNamespace(poll=lambda: None)
+        with (
+            patch("dots_gui.PreRunChecklistDialog") as checklist_mock,
+            patch("dots_gui.show_fish_alignment") as alignment_mock,
+            patch("dots_gui.messagebox.showwarning") as warning_mock,
+        ):
+            app.run_plan()
+            app._show_fish_alignment_from_current_inputs()
+        checklist_mock.assert_not_called()
+        alignment_mock.assert_not_called()
+        self.assertEqual(warning_mock.call_count, 2)
 
     def test_remembered_gui_settings_include_only_operator_fields_and_stimuli_dir(self) -> None:
         settings = build_remembered_gui_settings(
@@ -669,6 +674,7 @@ class DotsGuiLayoutTests(unittest.TestCase):
 
         app.root = Root()
         app.status_var = Status()
+        app.visual_test_bouts_process = None
         app.run_block_reason = None
         app.preview_is_current = True
         app.current_plan = DotsRunPlan(

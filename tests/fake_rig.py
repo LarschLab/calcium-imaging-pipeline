@@ -22,6 +22,8 @@ class SimulatedRig:
         self.pending_draws = []
         self.frame_hash = None
         self.frame_count = 0
+        self.window = None
+        self.waits_while_timing_frames = 0
 
     def add_draw(self, draw):
         """Remember one drawn item until the next screen flip.
@@ -47,6 +49,8 @@ class SimulatedRig:
             duration_sec (float): Time to wait in seconds.
         """
         self.time_sec += duration_sec
+        if self.window is not None and self.window.recordFrameIntervals:
+            self.waits_while_timing_frames += 1
 
     def add_action(self, *action):
         """Record an action after closing the current stretch of frames.
@@ -131,6 +135,7 @@ class FakeWindow:
         self.nDroppedFrames = 0
         self.recordFrameIntervals = False
         self.frameIntervals = []
+        rig.window = self
         rig.add_action("window", dict(sorted(settings.items())), monitor.settings)
 
     def flip(self):

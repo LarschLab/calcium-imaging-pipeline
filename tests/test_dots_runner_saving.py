@@ -45,7 +45,7 @@ class DotsRunnerSavingTests(unittest.TestCase):
             patch.dict(sys.modules, fake_rig.build_fake_modules(self.rig)),
             contextlib.redirect_stdout(io.StringIO()),
         ):
-            record = dots_runner.run_planned_experiment(plan)
+            record = dots_reference.run_in_this_process(plan)
         return record
 
     def fail_at_action(self, is_moment, error):
@@ -136,16 +136,17 @@ class DotsRunnerSavingTests(unittest.TestCase):
             saved_before_trigger.extend(path.name for path in self.get_local_dir().glob("*.csv"))
             real_present(*args)
 
-        with patch.object(dots_runner, "present_experiment", list_files_and_present), self.assertRaises(RuntimeError):
+        with patch.object(dots_runner, "present_experiment", list_files_and_present):
             self.run_experiment()
         endings = sorted(name.split("X000_f01_")[1] for name in saved_before_trigger)
         self.assertEqual(endings, ["metadata.csv", "planned_blocks.csv", "planned_schedule.csv"])
 
     def test_error_in_block_two_keeps_all_events(self):
-        """An error ends the run as crashed, with every event and low pins, and is passed on."""
+        """An error ends the run as crashed, with every event, low pins and the reason."""
         self.fail_at_trigger(3, ValueError("broken"))
-        with self.assertRaisesRegex(ValueError, "broken"):
-            self.run_experiment()
+        record = self.run_experiment()
+        self.assertEqual(record.error, "ValueError: broken")
+        self.assertEqual(run_files.load_record(record.local_dir).error, record.error)
         incomplete_dir = next(self.output_root.glob("data_drive/**/incomplete_runs"))
         self.assertEqual(self.read_status(incomplete_dir), "crashed")
         self.assertEqual(self.read_events(incomplete_dir)[-1], "B1_interblock_pause")
@@ -166,7 +167,6 @@ class DotsRunnerSavingTests(unittest.TestCase):
             patch.object(run_files, "finish_run"),
             patch.object(run_files, "publish_run"),
             patch.object(dots_runner.RunSaver, "save_during_run", save_directly),
-            self.assertRaises(ValueError),
         ):
             with patch.object(dots_runner, "save_events"):  # the save at the end does not happen
                 self.run_experiment()
@@ -181,6 +181,57 @@ class DotsRunnerSavingTests(unittest.TestCase):
         record = self.run_experiment()
         self.assertEqual(record.published_dir.name, "incomplete_runs")
         self.assertEqual(self.read_status(record.published_dir), "stopped")
+
+    def test_late_frames_are_counted_and_saved(self):
+        """PsychoPy's count goes into the metadata; all intervals stay on this PC."""
+
+        def add_late_frames(plan, rig, log, saver):
+            """Show nothing, but let the window report two late frames.
+
+            Args:
+                plan (DotsRunPlan): Not used.
+                rig (HardwareRig): Open rig.
+                log (EventLog): Not used.
+                saver (RunSaver): Not used.
+            """
+            rig.win.nDroppedFrames = 2
+            rig.win.frameIntervals = [0.0167, 0.05, 0.0167]
+
+        with patch.object(dots_runner, "present_experiment", add_late_frames):
+            record = self.run_experiment()
+        metadata = pd.read_csv(next(record.published_dir.glob("*_metadata.csv"))).set_index("parameter")["value"]
+        self.assertEqual(metadata["n_dropped_frames"], "2")
+        self.assertEqual(len(pd.read_csv(next(record.local_dir.glob("*_frame_intervals.csv")))), 3)
+        self.assertEqual(list(record.published_dir.glob("*_frame_intervals.csv")), [])
+
+    def test_stopped_stimulus_disappears_before_saving(self):
+        """The window closes before the disk is used, however slow the disk is."""
+        self.fail_at_trigger(2, KeyboardInterrupt())
+        window_was_closed = []
+        real_save_events = dots_runner.save_events
+
+        def note_window_and_save(record, log):
+            """Note whether the window was closed, then save."""
+            window_was_closed.append(["window closed"] in self.rig.actions)
+            real_save_events(record, log)
+
+        with patch.object(dots_runner, "save_events", note_window_and_save):
+            self.run_experiment()
+        self.assertEqual(window_was_closed, [False, True])  # during the first pause, then at the end
+
+    def test_unsaved_diagnostics_do_not_change_how_the_run_ended(self):
+        """If the frame intervals cannot be saved, the run still counts as complete."""
+        with patch.object(dots_runner, "save_frame_intervals", side_effect=OSError("disk full")) as save_mock:
+            save_mock.__name__ = "save_frame_intervals"
+            record = self.run_experiment()
+        saved_record = run_files.load_record(record.local_dir)
+        self.assertEqual(saved_record.status, "complete")
+        self.assertIn("disk full", saved_record.warnings[0])
+
+    def test_frames_are_not_timed_during_pulses(self):
+        """Gaps that are there on purpose do not count as late frames."""
+        self.run_experiment(MODE_LOOP_STIMULI)
+        self.assertEqual(self.rig.waits_while_timing_frames, 0)
 
     def test_slow_disk_does_not_delay_the_triggers(self):
         """A save that takes 1.2 s is taken off the pause and reported."""

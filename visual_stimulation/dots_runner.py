@@ -6,13 +6,22 @@ The same sequence of events is used on the rig and in a mock run; only the rig o
 
 import datetime
 import sys
+import time
+import traceback
 from pathlib import Path
 
 import pandas as pd
 
 import run_files
 from dots_protocol import MODE_LOOP_STIMULI, plan_to_planned_block_rows, plan_to_schedule_rows
-from dots_rig import DEFAULT_DOT_RADIUS_CM, RADIUS_MODE_PER_FRAME, HardwareRig, MockRig
+from dots_rig import (
+    DEFAULT_DOT_RADIUS_CM,
+    RADIUS_MODE_PER_FRAME,
+    HardwareRig,
+    MockRig,
+    StopRequested,
+    never_stop,
+)
 
 # The repository's utils.py must win over any installed package with the same name
 _REPO_ROOT = str(Path(__file__).resolve().parents[1])
@@ -38,22 +47,34 @@ DEFAULT_ANATOMY_PARAMS = {
 class EventLog:
     """Events of one run, timed from the start of the run and from the start of the block."""
 
-    def __init__(self, rig):
+    def __init__(self, rig, on_progress=None):
         """Start both clocks.
 
         Args:
             rig (HardwareRig | MockRig): Rig that gives the time.
+            on_progress (callable): Called with the current state at every event, or None.
         """
         self.rig = rig
+        self.on_progress = on_progress
+        self.block_num = 0
+        self.block_start_unix_sec = time.time()
+        self.trial_index = None
         self.run_start_sec = rig.get_time()
         self.block_start_sec = self.run_start_sec
         self.run_events = []
         self.block_events = []
         self.trial_sequence = []
 
-    def start_block(self):
-        """Restart the block clock."""
+    def start_block(self, block_num):
+        """Restart the block clock.
+
+        Args:
+            block_num (int): Number of the block, from 0.
+        """
         self.block_start_sec = self.rig.get_time()
+        self.block_num = block_num
+        self.block_start_unix_sec = time.time()
+        self.trial_index = None
 
     def add(self, event_name):
         """Add an event at the current time.
@@ -64,6 +85,36 @@ class EventLog:
         time_sec = self.rig.get_time()
         self.run_events.append({"event": event_name, "timestamp": time_sec - self.run_start_sec})
         self.block_events.append({"event": event_name, "timestamp": time_sec - self.block_start_sec})
+        if self.on_progress is not None:
+            self.on_progress(self.get_progress(event_name))
+
+    def start_trial(self, trial_index, stimulus):
+        """Note which trial is shown.
+
+        Args:
+            trial_index (int): Number of the trial in the whole run, from 0.
+            stimulus (str | Path): Stimulus for the trial sequence.
+        """
+        self.trial_index = trial_index
+        self.trial_sequence.append(stimulus)
+
+    def get_progress(self, event_name):
+        """Describe where the run is. Each description is complete, so a lost one does not matter.
+
+        Args:
+            event_name (str): Event that just happened.
+
+        Returns:
+            dict: Event, block and trial, with clock times that another process can use.
+        """
+        progress = {
+            "event": event_name,
+            "unix_sec": time.time(),
+            "block_num": self.block_num,
+            "block_start_unix_sec": self.block_start_unix_sec,
+            "trial_index": self.trial_index,
+        }
+        return progress
 
 
 class RunSaver:
@@ -131,58 +182,82 @@ def print_status(message):
     print(f"[dots_runner] {message}", flush=True)
 
 
-def run_planned_experiment(plan):
-    """Run an experiment, save it on this PC and copy it to the data drive.
+def prepare_run(plan):
+    """Create the folders of a run and fix its name.
 
     Args:
         plan (DotsRunPlan): What to show, when, and where to save it.
 
     Returns:
-        run_files.RunRecord: Where the files are. ``published_dir`` is None if copying failed.
+        run_files.RunRecord: Record of the new run.
+
+    Raises:
+        OSError: If the data drive cannot be reached or the name is taken.
     """
-    is_mock = bool(plan.runtime.get("mock_mode"))
-    print_status(f"starting {plan.mode} ({'mock' if is_mock else 'hardware'})")
-    meta_dir = create_metadata_dir(plan)
-    rig = MockRig() if is_mock else HardwareRig(plan)
-    try:
-        record = reserve_local_run(plan, meta_dir)
-        save_plan(record, plan)
-        log = EventLog(rig)
-        present_and_save(plan, rig, log, record)
-    finally:
-        rig.close()
-        print_status("experiment ended")
-    publish_or_warn(record)
-    ask_post_run_metadata(record, plan)
+    record = reserve_local_run(plan, create_metadata_dir(plan))
     return record
 
 
+def present_run(plan, record, should_stop=never_stop, on_progress=None):
+    """Present an experiment and save it on this PC. Errors end up in the saved record.
+
+    Args:
+        plan (DotsRunPlan): What to show and when.
+        record (run_files.RunRecord): Reserved run; its status is changed and saved.
+        should_stop (callable): Checked before every frame; must return at once.
+        on_progress (callable): Called with the current state at every event, or None.
+    """
+    is_mock = bool(plan.runtime.get("mock_mode"))
+    print_status(f"starting {plan.mode} ({'mock' if is_mock else 'hardware'})")
+    rig = None
+    try:
+        rig = MockRig(should_stop) if is_mock else HardwareRig(plan, should_stop)
+        save_plan(record, plan)
+    except (Exception, KeyboardInterrupt) as error:
+        if rig is not None:
+            rig.close()
+        traceback.print_exc()
+        record.error = str(error) or type(error).__name__
+        record.status = run_files.STATUS_NOT_STARTED
+        run_files.save_record(record)
+        return
+    present_and_save(plan, rig, EventLog(rig, on_progress), record)
+    print_status("experiment ended")
+
+
 def present_and_save(plan, rig, log, record):
-    """Present the experiment and save its events, however it ends.
+    """Present the experiment, close the rig and save the events, however the presentation ends.
 
     Args:
         plan (DotsRunPlan): What to show and when.
         rig (HardwareRig | MockRig): Open rig.
         log (EventLog): Log to fill.
         record (run_files.RunRecord): Run to save; its status is changed.
-
-    Raises:
-        Exception: Any error during the presentation, after the events are saved.
     """
-    status = run_files.STATUS_CRASHED
+    status = run_files.STATUS_COMPLETE
     try:
         present_experiment(plan, rig, log, RunSaver(record, log, rig.get_time))
-        status = run_files.STATUS_COMPLETE
-    except KeyboardInterrupt:
+    except (StopRequested, KeyboardInterrupt):
         status = run_files.STATUS_STOPPED
         print_status("stopped by the operator")
-    finally:
-        if status != run_files.STATUS_COMPLETE:
-            set_pins_low_or_warn(rig)
-        save_events(record, log)
-        run_files.finish_run(record, status)
-        if status == run_files.STATUS_CRASHED:
-            publish_or_warn(record)
+    except Exception as error:
+        status = run_files.STATUS_CRASHED
+        record.error = f"{type(error).__name__}: {error}"
+        traceback.print_exc()
+    if status != run_files.STATUS_COMPLETE:
+        set_pins_low_or_warn(rig)
+    record.n_dropped_frames = rig.get_dropped_frames()
+    frame_intervals = rig.get_frame_intervals()
+    close_or_warn(rig)  # before saving, so a stopped stimulus disappears at once
+    # One file that cannot be saved must not hide the others, or how the run ended
+    for save, values in ((save_events, log), (save_frame_intervals, frame_intervals)):
+        try:
+            save(record, values)
+        except OSError as error:
+            message = f"{save.__name__} failed at the end of the run: {error}"
+            print(f"Warning: {message}")
+            record.warnings.append(message)
+    run_files.finish_run(record, status)
 
 
 def set_pins_low_or_warn(rig):
@@ -195,6 +270,18 @@ def set_pins_low_or_warn(rig):
         rig.set_pins_low()
     except Exception as error:
         print(f"Warning: the trigger pins could not be set low: {error}")
+
+
+def close_or_warn(rig):
+    """Close the rig. A failure here must not prevent saving.
+
+    Args:
+        rig (HardwareRig | MockRig): Open rig.
+    """
+    try:
+        rig.close()
+    except Exception as error:
+        print(f"Warning: the rig was not closed properly: {error}")
 
 
 def present_experiment(plan, rig, log, saver):
@@ -230,7 +317,7 @@ def present_loop_stimuli(plan, rig, log, saver):
     rig.show_blank(params.get("pre_stim_resting_sec", 0))
     for trial in plan.trials:
         event_stem = f"B0_stim{trial.trial_index}_{trial.stimulus_key}"
-        log.trial_sequence.append(Path(trial.stimulus_path))
+        log.start_trial(trial.trial_index, Path(trial.stimulus_path))
         log.add(f"B0_prestim{trial.trial_index}_pause")
         show_pause(rig, params["pre_stim_pause_sec"], saver)
 
@@ -288,7 +375,7 @@ def present_blocks(plan, rig, log, saver):
     last_block_num = plan.planned_blocks[-1].block_num
     for block in plan.planned_blocks:
         rig.pulse_acquisition()
-        log.start_block()
+        log.start_block(block.block_num)
         log.add(f"B{block.block_num}_start")
         if block.block_kind == "baseline_rest":
             rig.show_blank(block.duration_sec)
@@ -313,7 +400,7 @@ def present_block_trial(plan, rig, log, saver, trial):
     """
     event_prefix = f"B{trial.block_num}"
     stimulus = next(stimulus for stimulus in plan.stimuli_catalog if stimulus.runtime_key == trial.stimulus_key)
-    log.trial_sequence.append(trial.stimulus_name)
+    log.start_trial(trial.trial_index, trial.stimulus_name)
     log.add(f"{event_prefix}_prestim{trial.trial_index}_pause")
     show_pause(rig, plan.stimuli_params["pre_stim_pause_sec"], saver)
 
@@ -442,6 +529,19 @@ def save_events(record, log):
     }
     for artifact, table in tables.items():
         run_files.save_table(table, run_files.get_artifact_path(record.local_dir, record.stem, artifact))
+
+
+def save_frame_intervals(record, frame_intervals):
+    """Save the time between frames on this PC, to look into late frames later. It is not copied.
+
+    Args:
+        record (run_files.RunRecord): Run to save.
+        frame_intervals (list[float]): Intervals in seconds. Nothing is saved if empty.
+    """
+    if not frame_intervals:
+        return
+    table = pd.DataFrame({"frame_interval_sec": frame_intervals})
+    run_files.save_table(table, run_files.get_artifact_path(record.local_dir, record.stem, "frame_intervals"))
 
 
 def build_metadata_rows(plan, run_status):
