@@ -5,6 +5,8 @@ fish's metadata folder when it has ended. Files of another run are never overwri
 files are never deleted.
 """
 
+from __future__ import annotations  # the rig runs an older Python, which cannot read `int | None`
+
 import datetime
 import hashlib
 import json

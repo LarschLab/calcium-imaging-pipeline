@@ -139,7 +139,7 @@ class PreRunChecklistDialog:
         frame.columnconfigure(0, weight=1)
         intro = "Confirm each item before starting the experiment."
         ttk.Label(frame, text=intro).grid(row=0, column=0, sticky="ew", pady=(0, ROW_GAP_PX))
-        for row, (item_text, item_var) in enumerate(zip(checklist_items, self.item_vars, strict=True), start=1):
+        for row, (item_text, item_var) in enumerate(zip(checklist_items, self.item_vars), start=1):
             item = ttk.Checkbutton(frame, text=item_text, variable=item_var, command=self._update_start_state)
             item.grid(row=row, column=0, sticky="w", pady=ROW_GAP_PX / 2)
         buttons = ttk.Frame(frame)

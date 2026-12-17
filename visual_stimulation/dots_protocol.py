@@ -3,6 +3,8 @@
 Nothing here shows a stimulus or writes a file. `dots_runner.py` presents the plan that is built here.
 """
 
+from __future__ import annotations  # the rig runs an older Python, which cannot read `int | None`
+
 import copy
 import datetime as dt
 import math
