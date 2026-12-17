@@ -1,7 +1,7 @@
 """Projector and trigger pins of the dots experiment, and a mock version of both.
 
-`HardwareRig` shows stimuli with PsychoPy and sets trigger pins with an Arduino. `MockRig` has the
-same methods but only advances a clock. The order of events is decided in `dots_runner.py`.
+`Projector` shows stimuli with PsychoPy. `HardwareRig` adds the trigger pins on an Arduino. `MockRig` has
+the same methods but only advances a clock. The order of events is decided in `dots_runner.py`.
 """
 
 from dots_protocol import FPS, STIMULUS_MEDIA_CSV, STIMULUS_MEDIA_VIDEO, TRIGGER_PULSE_SEC
@@ -25,36 +25,31 @@ def never_stop():
     return False
 
 
-class HardwareRig:
-    """PsychoPy window on the projector and trigger pins on the Arduino."""
+class Projector:
+    """PsychoPy window on the projector that shows blank frames and stimuli."""
 
-    def __init__(self, plan, should_stop=never_stop):
-        """Open the Arduino, then the window, so a missing Arduino never opens a window.
+    def __init__(self, runtime, n_dots, fish_orientation, should_stop=never_stop):
+        """Open the window.
 
         Args:
-            plan (DotsRunPlan): Plan with the rig settings in ``runtime``.
+            runtime (dict): Rig settings with the monitor and window values.
+            n_dots (int): Highest number of dots in a stimulus.
+            fish_orientation (str): ``bottom-left`` or ``top-right``.
             should_stop (callable): Checked before every frame; must return at once.
-
-        Raises:
-            RuntimeError: If the Arduino cannot be opened.
         """
         from psychopy import core, visual  # only on the rig: tests run without PsychoPy
 
         self.visual = visual
-        self.wait = core.wait
         self.should_stop = should_stop
-        self.trigger_pulse_sec = float(plan.runtime.get("trigger_pulse_sec", TRIGGER_PULSE_SEC))
-        self.is_rotated = str(plan.metadata.get("fish_orientation", "")).lower() == "bottom-left"
-        self.win = None
-        self.board, self.pin_acq, self.pin_aux = open_trigger_pins(plan.runtime)
+        self.is_rotated = fish_orientation.lower() == "bottom-left"
+        self.win = open_window(runtime)
         try:
-            self.win = open_window(plan.runtime)
             self.dots = [
                 visual.Circle(win=self.win, radius=DEFAULT_DOT_RADIUS_CM, fillColor=DOT_COLOR, pos=[0, 0], units="cm")
-                for _ in range(int(plan.stimuli_params["max_n_dots"]))
+                for _ in range(n_dots)
             ]
         except Exception:
-            self.close()
+            self.win.close()
             raise
         self.clock = core.Clock()
 
@@ -67,24 +62,6 @@ class HardwareRig:
         time_sec = self.clock.getTime()
         return time_sec
 
-    def pulse_acquisition(self):
-        """Send one trigger pulse to ScanImage."""
-        self._pulse(self.pin_acq)
-
-    def pulse_aux(self):
-        """Send one pulse on the stimulus marker pin."""
-        self._pulse(self.pin_aux)
-
-    def _pulse(self, pin):
-        """Pulse a pin. No frames are shown meanwhile, so this gap does not count as a late frame.
-
-        Args:
-            pin (pyfirmata.Pin): Pin to pulse.
-        """
-        self.win.recordFrameIntervals = False
-        pulse_pin(pin, self.trigger_pulse_sec, self.wait)
-        self.win.recordFrameIntervals = True
-
     def _show_frame(self):
         """Show the drawn frame, unless the operator asked to stop.
 
@@ -94,19 +71,6 @@ class HardwareRig:
         if self.should_stop():
             raise StopRequested
         self.win.flip()
-
-    def set_aux(self, level):
-        """Set the stimulus marker pin.
-
-        Args:
-            level (int): 1 while a stimulus is shown, else 0.
-        """
-        self.pin_aux.write(level)
-
-    def set_pins_low(self):
-        """Set both trigger pins low, for a run that ended early."""
-        self.pin_acq.write(0)
-        self.pin_aux.write(0)
 
     def show_blank(self, duration_sec, task=None):
         """Show the empty background.
@@ -180,6 +144,67 @@ class HardwareRig:
                 dot.draw()
             self._show_frame()
 
+    def close(self):
+        """Close the window."""
+        self.win.close()
+
+
+class HardwareRig(Projector):
+    """Projector and trigger pins on the Arduino."""
+
+    def __init__(self, plan, should_stop=never_stop):
+        """Open the Arduino, then the window, so a missing Arduino never opens a window.
+
+        Args:
+            plan (DotsRunPlan): Plan with the rig settings in ``runtime``.
+            should_stop (callable): Checked before every frame; must return at once.
+
+        Raises:
+            RuntimeError: If the Arduino cannot be opened.
+        """
+        from psychopy import core  # only on the rig
+
+        self.wait = core.wait
+        self.trigger_pulse_sec = float(plan.runtime.get("trigger_pulse_sec", TRIGGER_PULSE_SEC))
+        self.board, self.pin_acq, self.pin_aux = open_trigger_pins(plan.runtime)
+        try:
+            n_dots = int(plan.stimuli_params["max_n_dots"])
+            super().__init__(plan.runtime, n_dots, str(plan.metadata.get("fish_orientation", "")), should_stop)
+        except Exception:
+            release_board(self.board)
+            raise
+
+    def pulse_acquisition(self):
+        """Send one trigger pulse to ScanImage."""
+        self._pulse(self.pin_acq)
+
+    def pulse_aux(self):
+        """Send one pulse on the stimulus marker pin."""
+        self._pulse(self.pin_aux)
+
+    def _pulse(self, pin):
+        """Pulse a pin. No frames are shown meanwhile, so this gap does not count as a late frame.
+
+        Args:
+            pin (pyfirmata.Pin): Pin to pulse.
+        """
+        self.win.recordFrameIntervals = False
+        pulse_pin(pin, self.trigger_pulse_sec, self.wait)
+        self.win.recordFrameIntervals = True
+
+    def set_aux(self, level):
+        """Set the stimulus marker pin.
+
+        Args:
+            level (int): 1 while a stimulus is shown, else 0.
+        """
+        self.pin_aux.write(level)
+
+    def set_pins_low(self):
+        """Set both trigger pins low, for a run that ended early."""
+        self.pin_acq.write(0)
+        self.pin_aux.write(0)
+
     def get_dropped_frames(self):
         """Return how many frames came late since the first trigger.
 
@@ -198,8 +223,7 @@ class HardwareRig:
 
     def close(self):
         """Close the window and release the Arduino."""
-        if self.win is not None:
-            self.win.close()
+        super().close()
         release_board(self.board)
 
 

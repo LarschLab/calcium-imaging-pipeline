@@ -12,6 +12,20 @@ Append-only handoff log for PsychoPy run scripts, triggers, metadata logging, an
 - Next likely breakpoint:
 - Rerun implications:
 
+## 2026-12-17 - dots GUI update, step 8: visual test with a timeline
+- Date and label: 2026-12-17, visual test
+- Slice goal: Show a few clearly separated stimuli before the experiment, and see in the GUI when the dots move.
+- What changed:
+  - The visual test is a window of the GUI that stays on top: 6 repetitions, 5 s pauses, dot radius 0.2 cm. It shows what is on the projector, a countdown to the next movement, the whole test and the current repetition.
+  - The stimulus is stored in `sample_stimuli/visual_test/`: rows 300 to 1403 of `LB+RB_trajectory.csv`, unchanged. The test no longer shows the first three files of the folder on the lab drive.
+  - `visual_test.py` has the timing and the process, `visual_test_window.py` the window, `timeline_view.py` the parts shared with the experiment window. `visual_test_bouts.py` opens the same window without the GUI.
+  - `dots_rig.Projector` (window and dots) was split from `HardwareRig` (which adds the Arduino), so test and experiment draw dots with the same code.
+  - The timeline re-synchronises at every repetition. On a Mac, a repetition of 20.40 s took 20.45 s.
+  - Tooltips stay on the screen and follow the timeline while it is dragged.
+- What remains broken: Nothing known from this slice. Not tested on the rig.
+- Remaining in-slice work: Steps 9 and 10.
+- Rerun implications: None.
+
 ## 2026-12-17 - dots GUI update, step 7: main window in the order of work
 - Date and label: 2026-12-17, main window
 - Slice goal: Show everything in the order in which it is used at the rig.

@@ -82,27 +82,28 @@ def run_worker(plan, record, messages, stop_flag):
     dots_runner.present_run(plan, record, should_stop=stop_flag.is_set, on_progress=sender.send)
 
 
-class RunProcess:
-    """One experiment in its own process, seen from the GUI."""
+class StimulusProcess:
+    """Process that uses the projector, seen from the GUI."""
 
-    def __init__(self, plan, record, worker=run_worker):
+    def __init__(self, worker, worker_args, ends_with_gui):
         """Prepare the process. Windows always starts processes with ``spawn``, so tests do too.
 
         Args:
-            plan (DotsRunPlan): What to show and when. The trial order is passed on as it is.
-            record (run_files.RunRecord): Reserved run.
-            worker (callable): Function to run in the process, with the arguments of ``run_worker``.
+            worker (callable): Function to run in the process. It gets ``worker_args``, then the queue
+                for messages to the GUI and the stop flag.
+            worker_args (tuple): First arguments of the worker.
+            ends_with_gui (bool): Whether the process is ended when the GUI ends.
         """
         context = multiprocessing.get_context("spawn")
-        self.record = record
         self.latest_progress = None
         self.messages = context.Queue(maxsize=MAX_WAITING_MESSAGES)
         self.stop_flag = StopFlag(context)
-        # Not a daemon: the experiment goes on if the GUI ends
-        self.process = context.Process(target=worker, args=(plan, record, self.messages, self.stop_flag), daemon=False)
+        self.process = context.Process(
+            target=worker, args=(*worker_args, self.messages, self.stop_flag), daemon=ends_with_gui
+        )
 
     def start(self):
-        """Start the experiment."""
+        """Start the process."""
         self.process.start()
 
     def is_running(self):
@@ -114,7 +115,7 @@ class RunProcess:
         return self.process.is_alive()
 
     def request_stop(self):
-        """Ask the experiment to stop at the next frame."""
+        """Ask the process to stop at the next frame."""
         self.stop_flag.set()
 
     def read_progress(self):
@@ -129,6 +130,21 @@ class RunProcess:
             except queue.Empty:
                 break
         return self.latest_progress
+
+
+class RunProcess(StimulusProcess):
+    """One experiment in its own process."""
+
+    def __init__(self, plan, record, worker=run_worker):
+        """Prepare the process. The experiment goes on if the GUI ends.
+
+        Args:
+            plan (DotsRunPlan): What to show and when. The trial order is passed on as it is.
+            record (run_files.RunRecord): Reserved run.
+            worker (callable): Function to run in the process, with the arguments of ``run_worker``.
+        """
+        super().__init__(worker, (plan, record), ends_with_gui=False)
+        self.record = record
 
     def finish(self):
         """Collect the result after the process has ended.

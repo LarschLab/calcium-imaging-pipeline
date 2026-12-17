@@ -105,7 +105,7 @@ class DotsGuiLayoutTests(unittest.TestCase):
     def test_only_one_thing_uses_the_projector(self):
         """Neither the experiment nor the alignment starts while the visual test runs."""
         app = self._fake_app_for_run(mock_mode=True)
-        app.visual_test_bouts_process = SimpleNamespace(poll=lambda: None)
+        app.visual_test_window = SimpleNamespace(is_running=lambda: True)
         with (
             patch("dots_gui.PreRunChecklistDialog") as checklist_mock,
             patch("dots_gui.show_fish_alignment") as alignment_mock,
@@ -473,19 +473,6 @@ class DotsGuiLayoutTests(unittest.TestCase):
 
         self.assertEqual(derive_standard_trials_per_block(catalog), 4)
 
-    def test_visual_test_bouts_launches_standalone_script(self) -> None:
-        app = self._fake_app_for_visual_test_bouts("top-right")
-
-        with patch("dots_gui.subprocess.Popen") as popen_mock:
-            app._toggle_visual_test_bouts()
-
-        args, kwargs = popen_mock.call_args
-        self.assertTrue(str(args[0][1]).endswith("visual_test_bouts.py"))
-        self.assertEqual(args[0][2:], ["--fish-orientation", "top-right"])
-        self.assertEqual(kwargs["cwd"], str(Path(args[0][1]).parent))
-        self.assertEqual(app.status_var.value, "Visual test bouts launched.")
-        self.assertEqual(app.visual_test_bouts_button.text, "Stop visual test bouts")
-
     def test_collect_metadata_values_excludes_derived_fish_age(self) -> None:
         app = object.__new__(DotsGuiApp)
 
@@ -516,30 +503,6 @@ class DotsGuiLayoutTests(unittest.TestCase):
         self.assertEqual(values["session"], 2)
         self.assertEqual(values["fish_birth"], "2025-06-23")
         self.assertNotIn("fish_age_dpf", values)
-
-    def test_visual_test_bouts_second_click_stops_running_process(self) -> None:
-        app = self._fake_app_for_visual_test_bouts()
-        process = self._FakeProcess(returncode=None)
-        app.visual_test_bouts_process = process
-        app.visual_test_bouts_button.text = "Stop visual test bouts"
-
-        app._toggle_visual_test_bouts()
-
-        self.assertTrue(process.terminated)
-        self.assertIsNone(app.visual_test_bouts_process)
-        self.assertEqual(app.visual_test_bouts_button.text, "Visual test bouts")
-        self.assertEqual(app.status_var.value, "Visual test bouts stopped.")
-
-    def test_visual_test_bouts_poll_resets_after_natural_exit(self) -> None:
-        app = self._fake_app_for_visual_test_bouts()
-        app.visual_test_bouts_process = self._FakeProcess(returncode=0)
-        app.visual_test_bouts_button.text = "Stop visual test bouts"
-
-        app._poll_visual_test_bouts_process()
-
-        self.assertIsNone(app.visual_test_bouts_process)
-        self.assertEqual(app.visual_test_bouts_button.text, "Visual test bouts")
-        self.assertEqual(app.status_var.value, "Visual test bouts finished.")
 
     @staticmethod
     def _stimulus(display_name: str, runtime_key: str) -> StimulusSpec:
@@ -604,7 +567,7 @@ class DotsGuiLayoutTests(unittest.TestCase):
 
         app.root = Root()
         app.status_var = Status()
-        app.visual_test_bouts_process = None
+        app.visual_test_window = None
         app.run_block_reason = None
         app.preview_is_current = True
         app.current_plan = DotsRunPlan(
@@ -619,46 +582,6 @@ class DotsGuiLayoutTests(unittest.TestCase):
             timeline=[],
             total_duration_sec=0,
         )
-        return app
-
-    @staticmethod
-    def _fake_app_for_visual_test_bouts(fish_orientation: str = "bottom-left") -> DotsGuiApp:
-        app = object.__new__(DotsGuiApp)
-
-        class Root:
-            def __init__(self) -> None:
-                self.after_calls = []
-
-            def after(self, delay_ms: int, callback: object) -> None:
-                self.after_calls.append((delay_ms, callback))
-
-        class Status:
-            def __init__(self) -> None:
-                self.value = ""
-
-            def set(self, value: str) -> None:
-                self.value = value
-
-        class Button:
-            def __init__(self) -> None:
-                self.text = "Visual test bouts"
-
-            def configure(self, **kwargs: str) -> None:
-                if "text" in kwargs:
-                    self.text = kwargs["text"]
-
-        class Var:
-            def __init__(self, value: str) -> None:
-                self.value = value
-
-            def get(self) -> str:
-                return self.value
-
-        app.root = Root()
-        app.status_var = Status()
-        app.visual_test_bouts_button = Button()
-        app.visual_test_bouts_process = None
-        app.field_vars = {"metadata": {"fish_orientation": Var(fish_orientation)}}
         return app
 
     @staticmethod
@@ -678,17 +601,6 @@ class DotsGuiLayoutTests(unittest.TestCase):
 
         app.forms_canvas = Canvas()
         return app
-
-    class _FakeProcess:
-        def __init__(self, returncode: int | None) -> None:
-            self.returncode = returncode
-            self.terminated = False
-
-        def poll(self) -> int | None:
-            return self.returncode
-
-        def terminate(self) -> None:
-            self.terminated = True
 
 
 if __name__ == "__main__":

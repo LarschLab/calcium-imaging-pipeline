@@ -3,8 +3,6 @@ from __future__ import annotations
 import datetime as dt
 import json
 import random
-import subprocess
-import sys
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
@@ -54,10 +52,10 @@ from line_fish_alignment import show_fish_alignment
 from review_timeline import ReviewTimeline
 from run_process import RunProcess
 from run_window import RunWindow
+from visual_test_window import VisualTestWindow
 
 
 AUTO_PREVIEW_DEBOUNCE_MS = 400
-VISUAL_TEST_BOUTS_POLL_MS = 500
 DEFAULT_WINDOW_GEOMETRY = "1400x900"
 MIN_WINDOW_WIDTH = 1100
 OUTER_PADDING_PX = 12
@@ -341,8 +339,8 @@ class DotsGuiApp:
         self.stimulus_shuffle_seed = self._new_stimulus_shuffle_seed()
         self.auto_n_trials_per_block = True
         self._updating_dynamic_n_trials_per_block = False
-        self.visual_test_bouts_process: subprocess.Popen[Any] | None = None
-        self.visual_test_bouts_button: ttk.Button | None = None
+        self.visual_test_window = None
+        self.is_experiment_running = False
 
         apply_dark_theme(self.root)
         self._build_layout()
@@ -445,10 +443,10 @@ class DotsGuiApp:
             row=1, column=0, columnspan=2, sticky="w", pady=(FIELD_GAP_PX, 0)
         )
 
-        self.visual_test_bouts_button = ttk.Button(
-            sections[SECTION_RESPONSES], text="Visual test bouts", command=self._toggle_visual_test_bouts
+        visual_test_button = ttk.Button(
+            sections[SECTION_RESPONSES], text="Visual test bouts", command=self._open_visual_test
         )
-        self.visual_test_bouts_button.grid(row=0, column=0, sticky="ew", pady=(0, FIELD_GAP_PX))
+        visual_test_button.grid(row=0, column=0, sticky="ew", pady=(0, FIELD_GAP_PX))
         self.section_frames[SECTION_RESPONSES] = ttk.Frame(sections[SECTION_RESPONSES])
         self.section_frames[SECTION_RESPONSES].grid(row=1, column=0, sticky="ew")
         return row
@@ -783,57 +781,32 @@ class DotsGuiApp:
         Returns:
             bool: True while its process runs.
         """
-        process = self.visual_test_bouts_process
-        is_running = process is not None and process.poll() is None
+        is_running = self.visual_test_window is not None and self.visual_test_window.is_running()
         return is_running
 
-    def _toggle_visual_test_bouts(self) -> None:
-        if self._is_visual_test_running():
-            self._stop_visual_test_bouts()
+    def _is_projector_free(self):
+        """Check whether a visual test may start.
+
+        Returns:
+            bool: False during an experiment.
+        """
+        return not self.is_experiment_running
+
+    def _open_visual_test(self):
+        """Open the window of the visual test, or bring it to the front."""
+        if self.visual_test_window is not None:
+            self.visual_test_window.window.lift()
             return
-        self._reset_visual_test_bouts_state()
-        self._launch_visual_test_bouts()
+        self.visual_test_window = VisualTestWindow(
+            self.root,
+            get_orientation=self._selected_fish_orientation,
+            is_projector_free=self._is_projector_free,
+            on_close=self._forget_visual_test,
+        )
 
-    def _launch_visual_test_bouts(self) -> None:
-        script_path = Path(__file__).with_name("visual_test_bouts.py")
-        try:
-            self.visual_test_bouts_process = subprocess.Popen(
-                [sys.executable, str(script_path), "--fish-orientation", self._selected_fish_orientation()],
-                cwd=str(script_path.parent),
-            )
-        except Exception as exc:
-            self._reset_visual_test_bouts_state()
-            messagebox.showerror("Visual test bouts failed", str(exc))
-            self.status_var.set(f"Visual test bouts failed: {exc}")
-            return
-        self._set_visual_test_bouts_button_text("Stop visual test bouts")
-        self.status_var.set("Visual test bouts launched.")
-        self.root.after(VISUAL_TEST_BOUTS_POLL_MS, self._poll_visual_test_bouts_process)
-
-    def _stop_visual_test_bouts(self) -> None:
-        process = self.visual_test_bouts_process
-        if process and process.poll() is None:
-            process.terminate()
-        self._reset_visual_test_bouts_state()
-        self.status_var.set("Visual test bouts stopped.")
-
-    def _poll_visual_test_bouts_process(self) -> None:
-        process = self.visual_test_bouts_process
-        if process is None:
-            return
-        if process.poll() is None:
-            self.root.after(VISUAL_TEST_BOUTS_POLL_MS, self._poll_visual_test_bouts_process)
-            return
-        self._reset_visual_test_bouts_state()
-        self.status_var.set("Visual test bouts finished.")
-
-    def _reset_visual_test_bouts_state(self) -> None:
-        self.visual_test_bouts_process = None
-        self._set_visual_test_bouts_button_text("Visual test bouts")
-
-    def _set_visual_test_bouts_button_text(self, text: str) -> None:
-        if self.visual_test_bouts_button is not None:
-            self.visual_test_bouts_button.configure(text=text)
+    def _forget_visual_test(self):
+        """Allow opening a new test window after the last one has closed."""
+        self.visual_test_window = None
 
     def _apply_remembered_settings(self) -> None:
         metadata_settings = self.remembered_settings.get("metadata", {})
@@ -1101,6 +1074,9 @@ class DotsGuiApp:
             self.status_var.set(f"Run failed: {error}")
             return
         print(f"[dots_gui] Experiment started: {run_process.record.stem}", flush=True)
+        self.is_experiment_running = True
+        if self.visual_test_window is not None:
+            self.visual_test_window.close()
         self.root.withdraw()
         RunWindow(self.root, run_process, self._on_run_finished)
 
@@ -1111,6 +1087,7 @@ class DotsGuiApp:
             record (run_files.RunRecord): Ended run.
         """
         print(f"[dots_gui] Experiment ended: {record.stem} ({record.status})", flush=True)
+        self.is_experiment_running = False
         if record.status == run_files.STATUS_NOT_STARTED:
             self.root.deiconify()
             messagebox.showerror("Run failed", record.error)

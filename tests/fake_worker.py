@@ -6,6 +6,7 @@ import time
 from unittest.mock import patch
 
 import run_process
+import visual_test
 from tests import fake_rig
 
 ACTIONS_FILE_NAME = "actions.json"
@@ -47,3 +48,54 @@ def run_slowly(plan, record, messages, stop_flag):
         stop_flag (run_process.StopFlag): Stops the run.
     """
     run_on_fake_rig(plan, record, messages, stop_flag, seconds_per_frame=0.001)
+
+
+def run_visual_test_on_fake_rig(actions_path, seconds_per_frame, test, fish_orientation, messages, stop_flag):
+    """Run the real visual test on the simulated rig and save the rig's actions.
+
+    Args:
+        actions_path (Path): JSON file for the actions.
+        seconds_per_frame (float): Real time to spend on every frame.
+        test (visual_test.VisualTest): What to show.
+        fish_orientation (str): ``bottom-left`` or ``top-right``.
+        messages (multiprocessing.Queue): Queue for messages to the window.
+        stop_flag (run_process.StopFlag): Stops the test.
+    """
+    rig = fake_rig.SimulatedRig()
+    simulate_flip = rig.flip
+
+    def flip_slowly():
+        """Show one frame in real time."""
+        time.sleep(seconds_per_frame)
+        simulate_flip()
+
+    rig.flip = flip_slowly
+    with patch.dict(sys.modules, fake_rig.build_fake_modules(rig)):
+        visual_test.present_visual_test(test, fish_orientation, messages, stop_flag)
+    rig.close_frames()
+    actions_path.write_text(json.dumps(rig.actions), encoding="utf-8")
+
+
+def ignore_stop(test, fish_orientation, messages, stop_flag):
+    """Behave like a frozen process.
+
+    Args:
+        test (visual_test.VisualTest): Not used.
+        fish_orientation (str): Not used.
+        messages (multiprocessing.Queue): Not used.
+        stop_flag (run_process.StopFlag): Not used.
+    """
+    time.sleep(60)
+
+
+def fail_at_start(test, fish_orientation, messages, stop_flag):
+    """Behave like a rig without projector.
+
+    Args:
+        test (visual_test.VisualTest): What to show.
+        fish_orientation (str): ``bottom-left`` or ``top-right``.
+        messages (multiprocessing.Queue): Queue for messages to the window.
+        stop_flag (run_process.StopFlag): Stops the test.
+    """
+    with patch.object(visual_test, "Projector", side_effect=RuntimeError("no projector")):
+        visual_test.present_visual_test(test, fish_orientation, messages, stop_flag)

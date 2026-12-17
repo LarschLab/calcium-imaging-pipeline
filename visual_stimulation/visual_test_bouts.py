@@ -1,127 +1,74 @@
-# -*- coding: utf-8 -*-
-"""
-Description:
-    Quick test to check if the fish responds to visual stimuli and shows calcium activity
-    before starting a 2p experiment. Loads 3 stimuli, repeats each a few times, with
-    user-defined pre/post-stimulus pause, dot size, and fish orientation.
+"""Open the visual test without the dots GUI, to check whether the fish responds to moving dots.
 
-@author: Matilde Perrino
-Created on: 2025-07-11
+Original script by Matilde Perrino, 2025-07-11. The test itself is in `visual_test.py`.
 """
-
-from __future__ import annotations
 
 import argparse
-from pathlib import Path
+import tkinter as tk
+from tkinter import ttk
+
+from dots_gui_fields import FISH_ORIENTATIONS
+from gui_theme import apply_dark_theme
+from visual_test_window import VisualTestWindow
+
+PADDING_PX = 16
 
 
-FISH_ORIENTATION_CHOICES = ("bottom-left", "top-right")
-STIMULI_DIR = Path(r"Z:\FAC\FBM\CIG\jlarsch\default\D2c\Matilde\2p\stimuli_bout_2p")
-PIXELS_MONITOR = [1280, 800]
-MONITOR_NAME = "DLC_Projector"
-MONITOR_WIDTH_CM = 15.2
-MONITOR_DISTANCE_CM = 1
-SCREEN = 1
-WINDOW_COLOR = "red"
-FPS = 60
+def parse_args(argv=None):
+    """Read the command line.
 
+    Args:
+        argv (list[str]): Arguments, or None for those of this program.
 
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Run quick pre-experiment visual test bouts.")
-    parser.add_argument(
-        "--fish-orientation",
-        choices=FISH_ORIENTATION_CHOICES,
-        default=None,
-        help="Fish orientation to use. If omitted, the PsychoPy setup dialog asks for it.",
-    )
+    Returns:
+        argparse.Namespace: ``fish_orientation``.
+    """
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fish-orientation", choices=FISH_ORIENTATIONS, default=FISH_ORIENTATIONS[0])
     return parser.parse_args(argv)
 
 
-def prompt_test_params(fish_orientation: str | None) -> dict[str, object]:
-    from psychopy import core, gui
+def build_orientation_selector(root, fish_orientation):
+    """Create the small window in which the orientation is chosen.
 
-    dlg = gui.Dlg(title="Stimulus Test Setup")
-    dlg.addField("Pre-stimulus pause (sec):", 5.0)
-    dlg.addField("Post-stimulus pause (sec):", 5.0)
-    dlg.addField("Repetitions per stimulus:", 2)
-    dlg.addField("Dot radius (cm):", 0.2)
-    dlg.addField("Max number of dots:", 2)
-    if fish_orientation is None:
-        dlg.addField("Fish orientation:", choices=list(FISH_ORIENTATION_CHOICES))
-    if not dlg.show():
-        core.quit()
+    Args:
+        root (tkinter.Tk): Main window.
+        fish_orientation (str): Orientation to start with.
 
-    return {
-        "pre_pause": float(dlg.data[0]),
-        "post_pause": float(dlg.data[1]),
-        "n_reps": int(dlg.data[2]),
-        "dot_radius_cm": float(dlg.data[3]),
-        "max_dots": int(dlg.data[4]),
-        "fish_orientation": fish_orientation or str(dlg.data[5]),
-    }
+    Returns:
+        tkinter.StringVar: Selected orientation.
+    """
+    orientation_var = tk.StringVar(master=root, value=fish_orientation)
+    frame = ttk.Frame(root, padding=PADDING_PX)
+    frame.grid(row=0, column=0)
+    ttk.Label(frame, text="Fish orientation").grid(row=0, column=0, padx=(0, PADDING_PX))
+    selector = ttk.Combobox(frame, textvariable=orientation_var, state="readonly", values=FISH_ORIENTATIONS)
+    selector.grid(row=0, column=1)
+    return orientation_var
 
 
-def run_visual_test_bouts(
-    pre_pause: float,
-    post_pause: float,
-    n_reps: int,
-    dot_radius_cm: float,
-    max_dots: int,
-    fish_orientation: str,
-) -> None:
-    import pandas as pd
-    from psychopy import core, monitors, tools, visual
+def is_projector_free():
+    """Say that nothing else uses the projector: without the GUI only the operator can know.
 
-    flip_coordinates = fish_orientation == "bottom-left"
-    stimuli_files = sorted(STIMULI_DIR.glob("*.csv"))[:3]
-    stimuli = {f.stem: pd.read_csv(f) for f in stimuli_files}
-
-    monitor = monitors.Monitor(MONITOR_NAME, width=MONITOR_WIDTH_CM)
-    monitor.setSizePix(PIXELS_MONITOR)
-    monitor.setDistance(MONITOR_DISTANCE_CM)
-    tools.monitorunittools.cm2pix(1, monitor)
-
-    win = visual.Window(
-        size=PIXELS_MONITOR,
-        units="pix",
-        fullscr=True,
-        color=WINDOW_COLOR,
-        monitor=monitor,
-        screen=SCREEN,
-    )
-    try:
-        dots = [visual.Circle(win, radius=dot_radius_cm, fillColor="black", units="cm") for _ in range(max_dots)]
-
-        for _ in range(n_reps):
-            for name, df in stimuli.items():
-                n_dots = len(df.columns) // 2
-                n_frames = len(df)
-
-                for _ in range(int(pre_pause * FPS)):
-                    win.flip()
-
-                print(f"Showing {name.split('_')[0]}")
-                for frame in range(n_frames):
-                    for d in range(n_dots):
-                        x = df[f"dot{d}_x"][frame]
-                        y = df[f"dot{d}_y"][frame]
-                        if flip_coordinates:
-                            x, y = -x, -y
-                        dots[d].pos = (x, y)
-                        dots[d].draw()
-                    win.flip()
-
-                for _ in range(int(post_pause * FPS)):
-                    win.flip()
-    finally:
-        win.close()
-    core.quit()
+    Returns:
+        bool: Always True.
+    """
+    return True
 
 
-def main(argv: list[str] | None = None) -> None:
+def main(argv=None):
+    """Open the test window and wait until it is closed.
+
+    Args:
+        argv (list[str]): Command line arguments, or None for those of this program.
+    """
     args = parse_args(argv)
-    params = prompt_test_params(args.fish_orientation)
-    run_visual_test_bouts(**params)
+    root = tk.Tk()
+    root.title("Visual test bouts")
+    apply_dark_theme(root)
+    orientation_var = build_orientation_selector(root, args.fish_orientation)
+    VisualTestWindow(root, orientation_var.get, is_projector_free, on_close=root.destroy)
+    root.mainloop()
 
 
 if __name__ == "__main__":

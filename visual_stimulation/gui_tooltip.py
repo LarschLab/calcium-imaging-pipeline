@@ -8,6 +8,26 @@ TOOLTIP_DELAY_MS = 500
 TOOLTIP_WRAP_PX = 420
 TOOLTIP_OFFSET_X_PX = 16
 TOOLTIP_OFFSET_Y_PX = 18
+TOOLTIP_PADDING_X_PX = 8
+TOOLTIP_PADDING_Y_PX = 6
+
+
+def place_on_screen(pointer, size, screen_size):
+    """Place a box next to the mouse without leaving the screen.
+
+    Args:
+        pointer (tuple[int, int]): Horizontal and vertical position of the mouse in pixels.
+        size (tuple[int, int]): Width and height of the box.
+        screen_size (tuple[int, int]): Width and height of the screen.
+
+    Returns:
+        tuple[int, int]: Left and top of the box. It is above the mouse if there is no room below.
+    """
+    left = max(0, min(pointer[0] + TOOLTIP_OFFSET_X_PX, screen_size[0] - size[0]))
+    top = pointer[1] + TOOLTIP_OFFSET_Y_PX
+    if top + size[1] > screen_size[1]:
+        top = max(0, pointer[1] - TOOLTIP_OFFSET_Y_PX - size[1])
+    return left, top
 
 
 class Tooltip:
@@ -41,13 +61,19 @@ class Tooltip:
                 foreground=TOOLTIP_FG_COLOR,
                 relief="solid",
                 borderwidth=1,
-                padx=8,
-                pady=6,
+                padx=TOOLTIP_PADDING_X_PX,
+                pady=TOOLTIP_PADDING_Y_PX,
                 wraplength=TOOLTIP_WRAP_PX,
             )
             self.label.pack()
         self.label.configure(text=text)
-        self.window.wm_geometry(f"+{root_x + TOOLTIP_OFFSET_X_PX}+{root_y + TOOLTIP_OFFSET_Y_PX}")
+        self.window.update_idletasks()  # the size depends on the text
+        left, top = place_on_screen(
+            (root_x, root_y),
+            (self.window.winfo_reqwidth(), self.window.winfo_reqheight()),
+            (self.window.winfo_screenwidth(), self.window.winfo_screenheight()),
+        )
+        self.window.wm_geometry(f"+{left}+{top}")
 
     def hide(self):
         """Close the tooltip if it is open."""

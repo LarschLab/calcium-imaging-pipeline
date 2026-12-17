@@ -7,6 +7,7 @@ from tkinter import ttk
 from dots_protocol import FPS, STIMULUS_MEDIA_VIDEO, format_duration
 from gui_theme import DARK_CONSOLE_THEME
 from gui_tooltip import Tooltip
+from timeline_view import build_legend
 
 TIMELINE_HEIGHT_PX = 104
 TIMELINE_MARGIN_PX = 16
@@ -20,7 +21,6 @@ BLOCK_LINE_WIDTH_PX = 4
 MIN_SEGMENT_WIDTH_PX = 2
 MIN_WIDTH_FOR_NAME_PX = 60
 PIXELS_PER_CHARACTER = 7  # widest case of the small font, so a name never runs into the next stimulus
-LEGEND_SWATCH_PX = 12
 MIN_VISIBLE_SEC = 1.0
 ZOOM_IN_FACTOR = 0.8
 ZOOM_OUT_FACTOR = 1.25
@@ -88,7 +88,8 @@ def clamp_timeline_view(start_sec, end_sec, total_duration_sec):
     visible_sec = max(float(end_sec) - float(start_sec), MIN_VISIBLE_SEC)
     visible_sec = min(visible_sec, total_duration_sec)
     start_sec = max(0.0, min(float(start_sec), total_duration_sec - visible_sec))
-    return start_sec, start_sec + visible_sec
+    end_sec = start_sec + visible_sec
+    return start_sec, end_sec
 
 
 def zoom_timeline_view(start_sec, end_sec, total_duration_sec, anchor_sec, zoom_factor):
@@ -112,7 +113,8 @@ def zoom_timeline_view(start_sec, end_sec, total_duration_sec, anchor_sec, zoom_
     anchor_sec = max(0.0, min(float(anchor_sec), total_duration_sec))
     anchor_fraction = max(0.0, min((anchor_sec - float(start_sec)) / current_sec, 1.0))
     next_start_sec = anchor_sec - anchor_fraction * next_sec
-    return clamp_timeline_view(next_start_sec, next_start_sec + next_sec, total_duration_sec)
+    next_view = clamp_timeline_view(next_start_sec, next_start_sec + next_sec, total_duration_sec)
+    return next_view
 
 
 def pan_timeline_view(start_sec, end_sec, total_duration_sec, delta_sec):
@@ -127,7 +129,8 @@ def pan_timeline_view(start_sec, end_sec, total_duration_sec, delta_sec):
     Returns:
         tuple[float, float]: New start and end.
     """
-    return clamp_timeline_view(float(start_sec) + delta_sec, float(end_sec) + delta_sec, total_duration_sec)
+    next_view = clamp_timeline_view(float(start_sec) + delta_sec, float(end_sec) + delta_sec, total_duration_sec)
+    return next_view
 
 
 def visible_timeline_block_spans(planned_blocks, visible_start_sec, visible_end_sec):
@@ -251,11 +254,7 @@ class ReviewTimeline(ttk.Frame):
         Returns:
             ttk.Frame: Legend to place.
         """
-        legend = ttk.Frame(self)
-        for index, (text, color) in enumerate(LEGEND_ENTRIES):
-            swatch = tk.Frame(legend, width=LEGEND_SWATCH_PX, height=LEGEND_SWATCH_PX, background=color)
-            swatch.grid(row=0, column=2 * index, padx=(0, 4))
-            ttk.Label(legend, text=text, style="Muted.TLabel").grid(row=0, column=2 * index + 1, padx=(0, 16))
+        legend = build_legend(self, LEGEND_ENTRIES)
         ttk.Label(legend, text=LEGEND_HINT, style="Muted.TLabel").grid(row=0, column=2 * len(LEGEND_ENTRIES))
         return legend
 
@@ -380,7 +379,8 @@ class ReviewTimeline(ttk.Frame):
         Returns:
             int: Width in pixels.
         """
-        return max(self.canvas.winfo_width() - 2 * TIMELINE_MARGIN_PX, 1)
+        lane_width_px = max(self.canvas.winfo_width() - 2 * TIMELINE_MARGIN_PX, 1)
+        return lane_width_px
 
     def _sec_to_x(self, time_sec):
         """Convert a time to a position.
@@ -392,7 +392,8 @@ class ReviewTimeline(ttk.Frame):
             float: Horizontal position in pixels.
         """
         fraction = (time_sec - self.view_start_sec) / (self.view_end_sec - self.view_start_sec)
-        return TIMELINE_MARGIN_PX + fraction * self._get_lane_width()
+        position_px = TIMELINE_MARGIN_PX + fraction * self._get_lane_width()
+        return position_px
 
     def _on_resize(self, _):
         """Draw again in the new size."""
@@ -447,6 +448,7 @@ class ReviewTimeline(ttk.Frame):
         )
         self.pan_last_x = event.x
         self.draw()
+        self._update_hover(event)
 
     def _on_pan_end(self, _):
         """Stop dragging."""
