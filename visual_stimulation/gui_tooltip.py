@@ -104,7 +104,11 @@ class DelayedTooltip:
             widget.bind(event_name, self._hide, add="+")
 
     def _schedule_show(self, _):
-        """Show the tooltip after the delay."""
+        """Show the tooltip after the delay.
+
+        Args:
+            _ (tkinter.Event): Not used.
+        """
         self._cancel_pending()
         self._after_id = self.widget.after(self.delay_ms, self._show)
 
@@ -122,6 +126,10 @@ class DelayedTooltip:
             self._after_id = None
 
     def _hide(self, _):
-        """Close the tooltip, or do not show it at all."""
+        """Close the tooltip, or do not show it at all.
+
+        Args:
+            _ (tkinter.Event): Not used.
+        """
         self._cancel_pending()
         self.tooltip.hide()

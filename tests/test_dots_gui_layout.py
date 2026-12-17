@@ -568,6 +568,7 @@ class DotsGuiLayoutTests(unittest.TestCase):
         app.root = Root()
         app.status_var = Status()
         app.visual_test_window = None
+        app.has_timeline = True
         app.run_block_reason = None
         app.preview_is_current = True
         app.current_plan = DotsRunPlan(

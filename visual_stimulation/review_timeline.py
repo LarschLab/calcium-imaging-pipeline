@@ -396,7 +396,11 @@ class ReviewTimeline(ttk.Frame):
         return position_px
 
     def _on_resize(self, _):
-        """Draw again in the new size."""
+        """Draw again in the new size.
+
+        Args:
+            _ (tkinter.Event): Not used.
+        """
         self.draw()
 
     def _on_wheel(self, event):
@@ -451,7 +455,11 @@ class ReviewTimeline(ttk.Frame):
         self._update_hover(event)
 
     def _on_pan_end(self, _):
-        """Stop dragging."""
+        """Stop dragging.
+
+        Args:
+            _ (tkinter.Event): Not used.
+        """
         self.pan_last_x = None
 
     def _on_motion(self, event):
@@ -463,7 +471,11 @@ class ReviewTimeline(ttk.Frame):
         self._update_hover(event)
 
     def _on_leave(self, _):
-        """Remove the outline and the tooltip."""
+        """Remove the outline and the tooltip.
+
+        Args:
+            _ (tkinter.Event): Not used.
+        """
         self.pan_last_x = None
         self._set_hovered_item(None)
         self.tooltip.hide()

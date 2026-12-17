@@ -12,6 +12,17 @@ Append-only handoff log for PsychoPy run scripts, triggers, metadata logging, an
 - Next likely breakpoint:
 - Rerun implications:
 
+## 2026-12-17 - dots GUI update, step 9: timeline during the experiment
+- Date and label: 2026-12-17, experiment timeline
+- Slice goal: See where a running experiment is without touching its timing.
+- What changed:
+  - `run_window.py` shows block, stimulus, countdown, time left and the whole experiment, when the block was triggered, and on which acquisition ScanImage should be. Stopping asks inside the window.
+  - `run_progress.py` computes the position from the plan and the real time of the last reported event. It never runs ahead of the projector.
+  - `python dots_loop_blocks.py --no-timeline` (and the other launchers) runs the same experiment without progress messages and without timeline, to compare the timing.
+- What remains broken: Nothing known from this slice. A mock run ends within a second, so its timeline is barely visible. Not tested on the rig.
+- Remaining in-slice work: Step 10.
+- Rerun implications: None.
+
 ## 2026-12-17 - dots GUI update, step 8: visual test with a timeline
 - Date and label: 2026-12-17, visual test
 - Slice goal: Show a few clearly separated stimuli before the experiment, and see in the GUI when the dots move.

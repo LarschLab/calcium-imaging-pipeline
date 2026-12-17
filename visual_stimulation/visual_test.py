@@ -61,7 +61,8 @@ class VisualTest:
         Returns:
             float: Duration in seconds.
         """
-        return self.pause_before_sec + self.stimulus_sec + self.pause_after_sec
+        repetition_sec = self.pause_before_sec + self.stimulus_sec + self.pause_after_sec
+        return repetition_sec
 
     @property
     def total_sec(self):

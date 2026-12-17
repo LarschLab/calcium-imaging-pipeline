@@ -82,6 +82,19 @@ def run_worker(plan, record, messages, stop_flag):
     dots_runner.present_run(plan, record, should_stop=stop_flag.is_set, on_progress=sender.send)
 
 
+def run_worker_without_progress(plan, record, messages, stop_flag):
+    """Present and save one experiment without reporting to the GUI, to compare the timing.
+
+    Args:
+        plan (DotsRunPlan): What to show and when.
+        record (run_files.RunRecord): Reserved run.
+        messages (multiprocessing.Queue): Not used.
+        stop_flag (StopFlag): Set by the GUI to stop the run.
+    """
+    messages.cancel_join_thread()
+    dots_runner.present_run(plan, record, should_stop=stop_flag.is_set)
+
+
 class StimulusProcess:
     """Process that uses the projector, seen from the GUI."""
 

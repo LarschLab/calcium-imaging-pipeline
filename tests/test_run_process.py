@@ -96,6 +96,15 @@ class RunProcessTests(unittest.TestCase):
         self.assertGreater(len(events), 50 * MAX_WAITING_MESSAGES)
         self.assertEqual(record.status, "complete")
 
+    def test_run_without_progress_is_the_same_experiment(self):
+        """With --no-timeline nothing is reported, and triggers and frames stay the same."""
+        reference = json.loads(dots_reference.REFERENCE_PATH.read_text(encoding="utf-8"))
+        run = self.start_run(MODE_LOOP_BLOCKS, fake_worker.run_without_progress)
+        record = run.finish()
+        self.assertIsNone(run.read_progress())
+        self.assertEqual(record.status, "complete")
+        self.assertEqual(self.read_actions(record), reference[MODE_LOOP_BLOCKS]["actions"])
+
     def test_stop_ends_dots_and_pauses_within_a_second(self):
         """A stop is obeyed in the baseline pause and during a stimulus, and leaves both pins low."""
         for moment in ("B0_start", "_LeConti"):  # a long pause and a long stimulus

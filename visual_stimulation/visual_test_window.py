@@ -197,7 +197,11 @@ class VisualTestWindow:
         return row
 
     def _on_setting_changed(self, *_):
-        """Update the bars while typing."""
+        """Update the bars while typing.
+
+        Args:
+            *_ (object): Arguments of a Tk variable trace, not used.
+        """
         if len(self.setting_vars) == len(SETTINGS):
             self._show_settings()
 

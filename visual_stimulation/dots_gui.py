@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import json
 import random
@@ -50,7 +51,7 @@ from gui_theme import DARK_CONSOLE_THEME, apply_dark_theme
 from gui_tooltip import DelayedTooltip
 from line_fish_alignment import show_fish_alignment
 from review_timeline import ReviewTimeline
-from run_process import RunProcess
+from run_process import RunProcess, run_worker, run_worker_without_progress
 from run_window import RunWindow
 from visual_test_window import VisualTestWindow
 
@@ -310,8 +311,16 @@ def enrich_preview_summary_with_block_planning(plan: DotsRunPlan, base_summary: 
 
 
 class DotsGuiApp:
-    def __init__(self, root: tk.Tk, initial_mode: str):
+    def __init__(self, root, initial_mode, has_timeline=True):
+        """Create the window and load the remembered settings.
+
+        Args:
+            root (tkinter.Tk): Main window.
+            initial_mode (str): Protocol to start with.
+            has_timeline (bool): Whether a running experiment shows where it is.
+        """
         self.root = root
+        self.has_timeline = has_timeline
         self.root.title("Dots Experiment Launcher")
         self._configure_window_geometry()
 
@@ -403,7 +412,11 @@ class DotsGuiApp:
         return section
 
     def _on_mode_selected(self, _):
-        """Load the protocol that was chosen in the list."""
+        """Load the protocol that was chosen in the list.
+
+        Args:
+            _ (tkinter.Event): Not used.
+        """
         self._load_mode(MODE_CHOICES[self.mode_menu.current()])
 
     def _build_fish_sections(self):
@@ -1066,7 +1079,8 @@ class DotsGuiApp:
         print("[dots_gui] Pre-run checklist accepted", flush=True)
 
         try:
-            run_process = RunProcess(self.current_plan, dots_runner.prepare_run(self.current_plan))
+            worker = run_worker if self.has_timeline else run_worker_without_progress
+            run_process = RunProcess(self.current_plan, dots_runner.prepare_run(self.current_plan), worker)
             run_process.start()
         except Exception as error:
             print(f"[dots_gui] The experiment could not be started: {error}", flush=True)
@@ -1078,7 +1092,7 @@ class DotsGuiApp:
         if self.visual_test_window is not None:
             self.visual_test_window.close()
         self.root.withdraw()
-        RunWindow(self.root, run_process, self._on_run_finished)
+        RunWindow(self.root, run_process, self.current_plan, self._on_run_finished, self.has_timeline)
 
     def _on_run_finished(self, record):
         """Copy the files of a run that has ended, then ask for what is only known now.
@@ -1144,9 +1158,31 @@ def offer_to_copy_left_runs(local_root=run_files.LOCAL_RUNS_DIR):
             messagebox.showwarning("Run not copied", f"{record.stem}\n\n{error}\n\nThe files stay in {record.local_dir}")
 
 
-def launch_dots_gui(initial_mode: str) -> None:
+def parse_args(argv=None):
+    """Read the command line, which is the same for all launchers.
+
+    Args:
+        argv (list[str]): Arguments, or None for those of this program.
+
+    Returns:
+        argparse.Namespace: ``no_timeline``.
+    """
+    parser = argparse.ArgumentParser(description="Plan and run a dots experiment.")
+    parser.add_argument(
+        "--no-timeline", action="store_true", help="run the experiment without showing live where it is"
+    )
+    return parser.parse_args(argv)
+
+
+def launch_dots_gui(initial_mode):
+    """Open the main window and wait until it is closed.
+
+    Args:
+        initial_mode (str): Protocol to start with.
+    """
+    args = parse_args()
     root = tk.Tk()
-    app = DotsGuiApp(root, initial_mode=initial_mode)
+    app = DotsGuiApp(root, initial_mode=initial_mode, has_timeline=not args.no_timeline)
     del app
     root.after_idle(offer_to_copy_left_runs)
     root.mainloop()

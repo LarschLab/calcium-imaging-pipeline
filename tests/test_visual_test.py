@@ -1,5 +1,6 @@
 """Test the visual test: its stimulus, its timing, what reaches the projector, and its window."""
 
+import hashlib
 import json
 import queue
 import sys
@@ -24,6 +25,8 @@ from tests import fake_rig, fake_worker  # noqa: E402
 from visual_test_window import VisualTestWindow, build_repetition_segments, build_test_segments  # noqa: E402
 
 TIMEOUT_SEC = 30
+# SHA-256 of the header and rows 300 to 1403 of the original on the lab drive, with "\n" line ends
+ORIGINAL_ROWS_SHA256 = "d8170b838df529981abd93d1ab886bb65d4a43c00164fe9e6ee05385b58886d9"
 STIMULUS = visual_test.load_test_stimulus()
 
 
@@ -54,6 +57,11 @@ class StimulusTests(unittest.TestCase):
         self.assertAlmostEqual(movement_times[0], 5.0)
         self.assertAlmostEqual(movement_times[-1], 13.4)
         self.assertAlmostEqual(make_test().total_sec, 170.4)
+
+    def test_stored_rows_are_those_of_the_original(self):
+        """No coordinate was changed. Read as text, because git may change the line ends."""
+        stored_text = visual_test.VISUAL_TEST_STIMULUS.read_text(encoding="utf-8")
+        self.assertEqual(hashlib.sha256(stored_text.encode()).hexdigest(), ORIGINAL_ROWS_SHA256)
 
     def test_movement_times_come_from_the_file(self):
         """Another stimulus gives other times, and a movement over several frames counts once."""

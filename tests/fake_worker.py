@@ -12,7 +12,9 @@ from tests import fake_rig
 ACTIONS_FILE_NAME = "actions.json"
 
 
-def run_on_fake_rig(plan, record, messages, stop_flag, seconds_per_frame=0.0):
+def run_on_fake_rig(
+    plan, record, messages, stop_flag, seconds_per_frame=0.0, worker=run_process.run_worker
+):
     """Run the real worker on the simulated rig and save the rig's actions.
 
     Args:
@@ -21,6 +23,7 @@ def run_on_fake_rig(plan, record, messages, stop_flag, seconds_per_frame=0.0):
         messages (multiprocessing.Queue): Queue for progress messages.
         stop_flag (run_process.StopFlag): Stops the run.
         seconds_per_frame (float): Real time to spend on every frame.
+        worker (callable): Worker to run.
     """
     rig = fake_rig.SimulatedRig()
     if seconds_per_frame:
@@ -33,7 +36,7 @@ def run_on_fake_rig(plan, record, messages, stop_flag, seconds_per_frame=0.0):
 
         rig.flip = flip_slowly
     with patch.dict(sys.modules, fake_rig.build_fake_modules(rig)):
-        run_process.run_worker(plan, record, messages, stop_flag)
+        worker(plan, record, messages, stop_flag)
     rig.close_frames()
     (record.local_dir / ACTIONS_FILE_NAME).write_text(json.dumps(rig.actions), encoding="utf-8")
 
@@ -48,6 +51,18 @@ def run_slowly(plan, record, messages, stop_flag):
         stop_flag (run_process.StopFlag): Stops the run.
     """
     run_on_fake_rig(plan, record, messages, stop_flag, seconds_per_frame=0.001)
+
+
+def run_without_progress(plan, record, messages, stop_flag):
+    """Run the worker of ``--no-timeline`` on the simulated rig.
+
+    Args:
+        plan (DotsRunPlan): What to show and when.
+        record (run_files.RunRecord): Reserved run.
+        messages (multiprocessing.Queue): Queue that stays empty.
+        stop_flag (run_process.StopFlag): Stops the run.
+    """
+    run_on_fake_rig(plan, record, messages, stop_flag, worker=run_process.run_worker_without_progress)
 
 
 def run_visual_test_on_fake_rig(actions_path, seconds_per_frame, test, fish_orientation, messages, stop_flag):

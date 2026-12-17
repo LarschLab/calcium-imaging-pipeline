@@ -174,7 +174,11 @@ class PositionBar(tk.Canvas):
             self.coords(self.marker, *self._compute_marker_box())
 
     def _on_resize(self, _):
-        """Draw again in the new size."""
+        """Draw again in the new size.
+
+        Args:
+            _ (tkinter.Event): Not used.
+        """
         self._draw()
 
     def _sec_to_x(self, time_sec):

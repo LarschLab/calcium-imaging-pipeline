@@ -31,7 +31,7 @@ New and changed code follows Matilde's rules from step 2 on. Step 10 covers only
 | `dots_rig.py` (new) | Projector and trigger pins, and a mock of both, so hardware and mock runs share one sequence |
 | `run_files.py` (new) | Run names, local folder, copy to the NAS |
 | `run_process.py` (new) | Start, follow and stop the stimulus process |
-| `run_window.py` (new) | Window during the experiment: progress and stop |
+| `run_window.py` (new), `run_progress.py` (new) | Window during the experiment, and the position of the experiment in its plan |
 | `gui_theme.py` (new) | Dark look, moved out of `dots_gui.py` so all windows share it |
 | `timeline_view.py` (new) | Timeline drawing shared by test and experiment |
 | `dots_dialogs.py` (new) | Checklist and popup after the run |
@@ -76,7 +76,7 @@ Danin decided on 2026-12-17 to do all rig checks once, after step 10, and to kee
 | 5 | 47c7706 and the fix after it | 206 pass | 1 real finding, fixed | Windows look of the popup |
 | 6 | d8e6c19, tests and wrapping in step 7 | 212 pass | 3 small findings, all fixed | |
 | 7 | d783e4d, tooltips in step 8 | 217 pass | 2 real findings, fixed | D5 on the rig |
-| 8 | | | | |
+| 8 | 3a205a9, checksum in step 9 | 230 pass; real PsychoPy on a Mac: 20.45 s for 20.40 s planned | no defect; one weak test, fixed | E5 and E6 on the rig |
 | 9 | | | | |
 | 10 | | | | |
 | R | | | | |
@@ -88,6 +88,7 @@ Danin decided on 2026-12-17 to do all rig checks once, after step 10, and to kee
 | Spec review, 2026-12-17 | Drop the restyle of untouched code (step 10) | Danin asked for it and agreed to it as a separate step |
 | Spec review | Stop before the next trigger if a local save fails | Ending a fish recording is worse than a late log. The run continues and reports it (A4) |
 | Step 3 | Lock the metadata file on the NAS between check and replace | The gap is milliseconds, and only a person editing that file at that moment is affected |
+| Step 8 | Lock the projector for the test opened without the GUI | That script always ran on its own, and only the operator starts it. Inside the GUI the guard works |
 | Step 7 | No single letters for screen positions (`x`, `y`) | The existing code and Tk itself call them `x` and `y`; longer names say nothing more |
 | Step 3 | Keep the position of `fish_died` in the metadata CSV | Parameters are looked up by name. Order is not part of the format |
 | Spec review | Check the projector with an external sensor | Kept as a fallback only (section G) |
