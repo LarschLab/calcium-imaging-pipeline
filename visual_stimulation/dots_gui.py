@@ -111,7 +111,9 @@ def format_field_label(group, field):
     Returns:
         str: Label with its unit, or the parameter name if it has no label.
     """
-    return FIELD_DISPLAY_LABELS.get(group, {}).get(field, field.replace("_", " "))
+    plain_name = field.replace("_", " ")
+    label = FIELD_DISPLAY_LABELS.get(group, {}).get(field, plain_name)
+    return label
 
 
 def coerce_value(raw_value, default_value):
@@ -152,7 +154,8 @@ def compute_scroll_units(event):
     if wheel_turn == 0:
         return None
     if abs(wheel_turn) >= MOUSEWHEEL_STEP:
-        return int(-wheel_turn / MOUSEWHEEL_STEP)
+        n_steps = int(-wheel_turn / MOUSEWHEEL_STEP)
+        return n_steps
     return -1 if wheel_turn > 0 else 1
 
 

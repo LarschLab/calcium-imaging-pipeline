@@ -82,13 +82,14 @@ The first real experiment then shows the rest: three files of 1834 volumes, bloc
 | 7 | d783e4d, tooltips in step 8 | 217 pass | 2 real findings, fixed | D5 on the rig |
 | 8 | 3a205a9, checksum in step 9 | 230 pass; real PsychoPy on a Mac: 20.45 s for 20.40 s planned | no defect; one weak test, fixed | E5 and E6 on the rig |
 | 9 | 7ac3052 and the fix after step 10 | 246 pass; real PsychoPy on a Mac, 44.6 s runs: 3, 3, 2 late frames with and 4, 1, 1 without timeline | 2 display faults, both fixed | Windows look; stop on the rig |
-| 10 | | | | |
+| 10 | da02f73, and the fix after it | 247 pass; old and new code agree in 2544 plans and 138 steps in the main window | Final check of all steps: one real finding (full disk on the rig PC hid the questions after the run), fixed | Matilde's agreement on H6 |
 | R | | | | |
 
 ## Rejected findings
 
 | Stage | Codex finding | Why not |
 |---|---|---|
+| Step 10 | Keep ignoring the microscope settings if the remembered stimulus settings are damaged | Only possible after the settings file was edited by hand, and using the intact part is better |
 | Spec review, 2026-12-17 | Drop the restyle of untouched code (step 10) | Danin asked for it and agreed to it as a separate step |
 | Spec review | Stop before the next trigger if a local save fails | Ending a fish recording is worse than a late log. The run continues and reports it (A4) |
 | Step 3 | Lock the metadata file on the NAS between check and replace | The gap is milliseconds, and only a person editing that file at that moment is affected |

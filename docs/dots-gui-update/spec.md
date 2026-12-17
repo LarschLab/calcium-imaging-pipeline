@@ -123,7 +123,7 @@ Reference: `CLAUDE.md` on `main` (Matilde's rules).
 | H3 | Functions are about 40 lines or shorter. Longer ones are listed with a reason. | Script and review. |
 | H4 | No unexplained numbers: timing, colours and limits are named constants. | Review. |
 | H5 | The restyle changes no behaviour. | Reference tests identical before and after. |
-| H6 | PsychoPy and pyfirmata are imported inside the functions that need them, so tests run without hardware. This departs from the rule on imports. Matilde has to agree. | Noted in the pull request. |
+| H6 | PsychoPy, pyfirmata and the optional video libraries (OpenCV, MoviePy) are imported inside the functions that need them, so tests run without hardware. This departs from the rule on imports. Matilde has to agree. | Noted in the pull request. |
 
 ## Not included
 

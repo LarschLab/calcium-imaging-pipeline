@@ -164,11 +164,14 @@ class RunProcess(StimulusProcess):
 
         Returns:
             run_files.RunRecord: Record as saved by the process. A run whose process died is
-                marked as crashed here.
+                marked as crashed here, also if this PC cannot save that, so the operator is always told.
         """
         self.process.join()
         record = run_files.load_record(self.record.local_dir)
         if record.status == run_files.STATUS_RUNNING:
             record.error = f"The stimulus process ended unexpectedly (exit code {self.process.exitcode})."
-            run_files.close_dead_run(record)
+            try:
+                run_files.close_dead_run(record)
+            except OSError as error:
+                record.warnings.append(f"The end of the run could not be saved on this PC: {error}")
         return record

@@ -134,6 +134,18 @@ class RunProcessTests(unittest.TestCase):
         events = next(record.local_dir.glob("*_experiment_log.csv")).read_text(encoding="utf-8")
         self.assertIn("B0_end", events)
 
+    def test_full_disk_still_tells_how_the_run_ended(self):
+        """If nothing can be saved any more, the GUI still gets a record and the reason, so its questions appear."""
+        run = self.start_run(MODE_LOOP_BLOCKS, fake_worker.run_slowly)
+        wait_until(lambda: (run.read_progress() or {"block_num": 0})["block_num"] == 1)
+        run.process.kill()
+        with patch.object(run_files, "replace_file", side_effect=OSError("disk full")):
+            record = run.finish()
+            copy_error = run_files.try_to_publish(record)
+        self.assertEqual(record.status, "crashed")
+        self.assertIn("disk full", record.warnings[-1])
+        self.assertIn("disk full", copy_error)
+
     def test_experiment_goes_on_when_the_gui_dies(self):
         """A GUI process that disappears mid-run does not end the experiment."""
         script = f"""
