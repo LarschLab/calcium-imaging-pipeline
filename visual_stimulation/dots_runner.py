@@ -14,6 +14,7 @@ import pandas as pd
 
 import run_files
 from dots_protocol import (
+    BLOCK_KIND_BASELINE,
     MODE_LOOP_STIMULI,
     compute_block_volumes,
     plan_to_planned_block_rows,
@@ -74,16 +75,18 @@ class EventLog:
         self.block_start_unix_sec = time.time()
         self.trial_index = None
 
-    def add(self, event_name):
+    def add(self, event_name, is_reported=True):
         """Add an event at the current time.
 
         Args:
             event_name (str): Event, e.g. ``B1_start``.
+            is_reported (bool): Whether to report it. The reader only keeps the latest report, so an event
+                within a stimulus must not replace the report that the stimulus has started.
         """
         time_sec = self.rig.get_time()
         self.run_events.append({"event": event_name, "timestamp": time_sec - self.run_start_sec})
         self.block_events.append({"event": event_name, "timestamp": time_sec - self.block_start_sec})
-        if self.on_progress is not None:
+        if is_reported and self.on_progress is not None:
             self.on_progress(self.get_progress(event_name))
 
     def start_trial(self, trial_index, stimulus):
@@ -354,7 +357,7 @@ def build_loom_handler(rig, log, event_stem):
         Args:
             frame (int): Frame number of the loom start.
         """
-        log.add(f"{event_stem}_loom_start")
+        log.add(f"{event_stem}_loom_start", is_reported=False)
         rig.pulse_aux()
         print(f"loom presentation, frame: {frame}")
 
@@ -375,7 +378,7 @@ def present_blocks(plan, rig, log, saver):
         rig.pulse_acquisition()
         log.start_block(block.block_num)
         log.add(f"B{block.block_num}_start")
-        if block.block_kind == "baseline_rest":
+        if block.block_kind == BLOCK_KIND_BASELINE:
             rig.show_blank(block.duration_sec)
         for trial_index in block.trial_indices:
             present_block_trial(plan, rig, log, saver, plan.trials[trial_index])

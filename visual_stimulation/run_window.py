@@ -180,4 +180,4 @@ class RunWindow:
         )
         self.run_bar.set_position(state.elapsed_sec)
         self.time_left_var.set(format_time_left(state.elapsed_sec, self.plan.total_duration_sec))
-        self.trigger_var.set(self.tracker.describe_trigger(unix_sec))
+        self.trigger_var.set(self.tracker.describe_trigger())

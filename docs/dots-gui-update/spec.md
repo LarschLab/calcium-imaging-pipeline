@@ -100,15 +100,15 @@ The cause of the failed first M013_f07 run (reported as 1840 volumes) is unknown
 | ID | Requirement | Check |
 |---|---|---|
 | G1 | For each protocol, the order of events, trigger pin changes and drawn frames is the same as after step 1 of the build plan. Intended differences are limited to file names (A1), added metadata (A5, C6, F7) and the replaced dialogs. | Reference tests with real stimulus files, unequal pauses before and after the stimulus, and a fake disk that saves instantly. |
-| G2 | The timeline does not add late frames. | Rig, ScanImage running, timeline window moved and clicked during the run: 3 short runs with and 3 without timeline, alternating. The median count with timeline is not higher, and no run with it exceeds the highest run without it by more than 2 frames. |
-| G3 | A full standard run has blocks of 914.5 to 915.0 s and trigger spacing of 934.6 to 935.1 s. | Rig: one full run, checked from the event log. |
-| G4 | ScanImage records three files of 1834 volumes in that run. | Rig: ScanImage headers. |
+| G2 | Frames are not delayed while the timeline is shown: at most 0.1 % of them are late. | Rig, ScanImage running, timeline window moved and clicked: one 5-minute run (about 18,600 frames, so at most 18 late). Only if there are more: the same run with `--no-timeline`, to see whether the timeline is the cause. |
+| G3 | A full standard run has blocks of 914.5 to 915.0 s and trigger spacing of 934.6 to 935.1 s. | Checked from the event log of the first real experiment. No separate 46-minute run. |
+| G4 | ScanImage records every block with the full number of volumes. | Rig: two files of 296 volumes in the 5-minute run. First real experiment: three files of 1834. |
 
 **Standard protocol** means: Loop Blocks, 10 stimuli x 4 repetitions, 20 stimuli per block, 12.5 s pauses before and after, 20 s between blocks, 3 frames x 5 planes, the stimulus set of the M013 runs.
 
-- **Late frames above 0.1 % even without the timeline:** reported to Danin as a separate problem, since G2 only compares the two.
-- **G2 fails:** experiments run with `--no-timeline`, provided G3 passes that way.
-- **G3 fails without the timeline too:** the separate process is the problem. The rig stays on the version before step 4 until it is fixed.
+- **Too many late frames, but not with `--no-timeline`:** experiments run with `--no-timeline`.
+- **Too many late frames either way:** the cause is the separate process or the PC. The version before step 4 then runs the same 5 minutes, to see which.
+- **What the short run cannot show:** a delay that only builds up over 46 minutes. The buffer covers about 120 extra late frames per block, and every run saves its number of late frames, so the first real experiment shows it without losing the recording.
 
 These checks use the software clock. They do not measure light on the projector. If a doubt remains, a light sensor on the screen would settle it.
 

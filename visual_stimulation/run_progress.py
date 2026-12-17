@@ -46,7 +46,7 @@ def compute_event_times(plan):
 
     Returns:
         dict[str, float]: Event name, as in the event log, to planned time in seconds. Loom starts are
-            not planned and therefore missing.
+            not planned, and they are not reported either.
     """
     event_times = {segment.label: segment.start_sec for segment in plan.timeline if segment.kind == KIND_TRIGGER}
     for block in plan.planned_blocks:
@@ -73,7 +73,8 @@ def format_clock_time(unix_sec):
     Returns:
         str: Local time, for example ``14:52:12``.
     """
-    return time.strftime("%H:%M:%S", time.localtime(unix_sec))
+    local_time = time.localtime(unix_sec)
+    return time.strftime("%H:%M:%S", local_time)
 
 
 class RunTracker:
@@ -103,9 +104,8 @@ class RunTracker:
             progress (dict): State from `dots_runner.EventLog.get_progress`.
         """
         self.progress = progress
-        if progress["event"] in self.event_times:
-            self.synced_plan_sec = self.event_times[progress["event"]]
-            self.synced_unix_sec = progress["unix_sec"]
+        self.synced_plan_sec = self.event_times[progress["event"]]
+        self.synced_unix_sec = progress["unix_sec"]
 
     def compute_elapsed(self, unix_sec):
         """Compute the position in the plan. It waits at the next event until that is reported.
@@ -136,16 +136,18 @@ class RunTracker:
         elapsed_sec = self.compute_elapsed(unix_sec)
         phase = self._find_phase(elapsed_sec)
         phase_end_sec = phase.start_sec + phase.duration_sec
+        remaining_sec = phase_end_sec - elapsed_sec
         detail = self._describe_place(phase)
         if phase.kind == KIND_STIMULUS:
-            return RunState("Stimulus on", detail, "ends in", phase_end_sec - elapsed_sec, elapsed_sec, True)
+            return RunState("Stimulus on", detail, "ends in", remaining_sec, elapsed_sec, True)
         if phase.kind == KIND_BLOCK_PAUSE:
             title, caption = "Pause between blocks", f"block {phase.block_num + 1} in"
-            return RunState(title, detail, caption, phase_end_sec - elapsed_sec, elapsed_sec, False)
+            return RunState(title, detail, caption, remaining_sec, elapsed_sec, False)
         if phase.kind == KIND_REST and self.plan.mode != MODE_LOOP_STIMULI:
-            return RunState("Baseline, no stimulus", detail, "ends in", phase_end_sec - elapsed_sec, elapsed_sec, False)
+            return RunState("Baseline, no stimulus", detail, "ends in", remaining_sec, elapsed_sec, False)
         caption, next_sec = self._find_next_change(phase)
-        return RunState("Pause", detail, caption, next_sec - elapsed_sec, elapsed_sec, False)
+        until_next_sec = next_sec - elapsed_sec
+        return RunState("Pause", detail, caption, until_next_sec, elapsed_sec, False)
 
     def _find_phase(self, elapsed_sec):
         """Find the pause or stimulus at a position.
@@ -198,11 +200,8 @@ class RunTracker:
         description = f"{block_text}, {stimulus_text}" if has_blocks else stimulus_text.capitalize()
         return description
 
-    def describe_trigger(self, unix_sec):
+    def describe_trigger(self):
         """Say what ScanImage should have done, so a missed trigger is noticed. The GUI cannot see ScanImage.
-
-        Args:
-            unix_sec (float): Current clock time.
 
         Returns:
             str: Text for the window, empty before the first trigger.
@@ -212,7 +211,21 @@ class RunTracker:
         block_num = self.progress["block_num"]
         trigger_time = format_clock_time(self.progress["block_start_unix_sec"])
         if self.plan.mode != MODE_LOOP_STIMULI:
-            return f"Block {block_num} was triggered at {trigger_time}. ScanImage should be on acquisition {block_num + 1}."
-        elapsed_sec = self.compute_elapsed(unix_sec)
-        n_stimuli = sum(stimulus.start_sec <= elapsed_sec for stimulus in self.stimuli)
-        return f"The run started at {trigger_time}. ScanImage should have received {n_stimuli + 1} triggers."
+            acquisition = block_num + 1  # the baseline is the first one
+            trigger_text = f"Block {block_num} was triggered at {trigger_time}."
+            return f"{trigger_text} ScanImage should be on acquisition {acquisition}."
+        n_triggers = self._count_loop_stimuli_triggers()
+        return f"The run started at {trigger_time}. ScanImage should have received {n_triggers} triggers."
+
+    def _count_loop_stimuli_triggers(self):
+        """Count the triggers that were really sent: one at the start, and one when each stimulus starts.
+
+        Returns:
+            int: Number of triggers.
+        """
+        trial_index = self.progress["trial_index"]
+        if trial_index is None:
+            return 1
+        is_before_stimulus = self.progress["event"] == f"B0_prestim{trial_index}_pause"
+        n_stimuli = trial_index if is_before_stimulus else trial_index + 1
+        return 1 + n_stimuli

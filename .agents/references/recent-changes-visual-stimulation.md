@@ -19,6 +19,7 @@ Append-only handoff log for PsychoPy run scripts, triggers, metadata logging, an
   - Docstrings everywhere, no type hints except dataclass fields, no function above 40 lines, named constants.
   - `build_run_plan` (230 lines) is split into small steps. Defaults moved to `dots_defaults.py`, remembered settings to `dots_gui_settings.py`, texts about a plan to `plan_texts.py`.
   - Removed: a long preview text that was computed but never shown. If one group in the settings file is damaged, the other groups are now still used.
+  - Fixed after the check of step 9: the timeline could show "Pause" during a stimulus with a loom marker, and for Loop Stimuli it could count a trigger before it was sent.
   - Checked: old and new code give the same plan, tables, texts and error for 2544 combinations of settings and stimulus folders. The recorded reference runs are unchanged.
 - What remains broken: Nothing known from this slice.
 - Remaining in-slice work: Rig check.

@@ -18,7 +18,7 @@ Authoritative owner
 - Root: `<base_dir>/<fish_name>`
 - Raw confocal best round: `01_raw/confocal/rbest`
 - Raw confocal additional rounds: `01_raw/confocal/rn`
-- Raw metadata: `01_raw/2p/metadata`
+- Raw metadata: `01_raw/2p/metadata`; stopped and crashed visual runs: `01_raw/2p/metadata/incomplete_runs`
 - Raw functional TIFFs: `01_raw/2p/functional`
 - Raw anatomy TIFFs: `01_raw/2p/anatomy`
 - Preprocessed confocal best round: `02_reg/00_preprocessing/rbest`

@@ -18,7 +18,7 @@ Each step is one commit on `gui`. The GUI works after every step.
 | 8 | Visual test window and stimulus file | E1 to E6 | Tries the timeline where timing is not critical |
 | 9 | Timeline during the experiment | F1, F2, F6 | Reuses the timeline from step 8 |
 | 10 | Restyle the remaining old code, no behaviour change | H1 to H6 | Last, so reviews of steps 3 to 9 stay readable |
-| **R** | **Rig check**, no fish | D5, E5, E6, F5, G2 to G4 | Required before the first fish |
+| **R** | **Rig check**, no fish | D5, E5, E6, F5, G2, G4 | Required before the first fish |
 
 New and changed code follows Matilde's rules from step 2 on. Step 10 covers only old code that was not touched.
 
@@ -58,13 +58,16 @@ After step 10, a new Codex session checks the whole change against every require
 
 ## Rig check (no fish)
 
-Danin decided on 2026-12-17 to do all rig checks once, after step 10, and to keep them as short as the question allows.
+Danin decided on 2026-12-17 to do all rig checks once, after step 10, and to keep them as short as the question allows. The stimulus time is about 7 minutes.
 
-1. Main window: orientation, volume count and **Run** visible without scrolling (D5).
-2. Visual test: the marker matches the projector, the window stays on top, **Stop test** works (E5, E6).
-3. Short protocol six times, alternating with and without `--no-timeline` (G2).
-4. Stop one short run half-way: pins low, logs in `incomplete_runs/` (F5, A5).
-5. One full standard run with ScanImage (G3, G4).
+1. **Main window.** Orientation, volume count and **Run** are visible without scrolling (D5).
+2. **Visual test, 1 minute.** Start it and compare the countdown with the projector for one repetition. Click another window: the test window stays on top. Click **Stop test** (E5, E6).
+3. **Timing run, 5 minutes** (G2, G4). Fish ID `TEST_f01`, Loop Blocks, **Use sample**. Pauses before and after the stimulus 5 s, between blocks 20 s, repetitions 2. The window must show 2 blocks and 291 + 5 = 296 volumes. Start ScanImage with 296 volumes, external trigger, Loop. During the run, move the timeline window and click in it now and then.
+    - Pass: `n_dropped_frames` in the metadata CSV is 18 or less, and ScanImage has two files of 296 volumes.
+    - More than 18: repeat once, started with `python dots_loop_blocks.py --no-timeline`.
+4. **Stop, 1 minute** (F5, A5). Start the same run again and stop it during the first minute. The projector window closes within 1 s, both trigger pins are low, and the logs are in `metadata/incomplete_runs/`.
+
+The first real experiment then shows the rest: three files of 1834 volumes, blocks of 914.5 to 915.0 s, and its number of late frames (G3, G4).
 
 ## Progress
 
@@ -78,7 +81,7 @@ Danin decided on 2026-12-17 to do all rig checks once, after step 10, and to kee
 | 6 | d8e6c19, tests and wrapping in step 7 | 212 pass | 3 small findings, all fixed | |
 | 7 | d783e4d, tooltips in step 8 | 217 pass | 2 real findings, fixed | D5 on the rig |
 | 8 | 3a205a9, checksum in step 9 | 230 pass; real PsychoPy on a Mac: 20.45 s for 20.40 s planned | no defect; one weak test, fixed | E5 and E6 on the rig |
-| 9 | | | | |
+| 9 | 7ac3052 and the fix after step 10 | 246 pass; real PsychoPy on a Mac, 44.6 s runs: 3, 3, 2 late frames with and 4, 1, 1 without timeline | 2 display faults, both fixed | Windows look; stop on the rig |
 | 10 | | | | |
 | R | | | | |
 

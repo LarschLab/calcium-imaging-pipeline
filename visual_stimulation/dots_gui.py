@@ -84,6 +84,7 @@ DEFAULT_ORIENTATION = "bottom-left"
 DEFAULT_INITIAL_MODE = MODE_LOOP_BLOCKS
 REPETITIONS_PER_BLOCK = 2
 STIMULUS_SHUFFLE_SEED_LIMIT = 2**32
+NO_PLAN_SUMMARY = "Load a stimulus folder and review parameters. Preview refreshes automatically."
 PREVIEW_PENDING_RUN_BLOCK_REASON = "Wait for auto-preview to refresh current settings before running."
 
 
@@ -175,7 +176,7 @@ class DotsGuiApp:
         self.stimuli_dir_var = tk.StringVar()
         self.mock_mode_var = tk.BooleanVar(value=False)
         self.mock_output_root_var = tk.StringVar(value=str(MOCK_OUTPUT_ROOT))
-        self.summary_var = tk.StringVar(value="Load a stimulus folder and review parameters. Preview refreshes automatically.")
+        self.summary_var = tk.StringVar(value=NO_PLAN_SUMMARY)
         self.status_var = tk.StringVar(value="Waiting for input.")
         self.volumes_title_var = tk.StringVar()
         self.volumes_parts_var = tk.StringVar()
@@ -1023,7 +1024,8 @@ def offer_to_copy_left_runs(local_root=run_files.LOCAL_RUNS_DIR):
         try:
             run_files.recover_run(record)
         except OSError as error:
-            messagebox.showwarning("Run not copied", f"{record.stem}\n\n{error}\n\nThe files stay in {record.local_dir}")
+            message = f"{record.stem}\n\n{error}\n\nThe files stay in {record.local_dir}"
+            messagebox.showwarning("Run not copied", message)
 
 
 def parse_args(argv=None):
@@ -1039,7 +1041,8 @@ def parse_args(argv=None):
     parser.add_argument(
         "--no-timeline", action="store_true", help="run the experiment without showing live where it is"
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    return args
 
 
 def launch_dots_gui(initial_mode):

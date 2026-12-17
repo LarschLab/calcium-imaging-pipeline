@@ -178,32 +178,47 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(state.title, "Pause between blocks")
         self.assertAlmostEqual(state.elapsed_sec, baseline_sec + 1, delta=0.01)
 
-    def test_unplanned_event_changes_nothing(self):
-        """A loom start has no planned time, so the last known event still counts."""
-        tracker = RunTracker(self.build_plan(MODE_LOOP_STIMULI))
-        self.report(tracker, "B0_start", START_UNIX_SEC)
-        self.report(tracker, "B0_stim0_x_loom_start", START_UNIX_SEC + 3)
-        self.assertAlmostEqual(tracker.compute_elapsed(START_UNIX_SEC + 5), 5, delta=0.1)
+    def test_any_single_report_is_enough(self):
+        """The window reads only the latest report. It must be right without having seen the ones before."""
+        for mode in MODE_CHOICES:
+            plan = self.build_plan(mode)
+            follower = RunTracker(plan)
+            progress_reports, events = record_events(plan)
+            n_looms = sum("loom_start" in event["event"] for event in events)
+            self.assertEqual(n_looms > 0, mode == MODE_LOOP_STIMULI)
+            self.assertEqual(len(progress_reports), len(events) - n_looms)
+            for progress in progress_reports:
+                follower.update(progress)
+                newcomer = RunTracker(plan)
+                newcomer.update(progress)
+                with self.subTest(mode=mode, event=progress["event"]):
+                    unix_sec = progress["unix_sec"]
+                    self.assertEqual(newcomer.compute_state(unix_sec), follower.compute_state(unix_sec))
+                    self.assertEqual(newcomer.describe_trigger(), follower.describe_trigger())
 
     def test_trigger_text(self):
         """Block 1 is the second recording, because the baseline is the first."""
         tracker = RunTracker(self.build_plan(MODE_LOOP_BLOCKS))
-        self.assertEqual(tracker.describe_trigger(START_UNIX_SEC), "")
+        self.assertEqual(tracker.describe_trigger(), "")
         self.report(tracker, "B1_start", START_UNIX_SEC, block_num=1)
         trigger_time = format_clock_time(START_UNIX_SEC)
         self.assertEqual(
-            tracker.describe_trigger(START_UNIX_SEC),
+            tracker.describe_trigger(),
             f"Block 1 was triggered at {trigger_time}. ScanImage should be on acquisition 2.",
         )
 
     def test_trigger_text_for_loop_stimuli(self):
-        """One trigger at the start and one per stimulus."""
+        """One trigger at the start and one per stimulus, counted only once the trigger was really sent."""
         plan = self.build_plan(MODE_LOOP_STIMULI)
         tracker = RunTracker(plan)
-        self.report(tracker, "B0_start", START_UNIX_SEC)
-        self.assertIn("received 1 triggers", tracker.describe_trigger(START_UNIX_SEC))
-        self.report(tracker, "B0_poststim1_pause", START_UNIX_SEC)
-        self.assertIn("received 3 triggers", tracker.describe_trigger(START_UNIX_SEC))
+        n_triggers = 0
+        for progress in record_events(plan)[0]:
+            tracker.update(progress)
+            if progress["event"] == "B0_start" or "_acq_start_" in progress["event"]:
+                n_triggers += 1
+            with self.subTest(event=progress["event"]):
+                self.assertIn(f"received {n_triggers} triggers", tracker.describe_trigger())
+        self.assertEqual(n_triggers, 1 + len(plan.trials))
 
 
 class FakeRun:
