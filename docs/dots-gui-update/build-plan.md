@@ -1,0 +1,90 @@
+# Dots GUI update: build plan
+
+Requirements and checks are in [spec.md](spec.md). Work starts only after Danin says so. Claude builds, Codex checks, Danin decides and runs the rig checks.
+
+## Order of work
+
+Each step is one commit on `gui`. The GUI works after every step.
+
+| Step | What | Requirements | Why here |
+|---|---|---|---|
+| 1 | Merge `main`. Resolve `.gitignore`, `AGENTS.md`, `dots_loop_blocks.py`. Keep the GUI launcher. Apply her pause fix where the GUI code now has it: `dots_protocol.py` and two places in `dots_runner.py`. | Test with unequal pauses | Brings Matilde's rules and her pause fix |
+| 2 | Save reference outputs: plans, event order, pin changes, drawn frames and CSVs for all three protocols, with a fixed seed and clock. Use a fake window and Arduino with real stimulus files; the current hardware tests use an empty plan | G1, A8 | Shows later whether anything changed by accident |
+| 3 | Run names, local saving, copying, stopped runs, recovery at start | A1 to A9 | Highest risk of losing data |
+| 4 | Run stimuli in their own process, with stop and late-frame count | F3 to F5, F7, F8 | The popup and timelines depend on it |
+| **R1** | **Rig check 1**, no fish | G3 | Finds timing problems before more is built on top |
+| 5 | Popup after the run | B1 to B5 | |
+| 6 | Volumes and checklist | C1 to C7 | |
+| 7 | Main window order | D1 to D5 | |
+| 8 | Visual test window and stimulus file | E1 to E6 | Tries the timeline where timing is not critical |
+| 9 | Timeline during the experiment | F1, F2, F6 | Reuses the timeline from step 8 |
+| 10 | Restyle the remaining old code, no behaviour change | H1 to H6 | Last, so reviews of steps 3 to 9 stay readable |
+| **R2** | **Rig check 2**, no fish | D5, E5, E6, F5, G2 to G4 | Required before the first fish |
+
+New and changed code follows Matilde's rules from step 2 on. Step 10 covers only old code that was not touched.
+
+## Planned files
+
+| File in `visual_stimulation/` | Purpose |
+|---|---|
+| `dots_protocol.py` | Plan, plus volume and buffer calculation |
+| `dots_runner.py` | Stimuli and triggers; saves locally |
+| `run_files.py` (new) | Run names, local folder, copy to the NAS |
+| `run_process.py` (new) | Start, follow and stop the stimulus process |
+| `timeline_view.py` (new) | Timeline drawing shared by test and experiment |
+| `dots_dialogs.py` (new) | Checklist and popup after the run |
+| `dots_gui.py` | Main window |
+| `visual_test_bouts.py` | Visual test presentation |
+
+## For every step
+
+1. **Build.** Claude implements only that step and adds its tests.
+2. **Test.** All dots tests and the reference comparison pass. For visible changes, a screenshot is compared with the mockup.
+3. **Codex checks.** A new, read-only Codex session gets the spec, the step and the diff, not Claude's opinion. It answers for each requirement assigned to that step: met, not met or cannot tell, with file and line. It also confirms that requirements met in earlier steps still hold. It also looks for timing risks, data loss and unrequested changes.
+4. **Resolve.** Claude verifies each finding and fixes the real ones. Codex checks the fixes. Findings Claude rejects are recorded below with the reason.
+5. **Record.** Update the table below and `recent-changes-visual-stimulation.md`, then commit locally.
+
+A step is done when none of its own requirements is "not met", no earlier one has broken, and every "cannot tell" is assigned to a rig check.
+
+**Claude stops and asks Danin when:** the spec turns out wrong or incomplete, Claude and Codex still disagree after one more round, a reference output changes unexpectedly, or a rig check is due.
+
+After step 10, a new Codex session checks the whole change against every requirement in the spec.
+
+## Rig check 1 (about 50 min, no fish)
+
+1. Start ScanImage in **Loop** with external trigger, 1834 volumes.
+2. Run the standard protocol once.
+3. Send Claude the event log. Claude checks G3 and compares the timing with the 23 earlier runs.
+
+## Rig check 2 (about 80 min, no fish)
+
+1. Main window: orientation, volume count and **Run** visible without scrolling (D5).
+2. Visual test: the marker matches the projector, the window stays on top, **Stop test** works (E5, E6).
+3. Short protocol six times, alternating with and without `--no-timeline` (G2).
+4. Stop one short run half-way: pins low, logs in `incomplete_runs/` (F5, A5).
+5. One full standard run with ScanImage (G3, G4).
+
+## Progress
+
+| Step | Commit | Tests | Codex | Open points |
+|---|---|---|---|---|
+| 1 | | | | |
+| 2 | | | | |
+| 3 | | | | |
+| 4 | | | | |
+| R1 | | | | |
+| 5 | | | | |
+| 6 | | | | |
+| 7 | | | | |
+| 8 | | | | |
+| 9 | | | | |
+| 10 | | | | |
+| R2 | | | | |
+
+## Rejected findings
+
+| Stage | Codex finding | Why not |
+|---|---|---|
+| Spec review, 2026-12-17 | Drop the restyle of untouched code (step 10) | Danin asked for it and agreed to it as a separate step |
+| Spec review | Stop before the next trigger if a local save fails | Ending a fish recording is worse than a late log. The run continues and reports it (A4) |
+| Spec review | Check the projector with an external sensor | Kept as a fallback only (section G) |
