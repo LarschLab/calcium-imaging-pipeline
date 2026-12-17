@@ -31,10 +31,10 @@ Use this file when
 5. Finalization and log writing
     - Owner region: `visual_stimulation/run_files.py` run name, local files in `~/.calcium_imaging_pipeline/runs/<run>/`, copy to the data drive, recovery of runs left behind; `dots_runner.py` builds the tables
     - Outputs: experiment log CSV, block log CSV, trial sequence CSV, planned schedule CSV, planned blocks CSV, metadata CSV; session 2+ filenames add `_r<session>` before the artifact suffix while staying under the base fish metadata folder
-6. Post-run anatomy append
-   - Owner region: `visual_stimulation/dots_runner.py` follow-up dialogs after the first metadata write
-   - Output: metadata CSV overwritten with anatomy values appended
-   - Mock branch: writes default anatomy values without PsychoPy dialogs
+6. Questions after the run
+   - Owner region: `PostRunDialog` in `visual_stimulation/dots_dialogs.py`, opened by `dots_gui.py`
+   - Output: fish status, comments and anatomy values added to the metadata CSV on the rig PC, then on the data drive. Skipping adds nothing
+   - Mock runs show the same window
 
 ## Other script families
 - `loom_gratings.py`: standalone protocol with its own metadata/timestamp CSV save path, outside the canonical tree.

@@ -20,6 +20,7 @@ from unittest.mock import patch
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "visual_stimulation"))
 
+import dots_dialogs  # noqa: E402
 import dots_protocol  # noqa: E402
 import dots_runner  # noqa: E402
 import run_files  # noqa: E402
@@ -82,8 +83,9 @@ def run_in_this_process(plan):
     record = dots_runner.prepare_run(plan)
     dots_runner.present_run(plan, record)
     if record.status != run_files.STATUS_NOT_STARTED:
-        dots_runner.publish_or_warn(record)
-        dots_runner.ask_post_run_metadata(record, plan)
+        run_files.try_to_publish(record)
+        run_files.update_local_metadata(record, {"fish_died": False, **dots_dialogs.DEFAULT_ANATOMY_PARAMS})
+        run_files.try_to_publish(record)
     return record
 
 

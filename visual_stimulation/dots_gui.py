@@ -34,6 +34,7 @@ from dots_protocol import (
 )
 import dots_runner
 import run_files
+from dots_dialogs import DEFAULT_ANATOMY_PARAMS, PostRunDialog, PreRunChecklistDialog
 from gui_theme import DARK_CONSOLE_THEME, DARK_TTK_STYLE_NAMES, TOOLTIP_BG_COLOR, TOOLTIP_FG_COLOR, apply_dark_theme
 from line_fish_alignment import show_fish_alignment
 from run_process import RunProcess
@@ -64,6 +65,7 @@ DEFAULT_INITIAL_MODE = MODE_LOOP_BLOCKS
 GUI_SETTINGS_PATH = Path.home() / ".calcium_imaging_pipeline" / "dots_gui_settings.json"
 GUI_SETTINGS_STIMULI_PARAMS_BY_MODE_KEY = "stimuli_params_by_mode"
 GUI_SETTINGS_FUNCTIONAL_PARAMS_BY_MODE_KEY = "functional_params_by_mode"
+GUI_SETTINGS_ANATOMY_KEY = "anatomy_params"
 LEGEND_ENTRIES_PER_ROW = 4
 AUTO_BLOCK_FIELD_NAME = "n_trials_per_block"
 AUTO_REST_FIELD_NAME = "pre_stim_resting_sec"
@@ -1446,83 +1448,27 @@ class DotsGuiApp:
             messagebox.showerror("Run failed", record.error)
             self.status_var.set(f"Run failed: {record.error}")
             return
-        dots_runner.publish_or_warn(record)
-        dots_runner.ask_post_run_metadata(record, self.current_plan)
-        self._show_run_result(record)
+        PostRunDialog(
+            self.root,
+            record,
+            comments=self.current_plan.metadata.get("general_comments"),
+            anatomy_params={**DEFAULT_ANATOMY_PARAMS, **self.remembered_settings.get(GUI_SETTINGS_ANATOMY_KEY, {})},
+            copy_error=run_files.try_to_publish(record),
+            on_saved=self._remember_anatomy,
+        )
         self.root.destroy()
 
-    def _show_run_result(self, record):
-        """Tell the operator how the run ended and where its files are.
+    def _remember_anatomy(self, anatomy_values):
+        """Keep the anatomy values for the next run.
 
         Args:
-            record (run_files.RunRecord): Ended run.
+            anatomy_values (dict): Values that were saved with a run.
         """
-        if record.published_dir is None:
-            location = (
-                f"The run was not copied to the data drive. All files are on this PC in:\n{record.local_dir}\n\n"
-                "The GUI offers to copy them the next time it starts."
-            )
-        else:
-            location = f"Logs saved to:\n{record.published_dir}"
-        problems = record.warnings + ([record.error] if record.error else [])
-        message = "\n\n".join([location, *problems])
-        is_fine = record.status == run_files.STATUS_COMPLETE and record.published_dir and not problems
-        show_message = messagebox.showinfo if is_fine else messagebox.showwarning
-        show_message(f"Run {record.status}", message)
-
-
-class PreRunChecklistDialog:
-    def __init__(self, parent: tk.Tk, checklist_items: list[str]):
-        self.accepted = False
-        self.window = tk.Toplevel(parent)
-        self.window.title("Pre-run checklist")
-        self.window.configure(background=DARK_CONSOLE_THEME["panel_bg"])
-        self.window.transient(parent)
-        self.window.grab_set()
-        self.window.protocol("WM_DELETE_WINDOW", self._cancel)
-
-        frame = ttk.Frame(self.window, padding=16)
-        frame.grid(row=0, column=0, sticky="nsew")
-        frame.columnconfigure(0, weight=1)
-
-        ttk.Label(
-            frame,
-            text="Confirm each item before starting the experiment.",
-            justify="left",
-            wraplength=520,
-        ).grid(row=0, column=0, sticky="ew", pady=(0, 12))
-
-        self.item_vars: list[tk.BooleanVar] = []
-        for item_index, item_text in enumerate(checklist_items, start=1):
-            var = tk.BooleanVar(value=False)
-            self.item_vars.append(var)
-            ttk.Checkbutton(
-                frame,
-                text=item_text,
-                variable=var,
-                command=self._update_start_state,
-            ).grid(row=item_index, column=0, sticky="w", pady=3)
-
-        button_row = ttk.Frame(frame)
-        button_row.grid(row=len(checklist_items) + 1, column=0, sticky="ew", pady=(16, 0))
-        button_row.columnconfigure((0, 1), weight=1)
-        ttk.Button(button_row, text="Cancel", command=self._cancel).grid(row=0, column=0, sticky="ew", padx=(0, 8))
-        self.start_button = ttk.Button(button_row, text="Start", command=self._start, state="disabled")
-        self.start_button.grid(row=0, column=1, sticky="ew")
-
-        parent.wait_window(self.window)
-
-    def _update_start_state(self) -> None:
-        all_checked = all(item_var.get() for item_var in self.item_vars)
-        self.start_button.configure(state="normal" if all_checked else "disabled")
-
-    def _start(self) -> None:
-        self.accepted = True
-        self.window.destroy()
-
-    def _cancel(self) -> None:
-        self.accepted = False
-        self.window.destroy()
+        self.remembered_settings = {**self.remembered_settings, GUI_SETTINGS_ANATOMY_KEY: anatomy_values}
+        try:
+            save_gui_settings(self.remembered_settings)
+        except OSError as error:  # only a convenience; the values are saved with the run
+            print(f"Warning: the anatomy values could not be remembered: {error}")
 
 
 class DelayedTooltip:

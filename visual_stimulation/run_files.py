@@ -303,6 +303,23 @@ def publish_run(record):
     save_record(record)
 
 
+def try_to_publish(record):
+    """Copy a run to the data drive, or bring it up to date there.
+
+    Args:
+        record (RunRecord): Ended run.
+
+    Returns:
+        str | None: Why it failed, for the operator, or None if all files are there.
+    """
+    try:
+        publish_run(record)
+    except OSError as error:
+        print(f"Warning: {record.stem} was not copied to the data drive: {error}")
+        return str(error)
+    return None
+
+
 def _copy_new_files(record, target_dir):
     """Copy the CSVs of a run to a folder without overwriting anything.
 

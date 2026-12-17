@@ -42,9 +42,9 @@ New and changed code follows Matilde's rules from step 2 on. Step 10 covers only
 
 1. **Build.** Claude implements only that step and adds its tests.
 2. **Test.** All dots tests and the reference comparison pass. For visible changes, a screenshot is compared with the mockup.
-3. **Codex checks.** A new, read-only Codex session gets the spec, the step and the diff, not Claude's opinion. It answers for each requirement assigned to that step: met, not met or cannot tell, with file and line. It also confirms that requirements met in earlier steps still hold. It also looks for timing risks, data loss and unrequested changes.
+3. **Codex checks.** A new, read-only Codex session gets a frozen copy of the step, the spec, the step and the diff, not Claude's opinion. It answers for each requirement assigned to that step: met, not met or cannot tell, with file and line. It also confirms that requirements met in earlier steps still hold. It also looks for timing risks, data loss and unrequested changes.
 4. **Resolve.** Claude verifies each finding and fixes the real ones. Codex checks the fixes. Findings Claude rejects are recorded below with the reason.
-5. **Record.** Update the table below and `recent-changes-visual-stimulation.md`, then commit locally.
+5. **Record.** Update the table below and `recent-changes-visual-stimulation.md`, and commit locally. From step 5 on, the step is committed before the check so the next step can start, and fixes are a separate commit.
 
 A step is done when none of its own requirements is "not met", no earlier one has broken, and every "cannot tell" is assigned to a rig check.
 

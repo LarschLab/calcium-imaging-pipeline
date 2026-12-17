@@ -44,7 +44,7 @@ The cause of the failed first M013_f07 run (reported as 1840 volumes) is unknown
 | ID | Requirement | Check |
 |---|---|---|
 | B1 | One window in the GUI's style replaces both PsychoPy dialogs. | Screenshot against the mockup. |
-| B2 | It starts with the last saved anatomy values: frames per slice, step size, wavelength, AOM. AOM accepts text such as `40-70`. Frames and step size must be numbers above 0. | Unit tests for remembering and validation. |
+| B2 | It starts with the last saved anatomy values: frames per slice, step size, wavelength, AOM. AOM accepts text such as `40-70`. Frames and step size must be numbers above 0. If all four are empty, there is no anatomy stack and nothing about it is saved. | Unit tests for remembering and validation. |
 | B3 | Fish status (alive or died) starts empty and is required to save. Status and comments from an earlier fish are never filled in. Comments typed before this run are shown. | Unit test with two runs in a row. |
 | B4 | **Skip** or closing the window keeps the logs, adds no fish status or anatomy values, and does not quit Python abruptly. | Unit test. |
 | B5 | Anatomy values are remembered only after the metadata is saved. | Unit test with a failing save. |

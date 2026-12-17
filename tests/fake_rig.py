@@ -1,4 +1,4 @@
-"""Simulated rig for tests: PsychoPy window, clock, dialogs and Arduino on one simulated clock.
+"""Simulated rig for tests: PsychoPy window, clock and Arduino on one simulated clock.
 
 Nothing here opens a window or a serial port. Every pin change and every drawn frame is recorded
 in order, so a test can compare what two versions of the runner show and trigger.
@@ -174,21 +174,6 @@ class FakeCircle:
         self.rig.add_draw(("circle", position, radius, self.fillColor, self.units))
 
 
-class FakeDialog:
-    """PsychoPy dialog that is accepted without changes."""
-
-    def __init__(self, values, title, sortKeys=True, fixed=None):
-        """Accept the dialog.
-
-        Args:
-            values (dict): Values shown in the dialog.
-            title (str): Dialog title.
-            sortKeys (bool): Whether PsychoPy would sort the fields.
-            fixed (list): Fields that cannot be edited.
-        """
-        self.OK = True
-
-
 class FakePin:
     """Arduino pin that records every write."""
 
@@ -266,15 +251,13 @@ def build_fake_modules(rig):
     monitors = types.SimpleNamespace(Monitor=FakeMonitor)
     tools = types.SimpleNamespace(monitorunittools=types.SimpleNamespace(cm2pix=convert_cm_to_pix))
     visual = types.SimpleNamespace(Window=partial(FakeWindow, rig), Circle=partial(FakeCircle, rig))
-    gui = types.SimpleNamespace(DlgFromDict=FakeDialog)
-    psychopy = types.SimpleNamespace(core=core, monitors=monitors, tools=tools, visual=visual, gui=gui)
+    psychopy = types.SimpleNamespace(core=core, monitors=monitors, tools=tools, visual=visual)
     fake_modules = {
         "psychopy": psychopy,
         "psychopy.core": core,
         "psychopy.monitors": monitors,
         "psychopy.tools": tools,
         "psychopy.visual": visual,
-        "psychopy.gui": gui,
         "pyfirmata": types.SimpleNamespace(Arduino=partial(FakeArduino, rig)),
     }
     return fake_modules

@@ -36,13 +36,6 @@ MIN_SAVE_PAUSE_SEC = 0.5
 SLOW_SAVE_SEC = 0.05
 MOCK_LOCAL_RUNS_FOLDER = "local_runs"
 
-DEFAULT_ANATOMY_PARAMS = {
-    "frames_per_slice_anatomy": 90,
-    "step_size_um_anatomy": 2,
-    "wavelenght_anatomy": 850,
-    "AOM_anatomy": 57,
-}
-
 
 class EventLog:
     """Events of one run, timed from the start of the run and from the start of the block."""
@@ -572,56 +565,3 @@ def build_metadata_rows(plan, run_status):
     for values in (plan.metadata, run_values, plan.stimuli_params, plan.functional_params):
         rows.extend(values.items())
     return rows
-
-
-def publish_or_warn(record):
-    """Copy a run to the data drive. If that fails, say where the files are.
-
-    Args:
-        record (run_files.RunRecord): Ended run.
-    """
-    try:
-        run_files.publish_run(record)
-    except OSError as error:
-        print(f"Warning: the run was not copied to the data drive: {error}")
-        print(f"All files are in {record.local_dir}")
-
-
-def ask_post_run_metadata(record, plan):
-    """Ask for the fish's status and the anatomy settings, and add them to the metadata.
-
-    Args:
-        record (run_files.RunRecord): Ended run.
-        plan (DotsRunPlan): Plan with the metadata shown in the dialog.
-    """
-    new_values = {"fish_died": False, **DEFAULT_ANATOMY_PARAMS}
-    if not plan.runtime.get("mock_mode"):
-        new_values = show_post_run_dialogs(plan)
-        if new_values is None:
-            return
-    run_files.update_local_metadata(record, new_values)
-    publish_or_warn(record)
-
-
-def show_post_run_dialogs(plan):
-    """Show the PsychoPy dialogs after a run.
-
-    Args:
-        plan (DotsRunPlan): Plan with the metadata to show.
-
-    Returns:
-        dict | None: Edited values, or None if a dialog was cancelled.
-    """
-    from psychopy import gui  # only on the rig
-
-    metadata = {**plan.metadata, "fish_died": False}
-    anatomy_params = dict(DEFAULT_ANATOMY_PARAMS)
-    # The fish ID and session are part of the file names, which are fixed when the run starts
-    metadata_dialog = gui.DlgFromDict(metadata, title="Metadata", sortKeys=False, fixed=["fish_ID", "session"])
-    if not metadata_dialog.OK:
-        return None
-    anatomy_dialog = gui.DlgFromDict(anatomy_params, title="Anatomy", sortKeys=False)
-    if not anatomy_dialog.OK:
-        return None
-    new_values = {**metadata, **anatomy_params}
-    return new_values

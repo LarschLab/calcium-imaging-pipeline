@@ -32,9 +32,11 @@ DARK_TTK_STYLE_NAMES = (
     "TLabelframe.Label",
     "TLabel",
     "Muted.TLabel",
+    "Warning.TLabel",
     "TEntry",
     "TCombobox",
     "TCheckbutton",
+    "TRadiobutton",
     "TButton",
     "Accent.TButton",
     "Vertical.TScrollbar",
@@ -103,6 +105,9 @@ def _style_panels(style):
         background=DARK_CONSOLE_THEME["panel_bg"],
         foreground=DARK_CONSOLE_THEME["muted_fg"],
     )
+    style.configure(
+        "Warning.TLabel", background=DARK_CONSOLE_THEME["panel_bg"], foreground=DARK_CONSOLE_THEME["accent"]
+    )
 
 
 def _style_inputs(style):
@@ -141,17 +146,18 @@ def _style_inputs(style):
         fieldbackground=[("readonly", DARK_CONSOLE_THEME["field_bg"])],
         foreground=[("readonly", DARK_CONSOLE_THEME["field_fg"])],
     )
-    style.configure(
-        "TCheckbutton",
-        background=DARK_CONSOLE_THEME["panel_bg"],
-        foreground=DARK_CONSOLE_THEME["text_fg"],
-        indicatorcolor=DARK_CONSOLE_THEME["field_bg"],
-    )
-    style.map(
-        "TCheckbutton",
-        foreground=[("active", DARK_CONSOLE_THEME["primary_hover"])],
-        background=[("active", DARK_CONSOLE_THEME["panel_bg"])],
-    )
+    for widget_style in ("TCheckbutton", "TRadiobutton"):
+        style.configure(
+            widget_style,
+            background=DARK_CONSOLE_THEME["panel_bg"],
+            foreground=DARK_CONSOLE_THEME["text_fg"],
+            indicatorcolor=DARK_CONSOLE_THEME["field_bg"],
+        )
+        style.map(
+            widget_style,
+            foreground=[("active", DARK_CONSOLE_THEME["primary_hover"])],
+            background=[("active", DARK_CONSOLE_THEME["panel_bg"])],
+        )
 
 
 def _style_buttons(style):

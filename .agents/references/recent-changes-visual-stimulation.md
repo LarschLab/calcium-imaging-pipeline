@@ -12,6 +12,18 @@ Append-only handoff log for PsychoPy run scripts, triggers, metadata logging, an
 - Next likely breakpoint:
 - Rerun implications:
 
+## 2026-12-17 - dots GUI update, step 5: popup after the run
+- Date and label: 2026-12-17, popup after the run
+- Slice goal: One window in the GUI's style that remembers the anatomy settings.
+- What changed:
+  - New `dots_dialogs.py` with `PostRunDialog`; it replaces both PsychoPy dialogs. The checklist moved here from `dots_gui.py`.
+  - The four anatomy values are remembered in `dots_gui_settings.json` under `anatomy_params`, only after they were saved with a run. AOM accepts text such as `40-70`.
+  - Fish status starts empty and is required to save. Skipping keeps the logs and adds nothing.
+  - If copying to the data drive failed, the window says where the files are and can try again.
+- What remains broken: Nothing known from this slice.
+- Remaining in-slice work: Steps 6 to 10.
+- Rerun implications: None. `fish_died` and `general_comments` keep their names; `fish_died` is now near the end of the CSV.
+
 ## 2026-12-17 - dots GUI update, step 4: own process
 - Date and label: 2026-12-17, stimuli in their own process
 - Slice goal: Let the GUI follow and stop an experiment without being able to delay it.
