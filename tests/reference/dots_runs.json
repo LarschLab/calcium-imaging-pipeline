@@ -2406,6 +2406,18 @@
      "complete"
     ],
     [
+     "scanimage_volumes_computed",
+     "90"
+    ],
+    [
+     "scanimage_volumes_buffer",
+     "5"
+    ],
+    [
+     "scanimage_volumes_total",
+     "95"
+    ],
+    [
      "pre_stim_resting_sec",
      "44.63333333333333"
     ],
@@ -4048,6 +4060,18 @@
     [
      "run_status",
      "complete"
+    ],
+    [
+     "scanimage_volumes_computed",
+     "90"
+    ],
+    [
+     "scanimage_volumes_buffer",
+     "5"
+    ],
+    [
+     "scanimage_volumes_total",
+     "95"
     ],
     [
      "pre_stim_resting_sec",
@@ -6716,6 +6740,18 @@
      "complete"
     ],
     [
+     "scanimage_volumes_computed",
+     "90"
+    ],
+    [
+     "scanimage_volumes_buffer",
+     "5"
+    ],
+    [
+     "scanimage_volumes_total",
+     "95"
+    ],
+    [
      "pre_stim_resting_sec",
      "44.63333333333333"
     ],
@@ -8086,6 +8122,18 @@
     [
      "run_status",
      "complete"
+    ],
+    [
+     "scanimage_volumes_computed",
+     "90"
+    ],
+    [
+     "scanimage_volumes_buffer",
+     "5"
+    ],
+    [
+     "scanimage_volumes_total",
+     "95"
     ],
     [
      "pre_stim_resting_sec",

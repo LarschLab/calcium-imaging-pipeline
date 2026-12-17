@@ -12,6 +12,19 @@ Append-only handoff log for PsychoPy run scripts, triggers, metadata logging, an
 - Next likely breakpoint:
 - Rerun implications:
 
+## 2026-12-17 - dots GUI update, step 6: volumes and checklist
+- Date and label: 2026-12-17, volume count with buffer
+- Slice goal: Record the end of every block without missing the next trigger.
+- What changed:
+  - `compute_block_volumes` in `dots_protocol.py`: computed volumes plus a buffer of 0.32 % of the block (projector lag, measured in 23 runs) and 2 s. The standard protocol gives 1824 + 10 = 1834.
+  - Main window and checklist show computed, buffer and total. A run is blocked if the recording would overlap the next trigger, and warns if less than 15 s are left.
+  - Checklist: external trigger armed, Loop not Grab.
+  - New metadata: `scanimage_volumes_computed`, `scanimage_volumes_buffer`, `scanimage_volumes_total`. `n_volumes` keeps its meaning (planned volumes of all blocks, without buffer).
+  - Loop Stimuli is unchanged.
+- What remains broken: Nothing known from this slice.
+- Remaining in-slice work: Steps 7 to 10.
+- Rerun implications: None. Enter the new total in ScanImage.
+
 ## 2026-12-17 - dots GUI update, step 5: popup after the run
 - Date and label: 2026-12-17, popup after the run
 - Slice goal: One window in the GUI's style that remembers the anatomy settings.

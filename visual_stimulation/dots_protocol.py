@@ -25,6 +25,13 @@ ARDUINO_PORT = "COM3"
 ACQ_TRIGGER_PIN = 11
 AUX_TRIGGER_PIN = 13
 TRIGGER_PULSE_SEC = 0.05
+# Recorded blocks last 0.32 % longer than planned, because the projector shows about 59.8 instead of
+# 60 frames per second (23 runs from May to December 2026, event logs in 01_raw/2p/metadata)
+PROJECTOR_LAG_FRACTION = 0.0032
+VOLUME_BUFFER_SPARE_SEC = 2.0  # recording goes on this long after the block has ended
+# ScanImage needs time to save a block before it accepts the next trigger. Runs with a gap of 15 s
+# recorded every block (1840 volumes, L989_f05 and L989_f06); shorter gaps are untested
+SHORTEST_TESTED_GAP_SEC = 15.0
 DATA_PATH = Path(r"Z:\FAC\FBM\CIG\jlarsch\default\D2c\07_Data")
 VISUAL_STIMULATION_DIR = Path(__file__).resolve().parent
 SAMPLE_STIMULI_DIR = VISUAL_STIMULATION_DIR / "sample_stimuli" / "dots_mock"
@@ -673,6 +680,71 @@ def build_run_plan(
         timeline=timeline,
         total_duration_sec=current_time,
     )
+
+
+@dataclass(frozen=True)
+class BlockVolumes:
+    """Volumes to record for every block.
+
+    Attributes:
+        computed: Volumes that fit into the planned block.
+        buffer: Extra volumes, so the end of the block is recorded too.
+        lag_sec: How much longer the block lasts because of the projector.
+        gap_sec: Time from the end of a recording to the trigger of the next block.
+    """
+
+    computed: int
+    buffer: int
+    lag_sec: float
+    gap_sec: float
+
+    @property
+    def total(self):
+        """Number to enter in ScanImage.
+
+        Returns:
+            int: Computed volumes plus buffer.
+        """
+        return self.computed + self.buffer
+
+
+def compute_block_volumes(plan):
+    """Compute how many volumes ScanImage has to record per block.
+
+    Args:
+        plan (DotsRunPlan): Plan of the run.
+
+    Returns:
+        BlockVolumes | None: None for Loop Stimuli, which triggers ScanImage for every stimulus.
+    """
+    if plan.mode == MODE_LOOP_STIMULI or not plan.planned_blocks:
+        return None
+    longest_block = max(plan.planned_blocks, key=get_block_duration)
+    volume_rate_hz = float(plan.functional_params["framerate"])
+    pause_sec = float(plan.stimuli_params.get("inter_block_pause_sec", 0))
+    lag_sec = longest_block.duration_sec * PROJECTOR_LAG_FRACTION
+    buffer = math.ceil((lag_sec + VOLUME_BUFFER_SPARE_SEC) * volume_rate_hz)
+    recording_sec = (longest_block.acquisition_frame_count + buffer) / volume_rate_hz
+    trigger_spacing_sec = (longest_block.duration_sec + pause_sec) * (1 + PROJECTOR_LAG_FRACTION)
+    block_volumes = BlockVolumes(
+        computed=longest_block.acquisition_frame_count,
+        buffer=buffer,
+        lag_sec=lag_sec,
+        gap_sec=trigger_spacing_sec - recording_sec,
+    )
+    return block_volumes
+
+
+def get_block_duration(block):
+    """Return the planned duration of a block, to sort by.
+
+    Args:
+        block (PlannedBlock): Block of a plan.
+
+    Returns:
+        float: Duration in seconds.
+    """
+    return block.duration_sec
 
 
 def plan_to_schedule_rows(plan: DotsRunPlan) -> list[dict[str, Any]]:

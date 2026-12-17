@@ -22,10 +22,13 @@ from dots_protocol import (
     MOCK_OUTPUT_ROOT,
     PlannedBlock,
     SAMPLE_STIMULI_DIR,
+    SHORTEST_TESTED_GAP_SEC,
     STIMULUS_MEDIA_VIDEO,
     StimulusSpec,
     TimelineSegment,
+    VOLUME_BUFFER_SPARE_SEC,
     build_run_plan,
+    compute_block_volumes,
     format_duration,
     get_mode_defaults,
     load_stimuli_catalog,
@@ -275,21 +278,68 @@ def format_field_label(group_key: str, field_name: str) -> str:
     return FIELD_DISPLAY_LABELS.get(group_key, {}).get(field_name, field_name.replace("_", " "))
 
 
-def format_block_volume_count(plan: DotsRunPlan) -> str:
+def format_block_volume_count(plan):
+    """Describe how many volumes to enter in ScanImage.
+
+    Args:
+        plan (DotsRunPlan): Plan of the run.
+
+    Returns:
+        str: For example ``1824 (computed) + 10 (buffer) = 1834 volumes``.
+    """
+    block_volumes = compute_block_volumes(plan)
+    if block_volumes is not None:
+        return f"{block_volumes.computed} (computed) + {block_volumes.buffer} (buffer) = {block_volumes.total} volumes"
     if not plan.planned_blocks:
         return "none"
     return f"{plan.planned_blocks[0].acquisition_frame_count} volumes"
 
 
-def build_pre_run_checklist_items(plan: DotsRunPlan) -> list[str]:
-    block_volume_count = format_block_volume_count(plan)
-    return [
-        f"Orient fish using the {plan.metadata.get('fish_orientation', 'bottom-left')} alignment marker.",
-        f"Set microscope total volumes per block to {block_volume_count}.",
-        "Confirm light-path levers are set.",
-        "Confirm microscope acquisition is ready/armed.",
-        "Confirm fish, stimulus folder, and previewed schedule are correct.",
+def explain_block_volumes(plan):
+    """Explain where the volume count comes from and how much time is left before the next block.
+
+    Args:
+        plan (DotsRunPlan): Plan of the run.
+
+    Returns:
+        str: Text for the main window, empty for Loop Stimuli.
+    """
+    block_volumes = compute_block_volumes(plan)
+    if block_volumes is None:
+        return ""
+    block_sec = max(block.duration_sec for block in plan.planned_blocks)
+    volume_rate_hz = float(plan.functional_params["framerate"])
+    explanation = (
+        f"Computed: {block_sec:.1f} s block x {volume_rate_hz:.3g} volumes/s. "
+        f"Buffer: {block_volumes.lag_sec:.0f} s projector lag + {VOLUME_BUFFER_SPARE_SEC:.0f} s spare. "
+        f"Recording ends {block_volumes.gap_sec:.0f} s before the next block."
+    )
+    if 0 < block_volumes.gap_sec < SHORTEST_TESTED_GAP_SEC:
+        explanation += (
+            f" Warning: less than {SHORTEST_TESTED_GAP_SEC:.0f} s is untested, ScanImage may miss the next block."
+        )
+    return explanation
+
+
+def build_pre_run_checklist_items(plan):
+    """List what the operator confirms before the experiment starts.
+
+    Args:
+        plan (DotsRunPlan): Plan of the run.
+
+    Returns:
+        list[str]: One text per item.
+    """
+    orientation = plan.metadata.get("fish_orientation", "bottom-left")
+    checklist_items = [
+        f"Fish is oriented to the {orientation} alignment marker.",
+        f"In ScanImage, enter {format_block_volume_count(plan)}.",
+        "External trigger is armed.",
+        "Acquisition is started with Loop, not Grab.",
+        "Light-path levers are set.",
+        "Fish, stimulus folder and schedule are correct.",
     ]
+    return checklist_items
 
 
 def _visual_frame_count_for_segment(plan: DotsRunPlan, segment: TimelineSegment) -> int:
@@ -411,8 +461,9 @@ def build_compact_preview_summary(plan: DotsRunPlan) -> str:
         f"{len(plan.stimuli_catalog)} stimuli",
         f"{plan.total_trials} trials",
         f"{format_duration(plan.total_duration_sec)} total",
-        f"{n_volumes} volumes",
     ]
+    if plan.mode == MODE_LOOP_STIMULI:  # for block protocols the number per block is shown separately
+        parts.append(f"{n_volumes} volumes")
     if block_count:
         parts.append(f"{block_count} blocks")
     parts.append(f"Mock: {'yes' if plan.runtime.get('mock_mode') else 'no'}")
@@ -429,6 +480,10 @@ def enrich_preview_summary_with_block_planning(plan: DotsRunPlan, base_summary: 
         run_block_reason = (
             "Planned acquisition blocks have unequal volume counts; adjust stimuli/block or stimuli so "
             "baseline and stimulus blocks match."
+        )
+    elif compute_block_volumes(plan).gap_sec <= 0:
+        run_block_reason = (
+            "ScanImage would still be recording when the next block starts. Make the inter-block pause longer."
         )
     inter_block_pause_sec = float(plan.stimuli_params.get("inter_block_pause_sec", 0))
     inter_block_pause_count = sum(1 for segment in plan.timeline if segment.kind == "interblock_pause")
@@ -472,6 +527,8 @@ class DotsGuiApp:
         self.mock_output_root_var = tk.StringVar(value=str(MOCK_OUTPUT_ROOT))
         self.summary_var = tk.StringVar(value="Load a stimulus folder and review parameters. Preview refreshes automatically.")
         self.status_var = tk.StringVar(value="Waiting for input.")
+        self.volumes_var = tk.StringVar()
+        self.volumes_explanation_var = tk.StringVar()
 
         self.field_vars: dict[str, dict[str, Any]] = {}
         self.runtime_defaults: dict[str, Any] = {}
@@ -515,6 +572,10 @@ class DotsGuiApp:
         summary_frame.columnconfigure(0, weight=1)
         ttk.Label(summary_frame, textvariable=self.summary_var, wraplength=1260, justify="left").grid(
             row=0, column=0, sticky="ew"
+        )
+        ttk.Label(summary_frame, textvariable=self.volumes_var, justify="left").grid(row=1, column=0, sticky="ew")
+        ttk.Label(summary_frame, textvariable=self.volumes_explanation_var, style="Muted.TLabel").grid(
+            row=2, column=0, sticky="ew"
         )
 
         timeline_frame = ttk.LabelFrame(preview, text="Timeline Preview", padding=(8, 6, 8, 6))
@@ -1081,6 +1142,8 @@ class DotsGuiApp:
         summary_text = build_base_preview_summary(self.current_plan)
         summary_text, run_block_reason = enrich_preview_summary_with_block_planning(self.current_plan, summary_text)
         self.summary_var.set(build_compact_preview_summary(self.current_plan))
+        self.volumes_var.set(f"Volumes to enter in ScanImage: {format_block_volume_count(self.current_plan)}")
+        self.volumes_explanation_var.set(explain_block_volumes(self.current_plan))
         if run_block_reason:
             self.status_var.set(f"Preview is current, but run is blocked: {run_block_reason}")
         else:

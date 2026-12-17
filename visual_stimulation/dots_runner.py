@@ -13,7 +13,12 @@ from pathlib import Path
 import pandas as pd
 
 import run_files
-from dots_protocol import MODE_LOOP_STIMULI, plan_to_planned_block_rows, plan_to_schedule_rows
+from dots_protocol import (
+    MODE_LOOP_STIMULI,
+    compute_block_volumes,
+    plan_to_planned_block_rows,
+    plan_to_schedule_rows,
+)
 from dots_rig import (
     DEFAULT_DOT_RADIUS_CM,
     RADIUS_MODE_PER_FRAME,
@@ -561,6 +566,11 @@ def build_metadata_rows(plan, run_status):
         "mock_mode": bool(plan.runtime.get("mock_mode")),
         "run_status": run_status,
     }
+    block_volumes = compute_block_volumes(plan)
+    if block_volumes is not None:
+        run_values["scanimage_volumes_computed"] = block_volumes.computed
+        run_values["scanimage_volumes_buffer"] = block_volumes.buffer
+        run_values["scanimage_volumes_total"] = block_volumes.total
     rows = []
     for values in (plan.metadata, run_values, plan.stimuli_params, plan.functional_params):
         rows.extend(values.items())

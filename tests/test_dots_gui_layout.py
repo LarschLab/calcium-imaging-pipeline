@@ -22,7 +22,6 @@ from dots_gui import (  # noqa: E402
     INPUT_GROUP_ROWS,
     DotsGuiApp,
     build_compact_preview_summary,
-    build_pre_run_checklist_items,
     build_remembered_gui_settings,
     build_timeline_segment_description,
     clamp_timeline_view,
@@ -32,7 +31,6 @@ from dots_gui import (  # noqa: E402
     count_unique_presented_stimuli,
     derive_standard_trials_per_block,
     format_field_label,
-    format_block_volume_count,
     load_gui_settings,
     pan_timeline_view,
     save_gui_settings,
@@ -91,7 +89,7 @@ class DotsGuiLayoutTests(unittest.TestCase):
 
         self.assertEqual(
             summary,
-            "Loop Blocks | 2 stimuli | 2 trials | 0:05 total | 1610 volumes | 2 blocks | Mock: no",
+            "Loop Blocks | 2 stimuli | 2 trials | 0:05 total | 2 blocks | Mock: no",
         )
         self.assertNotIn("\n", summary)
 
@@ -501,47 +499,6 @@ class DotsGuiLayoutTests(unittest.TestCase):
         ]
 
         self.assertEqual(derive_standard_trials_per_block(catalog), 4)
-
-    def test_block_volume_count_formats_single_planned_block_volume(self) -> None:
-        plan = DotsRunPlan(
-            mode=MODE_LOOP_BLOCKS,
-            metadata={},
-            functional_params={},
-            stimuli_params={},
-            runtime={},
-            stimuli_catalog=[],
-            trials=[],
-            planned_blocks=[
-                PlannedBlock(block_num=0, trial_indices=[0, 1], start_sec=0, end_sec=2, duration_sec=2, acquisition_frame_count=4),
-                PlannedBlock(block_num=1, trial_indices=[2, 3], start_sec=5, end_sec=7, duration_sec=2, acquisition_frame_count=4),
-            ],
-            timeline=[],
-            total_duration_sec=7,
-        )
-
-        self.assertEqual(format_block_volume_count(plan), "4 volumes")
-
-    def test_pre_run_checklist_items_include_block_volumes_and_light_path(self) -> None:
-        plan = DotsRunPlan(
-            mode=MODE_LOOP_BLOCKS,
-            metadata={"fish_orientation": "top-right"},
-            functional_params={},
-            stimuli_params={},
-            runtime={},
-            stimuli_catalog=[],
-            trials=[],
-            planned_blocks=[
-                PlannedBlock(block_num=0, trial_indices=[0, 1], start_sec=0, end_sec=2, duration_sec=2, acquisition_frame_count=4),
-            ],
-            timeline=[],
-            total_duration_sec=2,
-        )
-
-        checklist_items = build_pre_run_checklist_items(plan)
-
-        self.assertTrue(any("top-right alignment marker" in item for item in checklist_items))
-        self.assertTrue(any("4 volumes" in item for item in checklist_items))
-        self.assertTrue(any("light-path levers" in item for item in checklist_items))
 
     def test_visual_test_bouts_launches_standalone_script(self) -> None:
         app = self._fake_app_for_visual_test_bouts("top-right")
