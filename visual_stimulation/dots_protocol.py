@@ -1,30 +1,36 @@
-from __future__ import annotations
+"""Plan a dots experiment: defaults, stimulus files, order of trials, blocks and their timing.
+
+Nothing here shows a stimulus or writes a file. `dots_runner.py` presents the plan that is built here.
+"""
 
 import copy
 import datetime as dt
 import math
-import re
 import random
+import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 import pandas as pd
 
+from dots_defaults import (
+    CONTINUOUS_SESSION_DEFAULTS,
+    LOOP_BLOCKS_DEFAULTS,
+    LOOP_STIMULI_DEFAULTS,
+    MOCK_OUTPUT_ROOT,
+    VISUAL_STIMULATION_DIR,
+)
 
 FPS = 60
 STIMULUS_MEDIA_CSV = "csv"
 STIMULUS_MEDIA_VIDEO = "video"
 SUPPORTED_STIMULUS_SUFFIXES = {".csv", ".mp4"}
+COLUMNS_PER_DOT = 3  # x, y and radius, for files whose columns are not named dot0_x, dot0_y, ...
 MICROSCOPE_BASE_FRAME_RATE_HZ = 30
-PIXELS_MONITOR = [1280, 800]
-MONITOR_NAME = "DLC_Projector"
-MONITOR_WIDTH_CM = 15.2
-MONITOR_DISTANCE_CM = 1
-ARDUINO_PORT = "COM3"
-ACQ_TRIGGER_PIN = 11
-AUX_TRIGGER_PIN = 13
-TRIGGER_PULSE_SEC = 0.05
+EXPERIMENT_DATE_FORMAT = "%Y-%m-%d-%H%M"
+BIRTH_DATE_FORMAT = "%Y-%m-%d"
+SORT_NUMBER_WITHOUT_DIGITS = 10**9  # file names without a number come last
+CSV_DECIMALS = 6
 # Recorded blocks last 0.32 % longer than planned, because the projector shows about 59.8 instead of
 # 60 frames per second (23 runs from May to December 2026, event logs in 01_raw/2p/metadata)
 PROJECTOR_LAG_FRACTION = 0.0032
@@ -34,10 +40,10 @@ VOLUME_BUFFER_SPARE_SEC = 2.0
 # ScanImage needs time to save a block before it accepts the next trigger. Runs with a gap of 15 s
 # recorded every block (1840 volumes, L989_f05 and L989_f06); shorter gaps are untested
 SHORTEST_TESTED_GAP_SEC = 15.0
-DATA_PATH = Path(r"Z:\FAC\FBM\CIG\jlarsch\default\D2c\07_Data")
-VISUAL_STIMULATION_DIR = Path(__file__).resolve().parent
 SAMPLE_STIMULI_DIR = VISUAL_STIMULATION_DIR / "sample_stimuli" / "dots_mock"
-MOCK_OUTPUT_ROOT = VISUAL_STIMULATION_DIR.parent / "tmp" / "mock_runs"
+
+BLOCK_KIND_BASELINE = "baseline_rest"
+BLOCK_KIND_STIMULI = "stimulus_block"
 
 MODE_LOOP_STIMULI = "loop_stimuli"
 MODE_LOOP_BLOCKS = "loop_blocks"
@@ -55,9 +61,28 @@ MODE_CHOICES = (
     MODE_CONTINUOUS_SESSION,
 )
 
+DEFAULTS_BY_MODE = {
+    MODE_LOOP_STIMULI: LOOP_STIMULI_DEFAULTS,
+    MODE_LOOP_BLOCKS: LOOP_BLOCKS_DEFAULTS,
+    MODE_CONTINUOUS_SESSION: CONTINUOUS_SESSION_DEFAULTS,
+}
+
 
 @dataclass(frozen=True)
 class StimulusSpec:
+    """One stimulus file.
+
+    Attributes:
+        runtime_key: Identifies the stimulus in a plan: the full path for Loop Stimuli, else the file stem.
+        display_name: File stem.
+        path: Stimulus file.
+        frame_count: Number of frames at ``FPS``.
+        n_dots: Number of dots, 0 for a video.
+        duration_sec: Duration.
+        data_frame: Dot positions with one row per frame, None for a video.
+        media_type: ``STIMULUS_MEDIA_CSV`` or ``STIMULUS_MEDIA_VIDEO``.
+    """
+
     runtime_key: str
     display_name: str
     path: Path
@@ -70,6 +95,20 @@ class StimulusSpec:
 
 @dataclass(frozen=True)
 class PlannedTrial:
+    """One presentation of a stimulus.
+
+    Attributes:
+        trial_index: Number in the whole run, from 0.
+        block_num: Block it belongs to.
+        stimulus_key: ``runtime_key`` of the stimulus.
+        stimulus_name: Name of the stimulus.
+        stimulus_path: Stimulus file.
+        frame_count: Number of frames.
+        n_dots: Number of dots.
+        duration_sec: Duration without pauses.
+        media_type: Type of the stimulus file.
+    """
+
     trial_index: int
     block_num: int
     stimulus_key: str
@@ -83,17 +122,44 @@ class PlannedTrial:
 
 @dataclass(frozen=True)
 class PlannedBlock:
+    """One recording of ScanImage.
+
+    Attributes:
+        block_num: Number, from 0.
+        trial_indices: Trials in this block, empty for the baseline.
+        start_sec: Start in the run.
+        end_sec: End in the run.
+        duration_sec: Duration.
+        acquisition_frame_count: Volumes that fit into the block, without buffer.
+        block_kind: ``BLOCK_KIND_BASELINE`` or ``BLOCK_KIND_STIMULI``.
+    """
+
     block_num: int
     trial_indices: list[int]
     start_sec: float
     end_sec: float
     duration_sec: float
     acquisition_frame_count: int
-    block_kind: str = "stimulus_block"
+    block_kind: str = BLOCK_KIND_STIMULI
 
 
 @dataclass(frozen=True)
 class TimelineSegment:
+    """One pause, stimulus or trigger in the schedule.
+
+    Attributes:
+        order: Position in the schedule, from 0.
+        kind: ``rest``, ``prestim_pause``, ``stimulus``, ``poststim_pause``, ``interblock_pause`` or ``trigger``.
+        start_sec: Start in the run.
+        duration_sec: Duration, 0 for a trigger.
+        label: Text for the operator, or the event name of a trigger.
+        trial_index: Trial it belongs to, or None.
+        block_num: Block it belongs to, or None.
+        stimulus_key: Stimulus it belongs to, or None.
+        stimulus_name: Name of that stimulus, or None.
+        stimulus_path: File of that stimulus, or None.
+    """
+
     order: int
     kind: str
     start_sec: float
@@ -106,17 +172,37 @@ class TimelineSegment:
     stimulus_path: str | None = None
 
     @property
-    def end_sec(self) -> float:
+    def end_sec(self):
+        """End in the run.
+
+        Returns:
+            float: Time in seconds.
+        """
         return self.start_sec + self.duration_sec
 
 
 @dataclass(frozen=True)
 class DotsRunPlan:
+    """Everything that is decided before a run starts.
+
+    Attributes:
+        mode: Protocol.
+        metadata: Fish and experiment.
+        functional_params: Microscope settings.
+        stimuli_params: Pauses, repetitions and blocks.
+        runtime: Rig settings.
+        stimuli_catalog: Stimulus files.
+        trials: Presentations in their order.
+        planned_blocks: Blocks in their order.
+        timeline: Schedule of the run.
+        total_duration_sec: Planned duration of the run.
+    """
+
     mode: str
-    metadata: dict[str, Any]
-    functional_params: dict[str, Any]
-    stimuli_params: dict[str, Any]
-    runtime: dict[str, Any]
+    metadata: dict
+    functional_params: dict
+    stimuli_params: dict
+    runtime: dict
     stimuli_catalog: list[StimulusSpec]
     trials: list[PlannedTrial]
     planned_blocks: list[PlannedBlock]
@@ -124,564 +210,437 @@ class DotsRunPlan:
     total_duration_sec: float
 
     @property
-    def total_trials(self) -> int:
+    def total_trials(self):
+        """Number of presentations.
+
+        Returns:
+            int: Number of trials.
+        """
         return len(self.trials)
 
     @property
-    def planned_block_count(self) -> int:
+    def planned_block_count(self):
+        """Number of blocks with the baseline.
+
+        Returns:
+            int: Number of blocks.
+        """
         return len(self.planned_blocks)
 
     @property
-    def planned_block_frame_counts(self) -> list[int]:
+    def planned_block_frame_counts(self):
+        """Volumes of every block, without buffer.
+
+        Returns:
+            list[int]: Volumes per block.
+        """
         return [block.acquisition_frame_count for block in self.planned_blocks]
 
     @property
-    def planned_total_acquisition_frames(self) -> int:
+    def planned_total_acquisition_frames(self):
+        """Volumes of all blocks together, without buffer.
+
+        Returns:
+            int: Number of volumes.
+        """
         return sum(self.planned_block_frame_counts)
 
 
-def derive_functional_framerate(functional_params: dict[str, Any]) -> float:
+def derive_functional_framerate(functional_params):
+    """Compute how many volumes the microscope records per second.
+
+    Args:
+        functional_params (dict): Microscope settings with ``n_frames`` per plane and ``n_slices``.
+
+    Returns:
+        float: Volumes per second.
+
+    Raises:
+        ValueError: If a number is missing or not positive.
+    """
     n_frames = float(functional_params.get("n_frames", 0))
     n_slices = float(functional_params.get("n_slices", 0))
     if n_frames <= 0 or n_slices <= 0:
         raise ValueError("n_frames and n_slices must be greater than 0 to derive framerate")
-    return MICROSCOPE_BASE_FRAME_RATE_HZ / n_frames / n_slices
+    volume_rate_hz = MICROSCOPE_BASE_FRAME_RATE_HZ / n_frames / n_slices
+    return volume_rate_hz
 
 
-def normalize_session(value: Any) -> int:
-    if isinstance(value, bool):
-        raise ValueError("session must be an integer greater than or equal to 1")
-    if isinstance(value, int):
-        session = value
-    elif isinstance(value, str) and value.strip().isdigit():
-        session = int(value)
-    else:
-        raise ValueError("session must be an integer greater than or equal to 1")
+def normalize_session(value):
+    """Check the session number.
+
+    Args:
+        value (object): Typed or remembered session.
+
+    Returns:
+        int: Session number.
+
+    Raises:
+        ValueError: If it is not a whole number from 1.
+    """
+    is_digits = isinstance(value, str) and value.strip().isdigit()
+    is_whole_number = isinstance(value, int) and not isinstance(value, bool)
+    session = int(value) if is_digits or is_whole_number else 0
     if session < 1:
         raise ValueError("session must be an integer greater than or equal to 1")
     return session
 
 
-def get_mode_defaults(mode: str) -> dict[str, Any]:
-    if mode == MODE_LOOP_STIMULI:
-        metadata = {
-            "experiment_name": "social_buffering",
-            "experimenter": "Lukas",
-            "experiment_date": None,
-            "fish_ID": "L587_f03",
-            "session": 1,
-            "fish_birth": "2026-01-20",
-            "fish_age_dpf": 14,
-            "genotype": "huc:H2B-GCamp6s",
-            "size": "medium",
-            "time_embedding": None,
-            "fish_orientation": "bottom-left",
-            "respond_to_omr": True,
-            "respond_to_vibrations": True,
-            "respond_to_bouts": False,
-            "embedding_comments": None,
-            "projector_LED_current": 30,
-            "general_comments": None,
-        }
-        stimuli_params = {
-            "pre_stim_resting_sec": 0,
-            "pre_stim_pause_sec": 0,
-            "post_stim_pause_sec": 0,
-            "inter_block_pause_sec": 1,
-            "n_trials_per_block": 18,
-            "n_rep_stim": 1,
-            "max_n_dots": 5,
-        }
-        functional_params = {
-            "mode": "resonant",
-            "n_frames": 3,
-            "n_slices": 5,
-            "n_volumes": 580,
-            "step_size": 10,
-            "framerate": 2,
-            "AOM_mW": 24,
-            "ETL_start": -20,
-            "pump_speed": 0,
-            "volume_flyback": 0,
-            "frame_flyback": 0,
-            "motion_correction": False,
-        }
-        runtime = {
-            "data_path": str(DATA_PATH),
-            "data_root_suffix": "",
-            "stimulus_order": "sequential",
-            "block_behavior": "per_stimulus_acquisition",
-            "dot_radius_mode": "fixed",
-            "dot_radius_cm": 0.2,
-            "use_loom_markers": True,
-            "window_color": "red",
-            "monitor_name": MONITOR_NAME,
-            "monitor_width_cm": MONITOR_WIDTH_CM,
-            "monitor_distance_cm": MONITOR_DISTANCE_CM,
-            "pixels_monitor": list(PIXELS_MONITOR),
-            "screen": 1,
-            "fullscr": True,
-            "arduino_port": ARDUINO_PORT,
-            "acq_trigger_pin": ACQ_TRIGGER_PIN,
-            "aux_trigger_pin": AUX_TRIGGER_PIN,
-            "trigger_pulse_sec": TRIGGER_PULSE_SEC,
-            "mock_mode": False,
-            "mock_output_root": str(MOCK_OUTPUT_ROOT),
-        }
-    elif mode == MODE_LOOP_BLOCKS:
-        metadata = {
-            "experiment_name": "groupsize_thalamus_exp02",
-            "experimenter": "Matilde",
-            "experiment_date": None,
-            "fish_ID": "L395_f01",
-            "session": 1,
-            "fish_birth": "2025-06-23",
-            "fish_age_dpf": None,
-            "genotype": "huc:H2B-GCamp6s",
-            "size": "medium",
-            "time_embedding": None,
-            "fish_orientation": "bottom-left",
-            "respond_to_omr": False,
-            "respond_to_vibrations": False,
-            "respond_to_bouts": False,
-            "embedding_comments": None,
-            "projector_LED_current": 40,
-            "general_comments": None,
-        }
-        stimuli_params = {
-            "pre_stim_resting_sec": 813.666667,
-            "pre_stim_pause_sec": 12.5,
-            "post_stim_pause_sec": 12.5,
-            "inter_block_pause_sec": 20,
-            "n_trials_per_block": 16,
-            "n_rep_stim": 4,
-            "max_n_dots": 6,
-        }
-        functional_params = {
-            "mode": "resonant",
-            "n_frames": 3,
-            "n_slices": 5,
-            "n_volumes": 1610,
-            "step_size": 10,
-            "framerate": 2,
-            "AOM_mW": 32,
-            "ETL_start": -20,
-            "pump_speed": 0,
-            "volume_flyback": 0,
-            "frame_flyback": 0,
-            "motion_correction": False,
-        }
-        runtime = {
-            "data_path": str(DATA_PATH),
-            "data_root_suffix": "Microscopy",
-            "stimulus_order": "random",
-            "block_behavior": "block_rollover",
-            "dot_radius_mode": "per_frame",
-            "use_loom_markers": False,
-            "window_color": "red",
-            "monitor_name": MONITOR_NAME,
-            "monitor_width_cm": MONITOR_WIDTH_CM,
-            "monitor_distance_cm": MONITOR_DISTANCE_CM,
-            "pixels_monitor": list(PIXELS_MONITOR),
-            "screen": 1,
-            "fullscr": True,
-            "arduino_port": ARDUINO_PORT,
-            "acq_trigger_pin": ACQ_TRIGGER_PIN,
-            "aux_trigger_pin": AUX_TRIGGER_PIN,
-            "trigger_pulse_sec": TRIGGER_PULSE_SEC,
-            "mock_mode": False,
-            "mock_output_root": str(MOCK_OUTPUT_ROOT),
-        }
-    elif mode == MODE_CONTINUOUS_SESSION:
-        metadata = {
-            "experiment_name": "groupsize_thalamus_exp02",
-            "experimenter": "Matilde",
-            "experiment_date": None,
-            "fish_ID": "L395_f01",
-            "session": 1,
-            "fish_birth": "2025-06-23",
-            "fish_age_dpf": None,
-            "genotype": "huc:H2B-GCamp6s",
-            "size": "medium",
-            "time_embedding": None,
-            "fish_orientation": "bottom-left",
-            "respond_to_omr": False,
-            "respond_to_vibrations": False,
-            "respond_to_bouts": False,
-            "embedding_comments": None,
-            "projector_power": 40,
-            "general_comments": None,
-        }
-        stimuli_params = {
-            "pre_stim_resting_sec": 813.666667,
-            "pre_stim_pause_sec": 12.5,
-            "post_stim_pause_sec": 12.5,
-            "inter_block_pause_sec": 20,
-            "n_trials_per_block": 16,
-            "n_rep_stim": 4,
-            "dot_radius_cm": 0.2,
-            "max_n_dots": 6,
-        }
-        functional_params = {
-            "mode": "linear",
-            "n_frames": 3,
-            "n_slices": 5,
-            "n_volumes": 1610,
-            "step_size": 10,
-            "framerate": 2,
-            "AOM_mW": 32,
-            "ETL_start": -20,
-            "pump_speed": 0,
-            "volume_flyback": 0,
-            "frame_flyback": 0,
-            "motion_correction": False,
-        }
-        runtime = {
-            "data_path": str(DATA_PATH),
-            "data_root_suffix": "Microscopy",
-            "stimulus_order": "random",
-            "block_behavior": "block_rollover",
-            "dot_radius_mode": "config",
-            "use_loom_markers": False,
-            "window_color": "red",
-            "monitor_name": MONITOR_NAME,
-            "monitor_width_cm": MONITOR_WIDTH_CM,
-            "monitor_distance_cm": MONITOR_DISTANCE_CM,
-            "pixels_monitor": list(PIXELS_MONITOR),
-            "screen": 1,
-            "fullscr": True,
-            "arduino_port": ARDUINO_PORT,
-            "acq_trigger_pin": ACQ_TRIGGER_PIN,
-            "aux_trigger_pin": AUX_TRIGGER_PIN,
-            "trigger_pulse_sec": TRIGGER_PULSE_SEC,
-            "mock_mode": False,
-            "mock_output_root": str(MOCK_OUTPUT_ROOT),
-        }
-    else:
+def get_mode_defaults(mode):
+    """Copy the defaults of a protocol.
+
+    Args:
+        mode (str): Protocol.
+
+    Returns:
+        dict: ``metadata``, ``stimuli_params``, ``functional_params`` and ``runtime``, each a dict.
+
+    Raises:
+        ValueError: If the protocol does not exist.
+    """
+    if mode not in DEFAULTS_BY_MODE:
         raise ValueError(f"Unsupported dots mode: {mode}")
-
-    metadata = copy.deepcopy(metadata)
-    metadata["experiment_date"] = dt.datetime.now().strftime("%Y-%m-%d-%H%M")
-    return {
-        "metadata": metadata,
-        "stimuli_params": copy.deepcopy(stimuli_params),
-        "functional_params": copy.deepcopy(functional_params),
-        "runtime": copy.deepcopy(runtime),
-    }
+    defaults = copy.deepcopy(DEFAULTS_BY_MODE[mode])
+    defaults["metadata"]["experiment_date"] = dt.datetime.now().strftime(EXPERIMENT_DATE_FORMAT)
+    return defaults
 
 
-def load_stimuli_catalog(stimuli_dir: str | Path, mode: str) -> list[StimulusSpec]:
+def load_stimuli_catalog(stimuli_dir, mode):
+    """Load all stimuli of a folder.
+
+    Args:
+        stimuli_dir (str | Path): Folder with CSV and MP4 files.
+        mode (str): Protocol. Loop Stimuli shows the files in the order of the numbers in their names.
+
+    Returns:
+        list[StimulusSpec]: Stimuli in the order of the files.
+
+    Raises:
+        ValueError: If there are no stimuli, a file cannot be used, or two files have the same key.
+    """
     stimuli_path = Path(stimuli_dir)
-    file_paths = sorted(
-        (path for path in stimuli_path.iterdir() if path.is_file() and path.suffix.lower() in SUPPORTED_STIMULUS_SUFFIXES),
-        key=lambda path: path.name,
-    )
-    if mode == MODE_LOOP_STIMULI:
-        file_paths.sort(key=_numeric_sort_key)
+    is_loop_stimuli = mode == MODE_LOOP_STIMULI
+    file_paths = [
+        path
+        for path in stimuli_path.iterdir()
+        if path.is_file() and path.suffix.lower() in SUPPORTED_STIMULUS_SUFFIXES
+    ]
+    file_paths.sort(key=_numeric_sort_key if is_loop_stimuli else _name_sort_key)
     if not file_paths:
         raise ValueError(f"No stimulus CSV/MP4 files found in {stimuli_path}")
 
-    catalog: list[StimulusSpec] = []
-    runtime_keys: set[str] = set()
+    catalog = []
+    runtime_keys = set()
     for file_path in file_paths:
-        if mode == MODE_LOOP_STIMULI:
-            runtime_key = str(file_path)
-            display_name = file_path.stem
-        else:
-            runtime_key = file_path.stem
-            display_name = file_path.stem
+        runtime_key = str(file_path) if is_loop_stimuli else file_path.stem
         if runtime_key in runtime_keys:
             raise ValueError(f"Duplicate stimulus key '{runtime_key}' from files in {stimuli_path}")
         runtime_keys.add(runtime_key)
-
-        if file_path.suffix.lower() == ".csv":
-            data_frame = pd.read_csv(file_path)
-            if data_frame.empty:
-                raise ValueError(f"Stimulus file is empty: {file_path}")
-            frame_count = len(data_frame)
-            n_dots = _infer_n_dots(data_frame)
-            duration_sec = frame_count / FPS
-            media_type = STIMULUS_MEDIA_CSV
-        else:
-            data_frame = None
-            duration_sec = _read_video_duration_sec(file_path)
-            frame_count = max(1, round(duration_sec * FPS))
-            n_dots = 0
-            media_type = STIMULUS_MEDIA_VIDEO
-        catalog.append(
-            StimulusSpec(
-                runtime_key=runtime_key,
-                display_name=display_name,
-                path=file_path,
-                frame_count=frame_count,
-                n_dots=n_dots,
-                duration_sec=duration_sec,
-                data_frame=data_frame,
-                media_type=media_type,
-            )
-        )
+        is_csv = file_path.suffix.lower() == ".csv"
+        catalog.append(_load_csv_stimulus(file_path, runtime_key) if is_csv else _load_video(file_path, runtime_key))
     return catalog
 
 
-def prepare_run_config(
-    mode: str,
-    metadata: dict[str, Any],
-    functional_params: dict[str, Any],
-    stimuli_params: dict[str, Any],
-    runtime: dict[str, Any],
-    stimuli_dir: str | Path,
-) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
-    prepared_metadata = copy.deepcopy(metadata)
-    prepared_functional = copy.deepcopy(functional_params)
-    prepared_stimuli = copy.deepcopy(stimuli_params)
-    prepared_runtime = copy.deepcopy(runtime)
+def _load_csv_stimulus(file_path, runtime_key):
+    """Load a stimulus made of dots.
 
-    prepared_metadata["experiment_date"] = prepared_metadata.get("experiment_date") or dt.datetime.now().strftime("%Y-%m-%d-%H%M")
-    prepared_metadata["session"] = normalize_session(prepared_metadata.get("session", 1))
-    prepared_metadata["fish_orientation"] = prepared_metadata.get("fish_orientation") or "bottom-left"
-    prepared_metadata["path_to_stimuli"] = str(Path(stimuli_dir))
-    prepared_metadata["fish_age_dpf"] = compute_fish_age_days(prepared_metadata.get("fish_birth"))
+    Args:
+        file_path (Path): CSV with one row per frame.
+        runtime_key (str): Key of the stimulus.
 
-    prepared_runtime["stimuli_dir"] = str(Path(stimuli_dir))
-    prepared_runtime["mode"] = mode
-    prepared_runtime["mock_mode"] = bool(prepared_runtime.get("mock_mode", False))
-    prepared_runtime["mock_output_root"] = str(Path(prepared_runtime.get("mock_output_root", MOCK_OUTPUT_ROOT)))
-    prepared_functional["framerate"] = derive_functional_framerate(prepared_functional)
-    return prepared_metadata, prepared_functional, prepared_stimuli, prepared_runtime
+    Returns:
+        StimulusSpec: Stimulus with its positions.
+
+    Raises:
+        ValueError: If the file has no rows.
+    """
+    data_frame = pd.read_csv(file_path)
+    if data_frame.empty:
+        raise ValueError(f"Stimulus file is empty: {file_path}")
+    stimulus = StimulusSpec(
+        runtime_key=runtime_key,
+        display_name=file_path.stem,
+        path=file_path,
+        frame_count=len(data_frame),
+        n_dots=_infer_n_dots(data_frame),
+        duration_sec=len(data_frame) / FPS,
+        data_frame=data_frame,
+        media_type=STIMULUS_MEDIA_CSV,
+    )
+    return stimulus
 
 
-def build_run_plan(
-    mode: str,
-    metadata: dict[str, Any],
-    functional_params: dict[str, Any],
-    stimuli_params: dict[str, Any],
-    runtime: dict[str, Any],
-    stimuli_catalog: list[StimulusSpec],
-) -> DotsRunPlan:
+def _load_video(file_path, runtime_key):
+    """Describe a video without loading its frames.
+
+    Args:
+        file_path (Path): MP4 file.
+        runtime_key (str): Key of the stimulus.
+
+    Returns:
+        StimulusSpec: Stimulus without positions.
+    """
+    duration_sec = _read_video_duration_sec(file_path)
+    stimulus = StimulusSpec(
+        runtime_key=runtime_key,
+        display_name=file_path.stem,
+        path=file_path,
+        frame_count=max(1, round(duration_sec * FPS)),
+        n_dots=0,
+        duration_sec=duration_sec,
+        data_frame=None,
+        media_type=STIMULUS_MEDIA_VIDEO,
+    )
+    return stimulus
+
+
+def prepare_run_config(mode, metadata, functional_params, stimuli_params, runtime, stimuli_dir):
+    """Fill in everything that follows from the typed settings.
+
+    Args:
+        mode (str): Protocol.
+        metadata (dict): Fish and experiment.
+        functional_params (dict): Microscope settings.
+        stimuli_params (dict): Pauses, repetitions and blocks.
+        runtime (dict): Rig settings.
+        stimuli_dir (str | Path): Folder with the stimuli.
+
+    Returns:
+        tuple[dict, dict, dict, dict]: New metadata, functional, stimulus and rig settings.
+
+    Raises:
+        ValueError: If a setting cannot be used.
+    """
+    metadata = copy.deepcopy(metadata)
+    functional_params = copy.deepcopy(functional_params)
+    runtime = copy.deepcopy(runtime)
+
+    now_text = dt.datetime.now().strftime(EXPERIMENT_DATE_FORMAT)
+    metadata["experiment_date"] = metadata.get("experiment_date") or now_text
+    metadata["session"] = normalize_session(metadata.get("session", 1))
+    metadata["fish_orientation"] = metadata.get("fish_orientation") or "bottom-left"
+    metadata["path_to_stimuli"] = str(Path(stimuli_dir))
+    metadata["fish_age_dpf"] = compute_fish_age_days(metadata.get("fish_birth"))
+
+    runtime["stimuli_dir"] = str(Path(stimuli_dir))
+    runtime["mode"] = mode
+    runtime["mock_mode"] = bool(runtime.get("mock_mode", False))
+    runtime["mock_output_root"] = str(Path(runtime.get("mock_output_root", MOCK_OUTPUT_ROOT)))
+    functional_params["framerate"] = derive_functional_framerate(functional_params)
+    return metadata, functional_params, copy.deepcopy(stimuli_params), runtime
+
+
+class _ScheduleBuilder:
+    """Put blocks, trials and pauses one after the other, and keep the time."""
+
+    def __init__(self, stimuli_params, stimuli_catalog, volume_rate_hz):
+        """Start an empty schedule.
+
+        Args:
+            stimuli_params (dict): Pauses in seconds.
+            stimuli_catalog (list[StimulusSpec]): Stimuli that can be shown.
+            volume_rate_hz (float): Volumes per second.
+        """
+        self.pre_pause_sec = float(stimuli_params.get("pre_stim_pause_sec", 0))
+        self.post_pause_sec = float(stimuli_params.get("post_stim_pause_sec", 0))
+        self.block_pause_sec = float(stimuli_params.get("inter_block_pause_sec", 0))
+        self.stimulus_by_key = {stimulus.runtime_key: stimulus for stimulus in stimuli_catalog}
+        self.volume_rate_hz = volume_rate_hz
+        self.time_sec = 0.0
+        self.timeline = []
+        self.trials = []
+        self.blocks = []
+
+    def compute_duration(self, stimulus_keys):
+        """Compute how long some stimuli take with their pauses.
+
+        Args:
+            stimulus_keys (list[str]): Stimuli.
+
+        Returns:
+            float: Duration in seconds.
+        """
+        duration_sec = sum(
+            self.pre_pause_sec + self.stimulus_by_key[key].duration_sec + self.post_pause_sec for key in stimulus_keys
+        )
+        return duration_sec
+
+    def add_phase(self, kind, duration_sec, label, **place):
+        """Add a pause or a stimulus. One without duration is left out.
+
+        Args:
+            kind (str): Kind of the segment.
+            duration_sec (float): Duration.
+            label (str): Text for the operator.
+            **place (object): Block, trial and stimulus of the segment.
+        """
+        if duration_sec <= 0:
+            return
+        self.timeline.append(
+            TimelineSegment(len(self.timeline), kind, self.time_sec, float(duration_sec), label, **place)
+        )
+        self.time_sec += float(duration_sec)
+
+    def add_trigger(self, event_name, **place):
+        """Add a trigger, which takes no time in the plan.
+
+        Args:
+            event_name (str): Name of the event.
+            **place (object): Block, trial and stimulus of the trigger.
+        """
+        self.timeline.append(TimelineSegment(len(self.timeline), "trigger", self.time_sec, 0.0, event_name, **place))
+
+    def add_trial(self, block_num, stimulus_key):
+        """Add a stimulus with its pauses and triggers.
+
+        Args:
+            block_num (int): Block of the trial.
+            stimulus_key (str): Stimulus to show.
+
+        Returns:
+            int: Number of the trial.
+        """
+        stimulus = self.stimulus_by_key[stimulus_key]
+        trial_index = len(self.trials)
+        self.trials.append(
+            PlannedTrial(
+                trial_index=trial_index,
+                block_num=block_num,
+                stimulus_key=stimulus.runtime_key,
+                stimulus_name=stimulus.display_name,
+                stimulus_path=stimulus.path,
+                frame_count=stimulus.frame_count,
+                n_dots=stimulus.n_dots,
+                duration_sec=stimulus.duration_sec,
+                media_type=stimulus.media_type,
+            )
+        )
+        place = {
+            "trial_index": trial_index,
+            "block_num": block_num,
+            "stimulus_key": stimulus.runtime_key,
+            "stimulus_name": stimulus.display_name,
+            "stimulus_path": str(stimulus.path),
+        }
+        self.add_phase("prestim_pause", self.pre_pause_sec, f"Trial {trial_index + 1} pre-pause", **place)
+        self.add_trigger(f"B{block_num}_acq_start_stim{trial_index}", **place)
+        self.add_trigger(f"B{block_num}_aux_pulse_stim{trial_index}", **place)
+        self.add_phase("stimulus", stimulus.duration_sec, stimulus.display_name, **place)
+        self.add_trigger(f"B{block_num}_aux_pulse_end_stim{trial_index}", **place)
+        self.add_phase("poststim_pause", self.post_pause_sec, f"Trial {trial_index + 1} post-pause", **place)
+        return trial_index
+
+    def finish_block(self, block_num, start_sec, trial_indices, block_kind):
+        """End a block at the current time.
+
+        Args:
+            block_num (int): Number of the block.
+            start_sec (float): Start of the block.
+            trial_indices (list[int]): Trials in the block.
+            block_kind (str): ``BLOCK_KIND_BASELINE`` or ``BLOCK_KIND_STIMULI``.
+        """
+        self.add_trigger(f"B{block_num}_end", block_num=block_num)
+        duration_sec = self.time_sec - start_sec
+        self.blocks.append(
+            PlannedBlock(
+                block_num=block_num,
+                trial_indices=trial_indices,
+                start_sec=start_sec,
+                end_sec=self.time_sec,
+                duration_sec=duration_sec,
+                acquisition_frame_count=math.ceil(duration_sec * self.volume_rate_hz),
+                block_kind=block_kind,
+            )
+        )
+
+    def add_baseline_block(self, duration_sec):
+        """Add block 0 without stimuli, and the pause after it.
+
+        Args:
+            duration_sec (float): Duration of the baseline.
+        """
+        self.add_trigger("B0_start", block_num=0)
+        start_sec = self.time_sec
+        self.add_phase("rest", duration_sec, "Baseline rest", block_num=0)
+        self.finish_block(0, start_sec, [], BLOCK_KIND_BASELINE)
+        self.add_block_pause(0)
+
+    def add_stimulus_block(self, block_num, stimulus_keys, rest_sec=0.0):
+        """Add a block with stimuli.
+
+        Args:
+            block_num (int): Number of the block.
+            stimulus_keys (list[str]): Stimuli in their order.
+            rest_sec (float): Rest between the trigger and the start of the block, for Loop Stimuli.
+        """
+        self.add_trigger(f"B{block_num}_start", block_num=block_num)
+        self.add_phase("rest", rest_sec, "Pre-stimulus rest", block_num=block_num)
+        start_sec = self.time_sec
+        trial_indices = [self.add_trial(block_num, stimulus_key) for stimulus_key in stimulus_keys]
+        self.finish_block(block_num, start_sec, trial_indices, BLOCK_KIND_STIMULI)
+
+    def add_block_pause(self, block_num):
+        """Add the pause after a block.
+
+        Args:
+            block_num (int): Block before the pause.
+        """
+        self.add_phase("interblock_pause", self.block_pause_sec, f"Block {block_num} pause", block_num=block_num)
+
+
+def build_run_plan(mode, metadata, functional_params, stimuli_params, runtime, stimuli_catalog):
+    """Build the schedule of a run.
+
+    Loop Stimuli has one block with all stimuli. The other protocols start with a baseline block that is as
+    long as the first block with stimuli.
+
+    Args:
+        mode (str): Protocol.
+        metadata (dict): Fish and experiment.
+        functional_params (dict): Microscope settings.
+        stimuli_params (dict): Pauses, repetitions and blocks.
+        runtime (dict): Rig settings.
+        stimuli_catalog (list[StimulusSpec]): Stimuli to show.
+
+    Returns:
+        DotsRunPlan: Plan with copies of all settings.
+
+    Raises:
+        ValueError: If a setting cannot be used.
+    """
     functional_params = copy.deepcopy(functional_params)
     functional_params["framerate"] = derive_functional_framerate(functional_params)
     stimuli_params = copy.deepcopy(stimuli_params)
-    stimulus_by_key = {stimulus.runtime_key: stimulus for stimulus in stimuli_catalog}
-    order = _build_trial_order(mode, runtime, stimuli_params, stimuli_catalog)
-    block_size = int(stimuli_params.get("n_trials_per_block", 1))
-    if mode != MODE_LOOP_STIMULI and block_size <= 0:
-        raise ValueError("n_trials_per_block must be greater than 0")
+    trial_order = _build_trial_order(runtime, stimuli_params, stimuli_catalog)
+    schedule = _ScheduleBuilder(stimuli_params, stimuli_catalog, functional_params["framerate"])
 
-    timeline: list[TimelineSegment] = []
-    trials: list[PlannedTrial] = []
-    planned_blocks: list[PlannedBlock] = []
-    current_time = 0.0
-    order_index = 0
+    if mode == MODE_LOOP_STIMULI:
+        schedule.add_stimulus_block(0, trial_order, rest_sec=float(stimuli_params.get("pre_stim_resting_sec", 0)))
+    else:
+        block_groups = _split_into_blocks(trial_order, int(stimuli_params.get("n_trials_per_block", 1)))
+        if block_groups:
+            baseline_sec = schedule.compute_duration(block_groups[0])
+            stimuli_params["pre_stim_resting_sec"] = baseline_sec
+            schedule.add_baseline_block(baseline_sec)
+        for block_num, stimulus_keys in enumerate(block_groups, start=1):
+            schedule.add_stimulus_block(block_num, stimulus_keys)
+            if block_num < len(block_groups):
+                schedule.add_block_pause(block_num)
 
-    block_groups = _build_block_trial_groups(mode, order, block_size)
-    pre_stim_rest = float(stimuli_params.get("pre_stim_resting_sec", 0))
-    pre_stim_pause = float(stimuli_params.get("pre_stim_pause_sec", 0))
-    post_stim_pause = float(stimuli_params.get("post_stim_pause_sec", 0))
-    inter_block_pause = float(stimuli_params.get("inter_block_pause_sec", 0))
-    framerate = float(functional_params["framerate"])
-    trial_index = 0
-
-    def block_group_duration(block_trial_keys: list[str]) -> float:
-        return sum(
-            pre_stim_pause + stimulus_by_key[stimulus_key].duration_sec + post_stim_pause
-            for stimulus_key in block_trial_keys
-        )
-
-    def append_trial_segments(block_num: int, block_trial_keys: list[str]) -> list[int]:
-        nonlocal current_time, order_index, trial_index
-        block_trial_indices: list[int] = []
-        for stimulus_key in block_trial_keys:
-            stimulus = stimulus_by_key[stimulus_key]
-            block_trial_indices.append(trial_index)
-            trials.append(
-                PlannedTrial(
-                    trial_index=trial_index,
-                    block_num=block_num,
-                    stimulus_key=stimulus.runtime_key,
-                    stimulus_name=stimulus.display_name,
-                    stimulus_path=stimulus.path,
-                    frame_count=stimulus.frame_count,
-                    n_dots=stimulus.n_dots,
-                    duration_sec=stimulus.duration_sec,
-                    media_type=stimulus.media_type,
-                )
-            )
-            current_time, order_index = _append_timed_segment(
-                timeline,
-                order_index,
-                current_time,
-                "prestim_pause",
-                pre_stim_pause,
-                f"Trial {trial_index + 1} pre-pause",
-                trial_index=trial_index,
-                block_num=block_num,
-                stimulus_key=stimulus.runtime_key,
-                stimulus_name=stimulus.display_name,
-                stimulus_path=str(stimulus.path),
-            )
-            current_time, order_index = _append_marker(
-                timeline,
-                order_index,
-                current_time,
-                "trigger",
-                f"B{block_num}_acq_start_stim{trial_index}",
-                trial_index=trial_index,
-                block_num=block_num,
-                stimulus_key=stimulus.runtime_key,
-                stimulus_name=stimulus.display_name,
-                stimulus_path=str(stimulus.path),
-            )
-            current_time, order_index = _append_marker(
-                timeline,
-                order_index,
-                current_time,
-                "trigger",
-                f"B{block_num}_aux_pulse_stim{trial_index}",
-                trial_index=trial_index,
-                block_num=block_num,
-                stimulus_key=stimulus.runtime_key,
-                stimulus_name=stimulus.display_name,
-                stimulus_path=str(stimulus.path),
-            )
-            current_time, order_index = _append_timed_segment(
-                timeline,
-                order_index,
-                current_time,
-                "stimulus",
-                stimulus.duration_sec,
-                stimulus.display_name,
-                trial_index=trial_index,
-                block_num=block_num,
-                stimulus_key=stimulus.runtime_key,
-                stimulus_name=stimulus.display_name,
-                stimulus_path=str(stimulus.path),
-            )
-            current_time, order_index = _append_marker(
-                timeline,
-                order_index,
-                current_time,
-                "trigger",
-                f"B{block_num}_aux_pulse_end_stim{trial_index}",
-                trial_index=trial_index,
-                block_num=block_num,
-                stimulus_key=stimulus.runtime_key,
-                stimulus_name=stimulus.display_name,
-                stimulus_path=str(stimulus.path),
-            )
-            current_time, order_index = _append_timed_segment(
-                timeline,
-                order_index,
-                current_time,
-                "poststim_pause",
-                post_stim_pause,
-                f"Trial {trial_index + 1} post-pause",
-                trial_index=trial_index,
-                block_num=block_num,
-                stimulus_key=stimulus.runtime_key,
-                stimulus_name=stimulus.display_name,
-                stimulus_path=str(stimulus.path),
-            )
-            trial_index += 1
-        return block_trial_indices
-
-    if mode != MODE_LOOP_STIMULI and block_groups:
-        pre_stim_rest = block_group_duration(block_groups[0])
-        stimuli_params["pre_stim_resting_sec"] = pre_stim_rest
-        current_time, order_index = _append_marker(
-            timeline, order_index, current_time, "trigger", "B0_start", block_num=0
-        )
-        acquisition_start = current_time
-        current_time, order_index = _append_timed_segment(
-            timeline,
-            order_index,
-            current_time,
-            "rest",
-            pre_stim_rest,
-            "Baseline rest",
-            block_num=0,
-        )
-        current_time, order_index = _append_marker(
-            timeline, order_index, current_time, "trigger", "B0_end", block_num=0
-        )
-        planned_blocks.append(
-            PlannedBlock(
-                block_num=0,
-                trial_indices=[],
-                start_sec=acquisition_start,
-                end_sec=current_time,
-                duration_sec=current_time - acquisition_start,
-                acquisition_frame_count=math.ceil((current_time - acquisition_start) * framerate),
-                block_kind="baseline_rest",
-            )
-        )
-        current_time, order_index = _append_timed_segment(
-            timeline,
-            order_index,
-            current_time,
-            "interblock_pause",
-            inter_block_pause,
-            "Block 0 pause",
-            block_num=0,
-        )
-
-    for block_index, block_trial_keys in enumerate(block_groups):
-        block_num = block_index if mode == MODE_LOOP_STIMULI else block_index + 1
-        current_time, order_index = _append_marker(
-            timeline, order_index, current_time, "trigger", f"B{block_num}_start", block_num=block_num
-        )
-        if mode == MODE_LOOP_STIMULI and block_num == 0:
-            current_time, order_index = _append_timed_segment(
-                timeline,
-                order_index,
-                current_time,
-                "rest",
-                pre_stim_rest,
-                "Pre-stimulus rest",
-                block_num=block_num,
-            )
-        acquisition_start = current_time
-
-        block_trial_indices = append_trial_segments(block_num, block_trial_keys)
-
-        current_time, order_index = _append_marker(
-            timeline, order_index, current_time, "trigger", f"B{block_num}_end", block_num=block_num
-        )
-        planned_blocks.append(
-            PlannedBlock(
-                block_num=block_num,
-                trial_indices=block_trial_indices,
-                start_sec=acquisition_start,
-                end_sec=current_time,
-                duration_sec=current_time - acquisition_start,
-                acquisition_frame_count=math.ceil((current_time - acquisition_start) * framerate),
-            )
-        )
-
-        if block_index < len(block_groups) - 1:
-            current_time, order_index = _append_timed_segment(
-                timeline,
-                order_index,
-                current_time,
-                "interblock_pause",
-                inter_block_pause,
-                f"Block {block_num} pause",
-                block_num=block_num,
-            )
-
-    functional_params["n_volumes"] = sum(block.acquisition_frame_count for block in planned_blocks)
-
-    return DotsRunPlan(
+    functional_params["n_volumes"] = sum(block.acquisition_frame_count for block in schedule.blocks)
+    plan = DotsRunPlan(
         mode=mode,
         metadata=copy.deepcopy(metadata),
         functional_params=functional_params,
-        stimuli_params=copy.deepcopy(stimuli_params),
+        stimuli_params=stimuli_params,
         runtime=copy.deepcopy(runtime),
         stimuli_catalog=list(stimuli_catalog),
-        trials=trials,
-        planned_blocks=planned_blocks,
-        timeline=timeline,
-        total_duration_sec=current_time,
+        trials=schedule.trials,
+        planned_blocks=schedule.blocks,
+        timeline=schedule.timeline,
+        total_duration_sec=schedule.time_sec,
     )
+    return plan
 
 
 @dataclass(frozen=True)
@@ -749,8 +708,16 @@ def get_block_duration(block):
     return block.duration_sec
 
 
-def plan_to_schedule_rows(plan: DotsRunPlan) -> list[dict[str, Any]]:
-    rows: list[dict[str, Any]] = []
+def plan_to_schedule_rows(plan):
+    """Convert the schedule to rows for its CSV.
+
+    Args:
+        plan (DotsRunPlan): Plan of the run.
+
+    Returns:
+        list[dict]: One row per segment.
+    """
+    rows = []
     for segment in plan.timeline:
         rows.append(
             {
@@ -758,9 +725,9 @@ def plan_to_schedule_rows(plan: DotsRunPlan) -> list[dict[str, Any]]:
                 "order": segment.order,
                 "kind": segment.kind,
                 "label": segment.label,
-                "start_sec": round(segment.start_sec, 6),
-                "duration_sec": round(segment.duration_sec, 6),
-                "end_sec": round(segment.end_sec, 6),
+                "start_sec": round(segment.start_sec, CSV_DECIMALS),
+                "duration_sec": round(segment.duration_sec, CSV_DECIMALS),
+                "end_sec": round(segment.end_sec, CSV_DECIMALS),
                 "trial_index": segment.trial_index,
                 "block_num": segment.block_num,
                 "stimulus_key": segment.stimulus_key,
@@ -771,8 +738,16 @@ def plan_to_schedule_rows(plan: DotsRunPlan) -> list[dict[str, Any]]:
     return rows
 
 
-def plan_to_planned_block_rows(plan: DotsRunPlan) -> list[dict[str, Any]]:
-    rows: list[dict[str, Any]] = []
+def plan_to_planned_block_rows(plan):
+    """Convert the blocks to rows for their CSV.
+
+    Args:
+        plan (DotsRunPlan): Plan of the run.
+
+    Returns:
+        list[dict]: One row per block.
+    """
+    rows = []
     for block in plan.planned_blocks:
         rows.append(
             {
@@ -780,16 +755,24 @@ def plan_to_planned_block_rows(plan: DotsRunPlan) -> list[dict[str, Any]]:
                 "block_num": block.block_num,
                 "block_kind": block.block_kind,
                 "trial_indices": ", ".join(str(trial_index) for trial_index in block.trial_indices),
-                "start_sec": round(block.start_sec, 6),
-                "end_sec": round(block.end_sec, 6),
-                "duration_sec": round(block.duration_sec, 6),
+                "start_sec": round(block.start_sec, CSV_DECIMALS),
+                "end_sec": round(block.end_sec, CSV_DECIMALS),
+                "duration_sec": round(block.duration_sec, CSV_DECIMALS),
                 "acquisition_frame_count": block.acquisition_frame_count,
             }
         )
     return rows
 
 
-def summarize_plan(plan: DotsRunPlan) -> dict[str, Any]:
+def summarize_plan(plan):
+    """Collect the main numbers of a plan.
+
+    Args:
+        plan (DotsRunPlan): Plan of the run.
+
+    Returns:
+        dict: Numbers for the preview, with the blocks only for protocols that have them.
+    """
     summary = {
         "mode": plan.mode,
         "mode_label": MODE_LABELS[plan.mode],
@@ -798,76 +781,149 @@ def summarize_plan(plan: DotsRunPlan) -> dict[str, Any]:
         "total_trials": plan.total_trials,
         "n_stimuli": len(plan.stimuli_catalog),
     }
-    if plan.mode in {MODE_LOOP_BLOCKS, MODE_CONTINUOUS_SESSION}:
+    if plan.mode != MODE_LOOP_STIMULI:
         summary["planned_block_count"] = plan.planned_block_count
-        summary["planned_block_durations_sec"] = [round(block.duration_sec, 6) for block in plan.planned_blocks]
+        summary["planned_block_durations_sec"] = [
+            round(block.duration_sec, CSV_DECIMALS) for block in plan.planned_blocks
+        ]
         summary["planned_block_frame_counts"] = plan.planned_block_frame_counts
         summary["planned_total_acquisition_frames"] = plan.planned_total_acquisition_frames
     return summary
 
 
-def format_duration(total_seconds: float) -> str:
-    total_seconds = int(round(total_seconds))
-    hours, remainder = divmod(total_seconds, 3600)
+def format_duration(total_seconds):
+    """Format a duration for the operator.
+
+    Args:
+        total_seconds (float): Duration in seconds.
+
+    Returns:
+        str: For example ``46:15`` or ``1:02:03``.
+    """
+    hours, remainder = divmod(int(round(total_seconds)), 3600)
     minutes, seconds = divmod(remainder, 60)
     if hours:
         return f"{hours:d}:{minutes:02d}:{seconds:02d}"
     return f"{minutes:d}:{seconds:02d}"
 
 
-def compute_fish_age_days(fish_birth: str | None) -> int | None:
+def compute_fish_age_days(fish_birth):
+    """Compute the age of the fish today.
+
+    Args:
+        fish_birth (str): Birth date such as ``2026-11-26``, or nothing.
+
+    Returns:
+        int: Age in days, or None without a birth date.
+
+    Raises:
+        ValueError: If the date has another format.
+    """
     if not fish_birth:
         return None
-    parsed = dt.datetime.strptime(fish_birth, "%Y-%m-%d")
-    return (dt.datetime.today() - parsed).days
+    birth_date = dt.datetime.strptime(fish_birth, BIRTH_DATE_FORMAT)
+    age_days = (dt.datetime.today() - birth_date).days
+    return age_days
 
 
-def _build_trial_order(
-    mode: str,
-    runtime: dict[str, Any],
-    stimuli_params: dict[str, Any],
-    stimuli_catalog: list[StimulusSpec],
-) -> list[str]:
-    n_reps = int(stimuli_params.get("n_rep_stim", 1))
-    if n_reps <= 0:
+def _build_trial_order(runtime, stimuli_params, stimuli_catalog):
+    """Decide in which order the stimuli are shown.
+
+    Args:
+        runtime (dict): ``stimulus_order``, and ``stimulus_shuffle_seed`` for a random order.
+        stimuli_params (dict): ``n_rep_stim``, how often every stimulus is shown.
+        stimuli_catalog (list[StimulusSpec]): Stimuli.
+
+    Returns:
+        list[str]: Stimulus keys. A random order is shuffled within every repetition.
+
+    Raises:
+        ValueError: If there are no repetitions.
+    """
+    n_repetitions = int(stimuli_params.get("n_rep_stim", 1))
+    if n_repetitions <= 0:
         raise ValueError("n_rep_stim must be greater than 0")
-    base_order = [stimulus.runtime_key for stimulus in stimuli_catalog]
-    order: list[str] = []
-
-    if runtime.get("stimulus_order") == "sequential":
-        for _ in range(n_reps):
-            order.extend(base_order)
-        return order
-
-    rng = random.Random(runtime.get("stimulus_shuffle_seed"))
-    for _ in range(n_reps):
-        chunk = list(base_order)
-        rng.shuffle(chunk)
-        order.extend(chunk)
-    return order
+    is_sequential = runtime.get("stimulus_order") == "sequential"
+    generator = random.Random(runtime.get("stimulus_shuffle_seed"))
+    trial_order = []
+    for _ in range(n_repetitions):
+        repetition = [stimulus.runtime_key for stimulus in stimuli_catalog]
+        if not is_sequential:
+            generator.shuffle(repetition)
+        trial_order.extend(repetition)
+    return trial_order
 
 
-def _build_block_trial_groups(mode: str, order: list[str], block_size: int) -> list[list[str]]:
-    if mode == MODE_LOOP_STIMULI:
-        return [list(order)]
-    return [order[index : index + block_size] for index in range(0, len(order), block_size)]
+def _split_into_blocks(trial_order, block_size):
+    """Split the trials into blocks.
+
+    Args:
+        trial_order (list[str]): Stimulus keys of all trials.
+        block_size (int): Trials per block.
+
+    Returns:
+        list[list[str]]: Stimulus keys per block. The last block can be shorter.
+
+    Raises:
+        ValueError: If the blocks have no trials.
+    """
+    if block_size <= 0:
+        raise ValueError("n_trials_per_block must be greater than 0")
+    return [trial_order[start : start + block_size] for start in range(0, len(trial_order), block_size)]
 
 
-def _numeric_sort_key(path: Path) -> tuple[int, str]:
+def _name_sort_key(path):
+    """Sort files by name.
+
+    Args:
+        path (Path): Stimulus file.
+
+    Returns:
+        str: File name.
+    """
+    return path.name
+
+
+def _numeric_sort_key(path):
+    """Sort files by the first number in their name, then by name.
+
+    Args:
+        path (Path): Stimulus file.
+
+    Returns:
+        tuple[int, str]: Number and file name.
+    """
     match = re.search(r"\d+", path.stem)
-    if match:
-        return int(match.group()), path.name
-    return 10**9, path.name
+    number = int(match.group()) if match else SORT_NUMBER_WITHOUT_DIGITS
+    return number, path.name
 
 
-def _infer_n_dots(data_frame: pd.DataFrame) -> int:
+def _infer_n_dots(data_frame):
+    """Count the dots of a stimulus.
+
+    Args:
+        data_frame (pandas.DataFrame): Stimulus table.
+
+    Returns:
+        int: Number of dots.
+    """
     x_columns = [column for column in data_frame.columns if re.match(r"dot\d+_x$", column)]
-    if x_columns:
-        return len(x_columns)
-    return len(data_frame.columns) // 3
+    n_dots = len(x_columns) or len(data_frame.columns) // COLUMNS_PER_DOT
+    return n_dots
 
 
-def _read_video_duration_sec(file_path: Path) -> float:
+def _read_video_duration_sec(file_path):
+    """Read the duration of a video with the first library that can.
+
+    Args:
+        file_path (Path): MP4 file.
+
+    Returns:
+        float: Duration in seconds.
+
+    Raises:
+        ValueError: If no library can read it.
+    """
     duration_sec = _read_video_duration_with_cv2(file_path)
     if duration_sec is None:
         duration_sec = _read_video_duration_with_moviepy(file_path)
@@ -876,9 +932,17 @@ def _read_video_duration_sec(file_path: Path) -> float:
     return duration_sec
 
 
-def _read_video_duration_with_cv2(file_path: Path) -> float | None:
+def _read_video_duration_with_cv2(file_path):
+    """Read the duration of a video with OpenCV.
+
+    Args:
+        file_path (Path): MP4 file.
+
+    Returns:
+        float: Duration in seconds, or None if OpenCV is missing or cannot read the file.
+    """
     try:
-        import cv2
+        import cv2  # optional: only needed for video stimuli
     except ImportError:
         return None
 
@@ -887,75 +951,38 @@ def _read_video_duration_with_cv2(file_path: Path) -> float | None:
         if not capture.isOpened():
             return None
         frame_count = float(capture.get(cv2.CAP_PROP_FRAME_COUNT))
-        fps = float(capture.get(cv2.CAP_PROP_FPS))
-        if frame_count <= 0 or fps <= 0:
+        frame_rate_hz = float(capture.get(cv2.CAP_PROP_FPS))
+        if frame_count <= 0 or frame_rate_hz <= 0:
             return None
-        return frame_count / fps
+        duration_sec = frame_count / frame_rate_hz
+        return duration_sec
     finally:
         capture.release()
 
 
-def _read_video_duration_with_moviepy(file_path: Path) -> float | None:
-    try:
-        from moviepy.editor import VideoFileClip
+def _read_video_duration_with_moviepy(file_path):
+    """Read the duration of a video with MoviePy.
+
+    Args:
+        file_path (Path): MP4 file.
+
+    Returns:
+        float: Duration in seconds, or None if MoviePy is missing or cannot read the file.
+    """
+    try:  # optional: only needed for video stimuli
+        from moviepy.editor import VideoFileClip  # MoviePy 1
     except ImportError:
         try:
-            from moviepy import VideoFileClip
+            from moviepy import VideoFileClip  # MoviePy 2
         except ImportError:
             return None
 
     try:
         clip = VideoFileClip(str(file_path))
-    except Exception:
+    except Exception:  # MoviePy raises many kinds of errors for files it cannot read
         return None
     try:
-        duration = float(clip.duration)
+        duration_sec = float(clip.duration)
     finally:
         clip.close()
-    return duration if duration > 0 else None
-
-
-def _append_timed_segment(
-    timeline: list[TimelineSegment],
-    order_index: int,
-    start_sec: float,
-    kind: str,
-    duration_sec: float,
-    label: str,
-    **kwargs: Any,
-) -> tuple[float, int]:
-    duration_sec = float(duration_sec)
-    if duration_sec <= 0:
-        return start_sec, order_index
-    timeline.append(
-        TimelineSegment(
-            order=order_index,
-            kind=kind,
-            start_sec=start_sec,
-            duration_sec=duration_sec,
-            label=label,
-            **kwargs,
-        )
-    )
-    return start_sec + duration_sec, order_index + 1
-
-
-def _append_marker(
-    timeline: list[TimelineSegment],
-    order_index: int,
-    start_sec: float,
-    kind: str,
-    label: str,
-    **kwargs: Any,
-) -> tuple[float, int]:
-    timeline.append(
-        TimelineSegment(
-            order=order_index,
-            kind=kind,
-            start_sec=start_sec,
-            duration_sec=0.0,
-            label=label,
-            **kwargs,
-        )
-    )
-    return start_sec, order_index + 1
+    return duration_sec if duration_sec > 0 else None

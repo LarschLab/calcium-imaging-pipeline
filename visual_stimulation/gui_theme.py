@@ -71,7 +71,9 @@ def apply_dark_theme(root):
         style.theme_use("clam")
     _style_panels(style)
     _style_inputs(style)
+    _style_tick_boxes(style)
     _style_buttons(style)
+    _style_scrollbar(style)
 
 
 def _style_panels(style):
@@ -120,7 +122,7 @@ def _style_panels(style):
 
 
 def _style_inputs(style):
-    """Style entries, drop-down lists and tick boxes.
+    """Style entries and drop-down lists.
 
     Args:
         style (ttk.Style): Style database to change.
@@ -155,6 +157,14 @@ def _style_inputs(style):
         fieldbackground=[("readonly", DARK_CONSOLE_THEME["field_bg"])],
         foreground=[("readonly", DARK_CONSOLE_THEME["field_fg"])],
     )
+
+
+def _style_tick_boxes(style):
+    """Style tick boxes and radio buttons.
+
+    Args:
+        style (ttk.Style): Style database to change.
+    """
     for widget_style in ("TCheckbutton", "TRadiobutton"):
         style.configure(
             widget_style,
@@ -170,7 +180,7 @@ def _style_inputs(style):
 
 
 def _style_buttons(style):
-    """Style buttons and scroll bars.
+    """Style buttons.
 
     Args:
         style (ttk.Style): Style database to change.
@@ -205,6 +215,14 @@ def _style_buttons(style):
         background=[("active", DARK_CONSOLE_THEME["primary_hover"]), ("disabled", DARK_CONSOLE_THEME["panel_alt_bg"])],
         foreground=[("active", TEXT_ON_PRIMARY), ("disabled", DARK_CONSOLE_THEME["muted_fg"])],
     )
+
+
+def _style_scrollbar(style):
+    """Style the scroll bar. It fades when there is nothing to scroll.
+
+    Args:
+        style (ttk.Style): Style database to change.
+    """
     style.configure(
         "Vertical.TScrollbar",
         background=DARK_CONSOLE_THEME["field_bg"],

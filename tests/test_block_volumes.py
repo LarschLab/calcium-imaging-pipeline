@@ -8,7 +8,6 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "visual_stimulation"))
 
-import dots_gui  # noqa: E402
 import dots_runner  # noqa: E402
 from dots_protocol import (  # noqa: E402
     MODE_CONTINUOUS_SESSION,
@@ -19,6 +18,7 @@ from dots_protocol import (  # noqa: E402
     PlannedBlock,
     compute_block_volumes,
 )
+import plan_texts  # noqa: E402
 
 # The standard protocol of the M013 runs: planned block of 911.7 s at 2 volumes per second
 STANDARD_BLOCK_SEC = 911.7
@@ -87,8 +87,8 @@ class BlockVolumesTests(unittest.TestCase):
         for pause_sec, is_warning, is_blocked in expectations:
             with self.subTest(pause_sec=pause_sec):
                 plan = make_plan(pause_sec=pause_sec)
-                _, block_reason = dots_gui.enrich_preview_summary_with_block_planning(plan, "")
-                is_warned = bool(dots_gui.warn_short_gap(compute_block_volumes(plan)))
+                block_reason = plan_texts.explain_why_not_runnable(plan)
+                is_warned = bool(plan_texts.warn_short_gap(compute_block_volumes(plan)))
                 self.assertEqual(is_warned, is_warning or is_blocked)
                 self.assertEqual("still be recording" in (block_reason or ""), is_blocked)
 
@@ -97,21 +97,21 @@ class BlockVolumesTests(unittest.TestCase):
         expectations = ((-0.001, True), (0.0, True), (0.001, False))
         for gap_sec, is_blocked in expectations:
             volumes = BlockVolumes(computed=1824, buffer=10, lag_sec=2.9, gap_sec=gap_sec)
-            with self.subTest(gap_sec=gap_sec), patch.object(dots_gui, "compute_block_volumes", return_value=volumes):
-                _, block_reason = dots_gui.enrich_preview_summary_with_block_planning(make_plan(), "")
+            with self.subTest(gap_sec=gap_sec), patch.object(plan_texts, "compute_block_volumes", return_value=volumes):
+                block_reason = plan_texts.explain_why_not_runnable(make_plan())
                 self.assertEqual(block_reason is not None, is_blocked)
         for gap_sec, is_warned in ((14.999, True), (15.0, False), (15.001, False)):
             volumes = BlockVolumes(computed=1824, buffer=10, lag_sec=2.9, gap_sec=gap_sec)
             with self.subTest(gap_sec=gap_sec):
-                self.assertEqual(bool(dots_gui.warn_short_gap(volumes)), is_warned)
+                self.assertEqual(bool(plan_texts.warn_short_gap(volumes)), is_warned)
 
     def test_texts_show_both_parts_and_the_total(self):
         """Window and checklist show the same numbers."""
         plan = make_plan()
         expected = "1824 (computed) + 10 (buffer) = 1834 volumes"
-        self.assertEqual(dots_gui.format_block_volume_count(plan), expected)
-        self.assertIn("911.7 s block x 2 volumes/s", dots_gui.explain_block_volumes(plan))
-        self.assertIn("18 s before the next block", dots_gui.explain_block_volumes(plan))
+        self.assertEqual(plan_texts.format_block_volume_count(plan), expected)
+        self.assertIn("911.7 s block x 2 volumes/s", plan_texts.explain_block_volumes(plan))
+        self.assertIn("18 s before the next block", plan_texts.explain_block_volumes(plan))
 
     def test_checklist(self):
         """The checklist has the agreed items, and nothing about acquisitions per loop."""
@@ -123,13 +123,13 @@ class BlockVolumesTests(unittest.TestCase):
             "Light-path levers are set.",
             "Fish, stimulus folder and schedule are correct.",
         ]
-        self.assertEqual(dots_gui.build_pre_run_checklist_items(make_plan()), expected)
+        self.assertEqual(plan_texts.build_pre_run_checklist_items(make_plan()), expected)
 
     def test_loop_stimuli_keeps_its_count(self):
         """Loop Stimuli triggers ScanImage for every stimulus, so it gets no buffer."""
         plan = make_plan(MODE_LOOP_STIMULI)
         self.assertIsNone(compute_block_volumes(plan))
-        self.assertEqual(dots_gui.format_block_volume_count(plan), "1824 volumes")
+        self.assertEqual(plan_texts.format_block_volume_count(plan), "1824 volumes")
         self.assertNotIn("scanimage_volumes_total", dict(dots_runner.build_metadata_rows(plan, "complete")))
 
     def test_numbers_are_saved(self):

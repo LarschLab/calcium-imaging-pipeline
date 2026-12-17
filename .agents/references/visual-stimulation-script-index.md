@@ -5,9 +5,20 @@ Purpose
 Map common visual-stimulation tasks to the smallest owning script.
 
 ## Acquisition owners
-- `visual_stimulation/dots_gui.py`: primary operator entrypoint for the dots-family GUI, dark-console default theme, parameter editing with a fixed three-column Metadata/Functional/Stimulus form row, compact one-line visible preview summary, GUI-only operator-friendly field labels backed by unchanged parameter keys, high-contrast delayed hover-help on field labels, remembered operator metadata including session and fish orientation/stimulus-folder defaults plus per-protocol stimulus and editable functional defaults after valid previews, mouse-wheel-safe input fields that cannot change values while scrolling, derived non-editable fish age from remembered birth date, derived non-editable `framerate` and `n_volumes`, CSV/MP4 stimulus folder preview, dynamic `n_trials_per_block` default from two times the unique presented stimulus count until the user edits it, derived block-based baseline rest duration, Loop Blocks as the standalone direct-launch default, GUI-stable random order that reshuffles only after stimulus-affecting edits, manual fish-orientation alignment button, start/stop visual test-bouts launcher with selected fish-orientation forwarding, automatic block-duration/frame preview for block-based modes, explicit summary messaging when inter-block pause is configured but inactive because only one stimulus block is planned, auto-refresh-only compact interactive timeline preview (path + field changes, mouse-wheel zoom, right-drag pan, hover segment descriptions, bottom planned-block guide lane), wrapped full-stem stimulus identity timeline legend/coloring, pre-run checklist with one total-volume-per-block value and light-path reminders, console-only run diagnostics, sample-stimulus selection, mock-run toggle, and run launch.
-- `visual_stimulation/dots_protocol.py`: shared dots-family owner for deterministic stimulus CSV/MP4 loading with full CSV stems as unique stimulus keys/display names, integer session metadata validation, MP4 metadata-duration planning, exact trial-order generation including optional seeded random order, baseline `B0` planning for block-based runs, planned block derivation with `block_kind`, and planned schedule construction.
-- `visual_stimulation/dots_runner.py`: shared dots-family owner for PsychoPy execution including dot CSV rendering and MP4 `MovieStim` playback, Arduino trigger preflight/cleanup and 50 ms pulse emission, console-only startup/trigger/save diagnostics, mock execution, and metadata/log CSV writes with session 2+ `_r<session>` filename suffixes in the base fish metadata folder (including explicit inter-block pause events in both experiment and block logs for block-based modes).
+- `visual_stimulation/dots_gui.py`: main window of the dots experiments, in the order of work at the rig: protocol, fish, orientation, responses, microscope and timing, review, **Run**. Every change makes a new plan; only a current plan can run. After a run it opens the questions and copies the files.
+- `visual_stimulation/dots_gui_fields.py`: where each field is shown, its label and its explanation.
+- `visual_stimulation/dots_gui_settings.py`: settings remembered between experiments, in `~/.calcium_imaging_pipeline/dots_gui_settings.json`.
+- `visual_stimulation/plan_texts.py`: texts about a plan: summary, volumes for ScanImage, warnings, checklist, and why a plan cannot run.
+- `visual_stimulation/dots_dialogs.py`: checklist before the run, questions after the run.
+- `visual_stimulation/dots_defaults.py`: default parameters of the three protocols, and the settings of the rig.
+- `visual_stimulation/dots_protocol.py`: stimulus files, order of trials, blocks (baseline is `B0`), timing, and the volumes per block with buffer.
+- `visual_stimulation/dots_runner.py`: order of stimuli and triggers, event logs, metadata rows.
+- `visual_stimulation/dots_rig.py`: projector and trigger pins, and a mock of both.
+- `visual_stimulation/run_process.py`: starts, follows and stops the process that shows the stimuli.
+- `visual_stimulation/run_files.py`: run names, local copy in `~/.calcium_imaging_pipeline/runs`, copy to the data drive.
+- `visual_stimulation/run_window.py`, `visual_stimulation/run_progress.py`: window during the experiment, and where the experiment is in its plan.
+- `visual_stimulation/visual_test.py`, `visual_stimulation/visual_test_window.py`: visual test before the experiment, and its window.
+- `visual_stimulation/review_timeline.py`, `visual_stimulation/timeline_view.py`, `visual_stimulation/gui_tooltip.py`, `visual_stimulation/gui_theme.py`: planned schedule, parts of the live timelines, tooltips and the dark look.
 - `visual_stimulation/dots_loop_stimuli.py`: thin wrapper that opens the GUI with sequential per-stimulus acquisition mode preselected.
 - `visual_stimulation/dots_loop_blocks.py`: thin wrapper that opens the GUI with block-based mode preselected.
 - `visual_stimulation/dots_continous_session.py`: thin wrapper that opens the GUI with continuous-session mode preselected.
@@ -17,7 +28,7 @@ Map common visual-stimulation tasks to the smallest owning script.
 ## Setup and support owners
 - `visual_stimulation/grid.py`: projector focus and coarse alignment display.
 - `visual_stimulation/line_fish_alignment.py`: import-safe fish orientation/alignment helper display used by the dots GUI and still runnable standalone.
-- `visual_stimulation/visual_test_bouts.py`: import-safe quick pre-experiment response check using a subset of stimuli, with optional CLI fish-orientation input for GUI launches and standalone dialog fallback.
+- `visual_stimulation/visual_test_bouts.py`: opens the visual test without the GUI, with its own choice of orientation.
 - `visual_stimulation/test_arduino.py`: Arduino acquisition-trigger sanity check that pulses COM3 pin 11 before full dots runs.
 
 ## Offline/support analysis owners
@@ -25,7 +36,7 @@ Map common visual-stimulation tasks to the smallest owning script.
 - `visual_stimulation/save_video_stimuli.py`: render a stimulus movie to disk.
 
 ## Shared ownership notes
-- The `dots_*` family now shares planning and execution through `dots_protocol.py` and `dots_runner.py`; wrapper scripts are launch surfaces, not behavior owners.
+- The `dots_*` family shares planning and execution through `dots_protocol.py` and `dots_runner.py`; wrapper scripts are launch surfaces, not behavior owners.
 - `utils.init_experiment_tree` still owns canonical output location semantics even when a visual script hardcodes a path.
 - Bundled remote-test stimuli live in `visual_stimulation/sample_stimuli/dots_mock`.
 - Mock runs write the canonical experiment tree under the GUI-selected mock output root, defaulting to `tmp/mock_runs`.

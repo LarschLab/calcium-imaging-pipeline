@@ -13,17 +13,18 @@ sys.path.insert(0, str(ROOT / "visual_stimulation"))
 
 from dots_gui import (  # noqa: E402
     DEFAULT_INITIAL_MODE,
-    GUI_SETTINGS_FUNCTIONAL_PARAMS_BY_MODE_KEY,
-    GUI_SETTINGS_STIMULI_PARAMS_BY_MODE_KEY,
     DotsGuiApp,
-    build_compact_preview_summary,
-    build_remembered_gui_settings,
-    count_unique_presented_stimuli,
     derive_standard_trials_per_block,
     format_field_label,
+)
+from dots_gui_settings import (  # noqa: E402
+    FUNCTIONAL_PARAMS_BY_MODE_KEY,
+    STIMULI_PARAMS_BY_MODE_KEY,
+    build_remembered_gui_settings,
     load_gui_settings,
     save_gui_settings,
 )
+from plan_texts import build_compact_preview_summary  # noqa: E402
 from gui_theme import DARK_CONSOLE_THEME, DARK_TTK_STYLE_NAMES  # noqa: E402
 from review_timeline import (  # noqa: E402
     SEGMENT_COLORS,
@@ -157,10 +158,11 @@ class DotsGuiLayoutTests(unittest.TestCase):
         self.assertEqual(result, "break")
         self.assertEqual(app.forms_canvas.scrolls, [(1, "units")])
 
-    def test_form_input_mousewheel_scrolls_canvas_and_consumes_event(self) -> None:
+    def test_forms_mousewheel_scrolls_on_linux(self):
+        """Linux reports the wheel as buttons 4 and 5."""
         app = self._fake_app_for_forms_mousewheel()
 
-        result = app._on_form_input_mousewheel(type("Event", (), {"num": 4})())
+        result = app._on_forms_mousewheel(type("Event", (), {"num": 4})())
 
         self.assertEqual(result, "break")
         self.assertEqual(app.forms_canvas.scrolls, [(-1, "units")])
@@ -208,13 +210,13 @@ class DotsGuiLayoutTests(unittest.TestCase):
         )
 
         self.assertEqual(
-            settings[GUI_SETTINGS_STIMULI_PARAMS_BY_MODE_KEY],
+            settings[STIMULI_PARAMS_BY_MODE_KEY],
             {MODE_LOOP_BLOCKS: {"n_rep_stim": 4}},
         )
 
     def test_remembered_gui_settings_preserve_other_mode_stimulus_params(self) -> None:
         existing = {
-            GUI_SETTINGS_STIMULI_PARAMS_BY_MODE_KEY: {
+            STIMULI_PARAMS_BY_MODE_KEY: {
                 MODE_LOOP_STIMULI: {"n_rep_stim": 2},
             },
         }
@@ -228,7 +230,7 @@ class DotsGuiLayoutTests(unittest.TestCase):
         )
 
         self.assertEqual(
-            settings[GUI_SETTINGS_STIMULI_PARAMS_BY_MODE_KEY],
+            settings[STIMULI_PARAMS_BY_MODE_KEY],
             {
                 MODE_LOOP_STIMULI: {"n_rep_stim": 2},
                 MODE_LOOP_BLOCKS: {"n_rep_stim": 4},
@@ -252,7 +254,7 @@ class DotsGuiLayoutTests(unittest.TestCase):
         )
 
         self.assertEqual(
-            settings[GUI_SETTINGS_FUNCTIONAL_PARAMS_BY_MODE_KEY],
+            settings[FUNCTIONAL_PARAMS_BY_MODE_KEY],
             {MODE_LOOP_BLOCKS: {"n_frames": 3, "n_slices": 5, "AOM_mW": 32}},
         )
 
@@ -462,7 +464,6 @@ class DotsGuiLayoutTests(unittest.TestCase):
             self._stimulus("control", "control"),
         ]
 
-        self.assertEqual(count_unique_presented_stimuli(catalog), 2)
 
     def test_standard_trials_per_block_is_twice_unique_presented_stimuli(self) -> None:
         catalog = [

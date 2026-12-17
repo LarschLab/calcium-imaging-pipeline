@@ -8,10 +8,6 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "visual_stimulation"))
 
-from dots_gui import (  # noqa: E402
-    build_base_preview_summary,
-    enrich_preview_summary_with_block_planning,
-)
 from dots_protocol import (  # noqa: E402
     MODE_LOOP_BLOCKS,
     MODE_LOOP_STIMULI,
@@ -20,87 +16,50 @@ from dots_protocol import (  # noqa: E402
     load_stimuli_catalog,
     prepare_run_config,
 )
+from plan_texts import explain_why_not_runnable  # noqa: E402
 
 
-class DotsGuiPreviewSummaryTests(unittest.TestCase):
-    def test_block_mode_preview_shows_computed_block_summary(self) -> None:
-        with tempfile.TemporaryDirectory() as tmpdir:
-            tmp_path = Path(tmpdir)
-            self._write_stimulus(tmp_path / "stim_a.csv", frames=60)
-            self._write_stimulus(tmp_path / "stim_b.csv", frames=60)
-            self._write_stimulus(tmp_path / "stim_c.csv", frames=60)
-            self._write_stimulus(tmp_path / "stim_d.csv", frames=60)
-            plan = self._build_block_mode_plan(tmp_path)
+class RunnablePlanTests(unittest.TestCase):
+    """Check which plans ScanImage can record."""
 
-            base_summary = build_base_preview_summary(plan)
-            summary_text, run_block_reason = enrich_preview_summary_with_block_planning(plan, base_summary)
+    def test_equal_blocks_can_run(self):
+        """Blocks with the same number of volumes can run, also if there is only one with stimuli."""
+        for n_trials_per_block, n_blocks in ((2, 3), (4, 2)):
+            with self.subTest(n_trials_per_block=n_trials_per_block), tempfile.TemporaryDirectory() as folder:
+                plan = self._build_block_mode_plan(self._write_stimuli(folder, "abcd"), n_trials_per_block)
+                self.assertEqual(plan.planned_block_count, n_blocks)
+                self.assertIsNone(explain_why_not_runnable(plan))
 
-            self.assertTrue(summary_text.startswith(base_summary))
-            self.assertIn("Derived framerate: 2 Hz", summary_text)
-            self.assertIn("Derived n_volumes: 12", summary_text)
-            self.assertIn("Planned blocks: 3", summary_text)
-            self.assertIn("B0 baseline rest: 0:02 (2.00 sec, 4 frames)", summary_text)
-            self.assertIn("B1 stimulus block: 0:02 (2.00 sec, 4 frames)", summary_text)
-            self.assertIn("B2 stimulus block: 0:02 (2.00 sec, 4 frames)", summary_text)
-            self.assertIn("Inter-block pause contribution: 2 x 3.50 sec (7.00 sec total)", summary_text)
-            self.assertIn("Total planned acquisition frames: 12", summary_text)
-            self.assertNotIn("Manual frame list", summary_text)
-            self.assertIsNone(run_block_reason)
+    def test_unequal_blocks_cannot_run(self):
+        """ScanImage records the same number of volumes for every trigger."""
+        with tempfile.TemporaryDirectory() as folder:
+            plan = self._build_block_mode_plan(self._write_stimuli(folder, "abc"), 2)
+        self.assertEqual(plan.planned_block_frame_counts, [4, 4, 2])
+        self.assertIn("unequal volume counts", explain_why_not_runnable(plan))
 
-    def test_block_mode_preview_explains_single_block_interblock_pause(self) -> None:
-        with tempfile.TemporaryDirectory() as tmpdir:
-            tmp_path = Path(tmpdir)
-            self._write_stimulus(tmp_path / "stim_a.csv", frames=60)
-            self._write_stimulus(tmp_path / "stim_b.csv", frames=60)
-            self._write_stimulus(tmp_path / "stim_c.csv", frames=60)
-            self._write_stimulus(tmp_path / "stim_d.csv", frames=60)
-            plan = self._build_block_mode_plan(tmp_path, n_trials_per_block=4, inter_block_pause_sec=20)
-
-            base_summary = build_base_preview_summary(plan)
-            summary_text, run_block_reason = enrich_preview_summary_with_block_planning(plan, base_summary)
-
-            self.assertIn("Planned blocks: 2", summary_text)
-            self.assertIn("B0 baseline rest: 0:04 (4.00 sec, 8 frames)", summary_text)
-            self.assertIn("B1 stimulus block: 0:04 (4.00 sec, 8 frames)", summary_text)
-            self.assertIn("Inter-block pause contribution: 1 x 20.00 sec (20.00 sec total)", summary_text)
-            self.assertIsNone(run_block_reason)
-
-    def test_block_mode_preview_blocks_run_when_acquisition_block_counts_differ(self) -> None:
-        with tempfile.TemporaryDirectory() as tmpdir:
-            tmp_path = Path(tmpdir)
-            self._write_stimulus(tmp_path / "stim_a.csv", frames=60)
-            self._write_stimulus(tmp_path / "stim_b.csv", frames=60)
-            self._write_stimulus(tmp_path / "stim_c.csv", frames=60)
-            plan = self._build_block_mode_plan(tmp_path, n_trials_per_block=2, inter_block_pause_sec=0)
-
-            base_summary = build_base_preview_summary(plan)
-            _, run_block_reason = enrich_preview_summary_with_block_planning(plan, base_summary)
-
-            self.assertEqual(plan.planned_block_frame_counts, [4, 4, 2])
-            self.assertIn("unequal volume counts", run_block_reason)
-
-    def test_loop_stimuli_mode_preview_summary_is_unchanged(self) -> None:
-        with tempfile.TemporaryDirectory() as tmpdir:
-            tmp_path = Path(tmpdir)
-            self._write_stimulus(tmp_path / "stim_a.csv", frames=60)
-            self._write_stimulus(tmp_path / "stim_b.csv", frames=60)
+    def test_loop_stimuli_can_run(self):
+        """Loop Stimuli has no blocks that must be equal."""
+        with tempfile.TemporaryDirectory() as folder:
+            stimuli_dir = self._write_stimuli(folder, "ab")
             defaults = get_mode_defaults(MODE_LOOP_STIMULI)
-            metadata, functional, stimuli_params, runtime = prepare_run_config(
-                MODE_LOOP_STIMULI,
-                defaults["metadata"],
-                defaults["functional_params"],
-                defaults["stimuli_params"],
-                defaults["runtime"],
-                tmp_path,
-            )
-            catalog = load_stimuli_catalog(tmp_path, MODE_LOOP_STIMULI)
-            plan = build_run_plan(MODE_LOOP_STIMULI, metadata, functional, stimuli_params, runtime, catalog)
+            groups = [defaults[name] for name in ("metadata", "functional_params", "stimuli_params", "runtime")]
+            prepared = prepare_run_config(MODE_LOOP_STIMULI, *groups, stimuli_dir)
+            plan = build_run_plan(MODE_LOOP_STIMULI, *prepared, load_stimuli_catalog(stimuli_dir, MODE_LOOP_STIMULI))
+        self.assertIsNone(explain_why_not_runnable(plan))
 
-            base_summary = build_base_preview_summary(plan)
-            summary_text, run_block_reason = enrich_preview_summary_with_block_planning(plan, base_summary)
+    def _write_stimuli(self, folder, names):
+        """Write stimuli of 1 s.
 
-            self.assertEqual(summary_text, base_summary)
-            self.assertIsNone(run_block_reason)
+        Args:
+            folder (str): Where to write them.
+            names (str): One letter per stimulus.
+
+        Returns:
+            Path: Folder with the stimuli.
+        """
+        for name in names:
+            self._write_stimulus(Path(folder) / f"stim_{name}.csv", frames=60)
+        return Path(folder)
 
     @staticmethod
     def _write_stimulus(path: Path, frames: int) -> None:

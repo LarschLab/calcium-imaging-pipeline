@@ -117,7 +117,7 @@ class MainWindowTests(unittest.TestCase):
         """The selector starts with the last choice and keeps a new one."""
         self.assertEqual(self.get_orientation().get(), "top-right")
         self.get_orientation().set("bottom-left")
-        self.app.preview_plan(show_dialog=False)
+        self.app.preview_plan()
         self.app._load_mode(MODE_LOOP_STIMULI)
         self.assertEqual(self.get_orientation().get(), "bottom-left")
 
@@ -129,11 +129,11 @@ class MainWindowTests(unittest.TestCase):
 
     def test_orientation_refreshes_the_preview_without_a_new_order(self):
         """The plan uses the new orientation and the same order of stimuli."""
-        self.app.preview_plan(show_dialog=False)
+        self.app.preview_plan()
         order = [trial.stimulus_path for trial in self.app.current_plan.trials]
         self.get_orientation().set("bottom-left")
         self.assertFalse(self.app.preview_is_current)
-        self.app.preview_plan(show_dialog=False)
+        self.app.preview_plan()
         self.assertEqual(self.app.current_plan.metadata["fish_orientation"], "bottom-left")
         self.assertEqual([trial.stimulus_path for trial in self.app.current_plan.trials], order)
 
@@ -155,7 +155,7 @@ class MainWindowTests(unittest.TestCase):
 
     def test_old_volume_count_disappears_when_a_setting_changes(self):
         """The footer never shows a number that belongs to other settings."""
-        self.app.preview_plan(show_dialog=False)
+        self.app.preview_plan()
         self.assertIn(" = ", self.app.volumes_footer_var.get())
         self.app.field_vars["stimuli_params"]["n_rep_stim"].set("6")
         self.assertEqual(self.app.volumes_footer_var.get(), "")

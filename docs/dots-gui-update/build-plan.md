@@ -26,7 +26,7 @@ New and changed code follows Matilde's rules from step 2 on. Step 10 covers only
 
 | File in `visual_stimulation/` | Purpose |
 |---|---|
-| `dots_protocol.py` | Plan, plus volume and buffer calculation |
+| `dots_protocol.py`, `dots_defaults.py` (new) | Plan, plus volume and buffer calculation; default parameters |
 | `dots_runner.py` | Order of stimuli and triggers; saves locally |
 | `dots_rig.py` (new) | Projector and trigger pins, and a mock of both, so hardware and mock runs share one sequence |
 | `run_files.py` (new) | Run names, local folder, copy to the NAS |
@@ -36,6 +36,7 @@ New and changed code follows Matilde's rules from step 2 on. Step 10 covers only
 | `timeline_view.py` (new) | Timeline drawing shared by test and experiment |
 | `dots_dialogs.py` (new) | Checklist and popup after the run |
 | `dots_gui.py` | Main window |
+| `dots_gui_settings.py` (new), `plan_texts.py` (new) | Remembered settings, and texts about a plan |
 | `visual_test.py` (new), `visual_test_window.py` (new) | Visual test: timing and presentation, and its window |
 | `visual_test_bouts.py` | Opens the visual test without the GUI |
 | `dots_gui_fields.py` (new) | Where each field is shown, its label and its explanation |

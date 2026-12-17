@@ -12,6 +12,18 @@ Append-only handoff log for PsychoPy run scripts, triggers, metadata logging, an
 - Next likely breakpoint:
 - Rerun implications:
 
+## 2026-12-17 - dots GUI update, step 10: remaining old code restyled
+- Date and label: 2026-12-17, restyle
+- Slice goal: All dots GUI code follows `CLAUDE.md`, without changing what it does.
+- What changed:
+  - Docstrings everywhere, no type hints except dataclass fields, no function above 40 lines, named constants.
+  - `build_run_plan` (230 lines) is split into small steps. Defaults moved to `dots_defaults.py`, remembered settings to `dots_gui_settings.py`, texts about a plan to `plan_texts.py`.
+  - Removed: a long preview text that was computed but never shown. If one group in the settings file is damaged, the other groups are now still used.
+  - Checked: old and new code give the same plan, tables, texts and error for 2544 combinations of settings and stimulus folders. The recorded reference runs are unchanged.
+- What remains broken: Nothing known from this slice.
+- Remaining in-slice work: Rig check.
+- Rerun implications: None.
+
 ## 2026-12-17 - dots GUI update, step 9: timeline during the experiment
 - Date and label: 2026-12-17, experiment timeline
 - Slice goal: See where a running experiment is without touching its timing.

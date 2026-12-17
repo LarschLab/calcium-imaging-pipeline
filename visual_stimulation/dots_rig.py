@@ -4,7 +4,8 @@
 the same methods but only advances a clock. The order of events is decided in `dots_runner.py`.
 """
 
-from dots_protocol import FPS, STIMULUS_MEDIA_CSV, STIMULUS_MEDIA_VIDEO, TRIGGER_PULSE_SEC
+from dots_defaults import TRIGGER_PULSE_SEC
+from dots_protocol import FPS, STIMULUS_MEDIA_CSV, STIMULUS_MEDIA_VIDEO
 
 LOOM_START_RADIUS_CM = 0.1  # stimulus files mark the start of a loom with this dot radius
 DEFAULT_DOT_RADIUS_CM = 0.2
