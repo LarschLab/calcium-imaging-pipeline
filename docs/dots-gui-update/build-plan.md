@@ -63,7 +63,7 @@ Danin decided on 2026-12-17 to do all rig checks once, after step 10, and to kee
 
 1. **Main window.** Orientation, volume count and **Run** are visible without scrolling (D5).
 2. **Visual test, 1 minute.** Start it and compare the countdown with the projector for one repetition. Click another window: the test window stays on top. Click **Stop test** (E5, E6).
-3. **Timing, 13 minutes on its own** (G2, G4). Run `python visual_stimulation/check_run_timing.py` with the Python of the dots GUI. It says what to enter in ScanImage (168 volumes), then presents four runs of 3 minutes with the sample stimuli: with, without, without and with timeline. Leave the PC alone meanwhile. The last window names one zip file in `tmp/timing_checks`: copy it to where the data can be inspected. ScanImage must have eight files of 168 volumes.
+3. **Timing, 13 minutes on its own** (G2). Run `python visual_stimulation/check_run_timing.py` with the Python of the dots GUI. It presents four runs of 3 minutes with the sample stimuli: with, without, without and with timeline. Leave the PC alone meanwhile. The last window names one zip file in `tmp/timing_checks`: copy it to where the data can be inspected. ScanImage is not needed: it runs on another computer and cannot delay frames. **Done on 2026-12-17, passed.**
 4. **Stop, 1 minute** (F5, A5). Start a run with the sample stimuli and fish ID `TEST_f01` in the GUI, and stop it during the first minute. The projector window closes within 1 s, both trigger pins are low, and the logs are in `metadata/incomplete_runs/`.
 
 The first real experiment then shows the rest: three files of 1834 volumes, blocks of 914.5 to 915.0 s, and its number of late frames (G3, G4).
@@ -82,7 +82,7 @@ The first real experiment then shows the rest: three files of 1834 volumes, bloc
 | 8 | 3a205a9, checksum in step 9 | 230 pass; real PsychoPy on a Mac: 20.45 s for 20.40 s planned | no defect; one weak test, fixed | E5 and E6 on the rig |
 | 9 | 7ac3052 and the fix after step 10 | 246 pass; real PsychoPy on a Mac, 44.6 s runs: 3, 3, 2 late frames with and 4, 1, 1 without timeline | 2 display faults, both fixed | Windows look; stop on the rig |
 | 10 | da02f73, and the fix after it | 247 pass; old and new code agree in 2544 plans and 138 steps in the main window | Final check of all steps: one real finding (full disk on the rig PC hid the questions after the run), fixed | Matilde's agreement on H6 |
-| R | | | | |
+| R | 9a34fbf | Timing check passed: 1 and 0 late frames with timeline, 1 and 0 without | | Main window, visual test and stop (points 1, 2 and 4) |
 
 ## Rejected findings
 

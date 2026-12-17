@@ -102,7 +102,7 @@ The cause of the failed first M013_f07 run (reported as 1840 volumes) is unknown
 | G1 | For each protocol, the order of events, trigger pin changes and drawn frames is the same as after step 1 of the build plan. Intended differences are limited to file names (A1), added metadata (A5, C6, F7) and the replaced dialogs. | Reference tests with real stimulus files, unequal pauses before and after the stimulus, and a fake disk that saves instantly. |
 | G2 | Frames are not delayed while the timeline is shown: at most 0.1 % are late, and not clearly more than without it. | Rig: `check_run_timing.py`, two runs of 3 minutes with and two without timeline, in mirrored order (about 21,900 frames each way, so at most 21 late). The window is not moved, as in real use. |
 | G3 | A full standard run has blocks of 914.5 to 915.0 s and trigger spacing of 934.6 to 935.1 s. | Checked from the event log of the first real experiment. No separate 46-minute run. |
-| G4 | ScanImage records every block with the full number of volumes. | Rig: eight files of 168 volumes in the timing check. First real experiment: three files of 1834. |
+| G4 | ScanImage records every block with the full number of volumes. | First real experiment: three files of 1834 volumes. The timing check ran without ScanImage. |
 
 **Standard protocol** means: Loop Blocks, 10 stimuli x 4 repetitions, 20 stimuli per block, 12.5 s pauses before and after, 20 s between blocks, 3 frames x 5 planes, the stimulus set of the M013 runs.
 
@@ -110,9 +110,9 @@ The cause of the failed first M013_f07 run (reported as 1840 volumes) is unknown
 - **Too many late frames either way:** the cause is the separate process or the PC. The version before step 4 then runs the same stimuli, to see which.
 - **What the short runs cannot show:** a delay that only builds up over 46 minutes. Every run saves its frame times, so the first real experiment shows it. The last stimulus ends 10 s before its block, so it is recorded even if frames are late.
 
-**Late frames compared with the projector delay.** Blocks on the rig last 0.32 % longer than planned: 2.8 to 3.3 s per 911.7 s. That is almost the same in every run, so the buffer covers it. A slower projector (about 59.8 Hz) explains it, but the old logs have no frame times, so this is inferred. The timing check shows which it is: a typical frame of 16.72 ms means a slower projector, 16.67 ms with many long frames means late frames. 1834 volumes leave 5.3 s after the planned end, so about 2 s for late frames on top of the projector delay.
+**Late frames compared with the projector delay.** Blocks on the rig last 0.32 % longer than planned: 2.8 to 3.3 s per 911.7 s. That is almost the same in every run, so the buffer covers it. The cause is the projector: on the rig a typical frame takes 16.72 ms (59.81 Hz) instead of 16.67 ms. 1834 volumes leave 5.3 s after the planned end, so about 2 s for late frames on top of the projector delay.
 
-Trials on a Mac in daily use do not count: with timeline 312 and 7 late frames, without 67 and 3 (15 and 2 minutes each). The late frames came in bursts that do not match the redraws of the timeline every 250 ms, but the cause was not found.
+**Result on the rig, 2026-12-17 (G2 passed).** Runs with, without, without and with timeline had 1, 1, 0 and 0 late frames of about 10,950 each. The longest frame took 29.3 ms, in a run without timeline. Data: logbook output `projects/calcium_imaging/2026-12-17_dots-gui-rig-frame-timing`.
 
 These checks use the software clock. They do not measure light on the projector. If a doubt remains, a light sensor on the screen would settle it.
 
