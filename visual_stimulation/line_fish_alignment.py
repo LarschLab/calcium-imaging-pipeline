@@ -1,10 +1,13 @@
 """Draw a marker on the projector for orienting the fish.
 
-The GUI calls `show_fish_alignment`. Running this file asks for the position of the dot and then shows the
-marker until a key is pressed.
+The GUI shows the marker in its own process (`create_alignment_process`), so the GUI stays responsive
+and can close the marker, also when the projector window does not get the keyboard. Running this file
+asks for the position of the dot and then shows the marker until a key is pressed.
 """
 
 import math
+
+import run_process
 
 from dots_defaults import (
     MONITOR_DISTANCE_CM,
@@ -98,33 +101,87 @@ def _open_projector_window(runtime):
     return window, pixel_cm_ratio
 
 
-def show_fish_alignment(dot_position, runtime=None):
-    """Show the marker until a key is pressed.
+def _create_marker(window, geometry):
+    """Create the two lines and the dot, drawn again on every frame.
+
+    Args:
+        window (psychopy.visual.Window): Projector window.
+        geometry (dict): Result of ``compute_alignment_geometry``.
+    """
+    from psychopy import visual  # slow to load, and not installed where the tests run
+
+    for line in ("line", "perpendicular"):
+        visual.Line(
+            window,
+            start=geometry[f"{line}_start"],
+            end=geometry[f"{line}_end"],
+            lineColor=MARKER_COLOR,
+            lineWidth=MARKER_LINE_WIDTH_PX,
+            autoDraw=True,
+        )
+    visual.Circle(
+        win=window, size=geometry["dot_size"], fillColor=MARKER_COLOR, pos=geometry["dot_pos"], autoDraw=True
+    )
+
+
+def _never_stop():
+    """Stand in for a stop request that never comes.
+
+    Returns:
+        bool: Always False.
+    """
+    return False
+
+
+def show_fish_alignment(dot_position, runtime=None, should_stop=_never_stop):
+    """Show the marker until a key is pressed or a stop is requested.
 
     Args:
         dot_position (str): Corner with the dot.
         runtime (dict): Rig settings, or None for the defaults.
+        should_stop (callable): Returns True when the GUI asks to close the marker. Checked every frame.
     """
-    from psychopy import event, visual  # slow to load, and not installed where the tests run
+    from psychopy import event  # slow to load, and not installed where the tests run
 
     window, pixel_cm_ratio = _open_projector_window(runtime or {})
     try:
-        geometry = compute_alignment_geometry(dot_position, pixel_cm_ratio)
-        for line in ("line", "perpendicular"):
-            visual.Line(
-                window,
-                start=geometry[f"{line}_start"],
-                end=geometry[f"{line}_end"],
-                lineColor=MARKER_COLOR,
-                lineWidth=MARKER_LINE_WIDTH_PX,
-            ).draw()
-        visual.Circle(
-            win=window, size=geometry["dot_size"], fillColor=MARKER_COLOR, pos=geometry["dot_pos"]
-        ).draw()
-        window.flip()
-        event.waitKeys()
+        _create_marker(window, compute_alignment_geometry(dot_position, pixel_cm_ratio))
+        event.clearEvents()
+        # One frame per loop, so a key or a stop is seen within about 17 ms
+        while not (event.getKeys() or should_stop()):
+            window.flip()
     finally:
         window.close()
+
+
+def present_fish_alignment(dot_position, runtime, messages, stop_flag):
+    """Show the marker. This is what the marker's process runs.
+
+    Args:
+        dot_position (str): Corner with the dot.
+        runtime (dict): Rig settings.
+        messages (multiprocessing.Queue): Gets one message if the marker cannot be shown.
+        stop_flag (run_process.StopFlag): Set by the GUI to close the marker.
+    """
+    messages.cancel_join_thread()  # otherwise the process waits at its end until the GUI has read
+    try:
+        show_fish_alignment(dot_position, runtime, should_stop=stop_flag.is_set)
+    except Exception as error:  # reported in the GUI, which cannot see this process
+        messages.put({"error": f"{type(error).__name__}: {error}"})
+
+
+def create_alignment_process(dot_position, runtime, worker=present_fish_alignment):
+    """Prepare the process that shows the marker. It ends with the GUI.
+
+    Args:
+        dot_position (str): Corner with the dot.
+        runtime (dict): Rig settings.
+        worker (callable): Function to run, with the arguments of ``present_fish_alignment``.
+
+    Returns:
+        run_process.StimulusProcess: Process that is not started yet.
+    """
+    return run_process.StimulusProcess(worker, (dot_position, runtime), ends_with_gui=True)
 
 
 def prompt_dot_position():

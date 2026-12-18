@@ -2,6 +2,7 @@
 
 import sys
 import tempfile
+import time
 import tkinter as tk
 import unittest
 from pathlib import Path
@@ -13,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "visual_stimulation"))
 
 import dots_gui  # noqa: E402
+import line_fish_alignment  # noqa: E402
+from tests import fake_worker  # noqa: E402
 from dots_gui_fields import (  # noqa: E402
     DERIVED_FUNCTIONAL_FIELDS,
     FIELD_GROUP_NAMES,
@@ -67,6 +70,7 @@ class MainWindowTests(unittest.TestCase):
         except tk.TclError as error:
             self.skipTest(f"No display: {error}")
         self.addCleanup(self.root.destroy)
+        self.addCleanup(self.cancel_pending_callbacks)  # runs before destroy
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         write_stimuli(Path(folder.name))
@@ -79,6 +83,11 @@ class MainWindowTests(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
         self.app = dots_gui.DotsGuiApp(self.root, MODE_LOOP_BLOCKS)
+
+    def cancel_pending_callbacks(self):
+        """Cancel the window's timers, so they do not fire in a later test after the window is gone."""
+        for after_id in self.root.tk.splitlist(self.root.tk.call("after", "info")):
+            self.root.after_cancel(after_id)
 
     def load_settings(self):
         """Return the settings that were saved last.
@@ -139,9 +148,65 @@ class MainWindowTests(unittest.TestCase):
 
     def test_orient_fish_uses_the_selector(self):
         """The alignment marker gets the selected orientation."""
-        with patch.object(dots_gui, "show_fish_alignment") as show_alignment:
-            self.app._show_fish_alignment_from_current_inputs()
-        self.assertEqual(show_alignment.call_args.args[0], "top-right")
+        with patch.object(dots_gui, "create_alignment_process") as create_process:
+            self.app._toggle_fish_alignment()
+        self.assertEqual(create_process.call_args.args[0], "top-right")
+
+    def show_marker(self, worker):
+        """Show the marker in a real process that runs ``worker``.
+
+        Args:
+            worker (callable): Function the process runs, with the arguments of ``present_fish_alignment``.
+        """
+        def create_process(dot_position, runtime):
+            """Prepare the process with the test's worker."""
+            return line_fish_alignment.create_alignment_process(dot_position, runtime, worker=worker)
+
+        patcher = patch.object(dots_gui, "create_alignment_process", create_process)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.app._toggle_fish_alignment()
+
+    def wait_for_marker_to_close(self, timeout_sec):
+        """Let the GUI run until the marker's process has ended.
+
+        Args:
+            timeout_sec (float): Longest wait.
+
+        Returns:
+            float: Seconds it took.
+        """
+        start = time.monotonic()
+        while self.app._is_alignment_shown() and time.monotonic() - start < timeout_sec:
+            self.root.update()
+            time.sleep(0.01)
+        return time.monotonic() - start
+
+    def test_gui_stays_responsive_and_closes_the_marker(self):
+        """While the marker is shown the GUI keeps working, and its button closes the marker."""
+        self.show_marker(fake_worker.show_marker_until_stopped)
+        self.assertEqual(self.app.orient_button.cget("text"), dots_gui.CLOSE_MARKER_BUTTON_TEXT)
+        self.assertFalse(self.app._is_projector_free())
+        self.root.update()  # the GUI is not blocked by the marker
+        self.app._toggle_fish_alignment()
+        self.assertLess(self.wait_for_marker_to_close(5), 5)
+        self.assertEqual(self.app.orient_button.cget("text"), dots_gui.ORIENT_BUTTON_TEXT)
+        self.assertIn("closed", self.app.status_var.get())
+
+    def test_a_marker_that_does_not_react_is_ended(self):
+        """A frozen marker process is ended shortly after Close marker."""
+        self.show_marker(fake_worker.ignore_marker_stop)
+        time.sleep(0.5)
+        self.app._toggle_fish_alignment()
+        self.assertLess(self.wait_for_marker_to_close(5), 5)
+        self.assertTrue(self.app._is_projector_free())
+
+    def test_marker_error_is_shown(self):
+        """A rig without projector reports why the marker failed."""
+        self.show_marker(fake_worker.fail_marker_at_start)
+        with patch.object(dots_gui.messagebox, "showerror") as show_error:
+            self.wait_for_marker_to_close(10)
+        self.assertIn("no projector", show_error.call_args.args[1])
 
     def test_orientation_is_shown_once(self):
         """Only the section Orient fish has a selector."""

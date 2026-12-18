@@ -109,14 +109,28 @@ class DotsGuiLayoutTests(unittest.TestCase):
         app.visual_test_window = SimpleNamespace(is_running=lambda: True)
         with (
             patch("dots_gui.PreRunChecklistDialog") as checklist_mock,
-            patch("dots_gui.show_fish_alignment") as alignment_mock,
+            patch("dots_gui.create_alignment_process") as alignment_mock,
             patch("dots_gui.messagebox.showwarning") as warning_mock,
         ):
             app.run_plan()
-            app._show_fish_alignment_from_current_inputs()
+            app._toggle_fish_alignment()
         checklist_mock.assert_not_called()
         alignment_mock.assert_not_called()
         self.assertEqual(warning_mock.call_count, 2)
+
+    def test_nothing_else_uses_the_projector_while_the_marker_is_shown(self):
+        """Neither the experiment nor the visual test starts while the orientation marker is shown."""
+        app = self._fake_app_for_run(mock_mode=True)
+        app.is_experiment_running = False
+        app.alignment_process = object()
+        with (
+            patch("dots_gui.PreRunChecklistDialog") as checklist_mock,
+            patch("dots_gui.messagebox.showwarning") as warning_mock,
+        ):
+            app.run_plan()
+        checklist_mock.assert_not_called()
+        self.assertIn("orientation marker", warning_mock.call_args.args[1])
+        self.assertFalse(app._is_projector_free())
 
     def test_remembered_gui_settings_include_only_operator_fields_and_stimuli_dir(self) -> None:
         settings = build_remembered_gui_settings(
@@ -569,6 +583,7 @@ class DotsGuiLayoutTests(unittest.TestCase):
         app.root = Root()
         app.status_var = Status()
         app.visual_test_window = None
+        app.alignment_process = None
         app.has_timeline = True
         app.run_block_reason = None
         app.preview_is_current = True
