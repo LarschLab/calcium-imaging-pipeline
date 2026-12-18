@@ -12,6 +12,14 @@ Append-only handoff log for PsychoPy run scripts, triggers, metadata logging, an
 - Next likely breakpoint:
 - Rerun implications:
 
+## 2026-12-18 - more settings always shown
+- Date and label: 2026-12-18, more settings
+- Slice goal: No setting is hidden behind a button.
+- What changed: the **Show more settings** button is gone; **More settings** is a heading in section 5, and its fields are always there (scroll down in that section). Spec D4 updated, guide screenshot retaken.
+- What remains broken: Nothing known.
+- Remaining in-slice work: None.
+- Rerun implications: None; files and timing are unchanged.
+
 ## 2026-12-18 - orientation marker in its own process
 - Date and label: 2026-12-18, orientation marker
 - Slice goal: The GUI no longer freezes while the orientation marker is shown.
