@@ -2,7 +2,6 @@
 
 import json
 import multiprocessing
-import os
 import subprocess
 import sys
 import tempfile
@@ -10,7 +9,7 @@ import textwrap
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -216,31 +215,16 @@ class RunProcessTests(unittest.TestCase):
 
 
 
-def is_process_alive(pid):
-    """Check whether a process still exists.
-
-    Args:
-        pid (int): Process id.
-
-    Returns:
-        bool: True while it exists.
-    """
-    try:
-        os.kill(pid, 0)  # signal 0 only checks
-    except ProcessLookupError:
-        return False
-    return True
-
-
 class ProcessesThatEndWithTheGuiTests(unittest.TestCase):
     """The marker and the visual test free the projector when the GUI is gone."""
 
     def test_stop_check_follows_the_flag_and_the_gui(self):
         """A stop request or a GUI that has ended stops the process; a running GUI does not."""
         stop_flag = StopFlag(multiprocessing.get_context("spawn"))
-        for gui_process, is_alive, expected in ((None, None, False), (object, True, False), (object, False, True)):
-            with self.subTest(gui_alive=is_alive):
-                gui = None if gui_process is None else unittest.mock.Mock(is_alive=unittest.mock.Mock(return_value=is_alive))
+        running_gui = Mock(is_alive=Mock(return_value=True))
+        ended_gui = Mock(is_alive=Mock(return_value=False))
+        for name, gui, expected in (("no GUI", None, False), ("running", running_gui, False), ("ended", ended_gui, True)):
+            with self.subTest(gui=name):
                 with patch("run_process.multiprocessing.parent_process", return_value=gui):
                     self.assertEqual(is_stop_requested_or_gui_gone(stop_flag), expected)
         stop_flag.set()
@@ -251,7 +235,7 @@ class ProcessesThatEndWithTheGuiTests(unittest.TestCase):
         """A GUI killed while the marker is shown leaves no marker on the projector."""
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        pid_path = Path(folder.name) / "marker.pid"
+        state_path = Path(folder.name) / "marker_state.txt"
         script = f"""
             import os, sys, time
             sys.path[:0] = [{str(ROOT)!r}, {str(ROOT / 'visual_stimulation')!r}]
@@ -260,34 +244,28 @@ class ProcessesThatEndWithTheGuiTests(unittest.TestCase):
             import line_fish_alignment
             from tests import fake_worker
             if __name__ == "__main__":
-                worker = partial(fake_worker.record_pid_and_show_marker, {str(pid_path)!r})
+                worker = partial(fake_worker.report_marker_end, {str(state_path)!r})
                 marker = line_fish_alignment.create_alignment_process("top-right", {{}}, worker=worker)
                 marker.start()  # kept in a variable, as the GUI does, so its queue stays open
-                while not Path({str(pid_path)!r}).exists():
+                while not Path({str(state_path)!r}).exists():
                     time.sleep(0.01)
                 os._exit(1)
             """
         script_path = Path(folder.name) / "crashing_gui.py"
         script_path.write_text(textwrap.dedent(script), encoding="utf-8")
         subprocess.run([sys.executable, str(script_path)], check=False, timeout=TIMEOUT_SEC)
-        time.sleep(0.2)  # the pid file can exist before its text is written
-        marker_pid = int(pid_path.read_text(encoding="utf-8"))
-        self.addCleanup(self.end_process, marker_pid)
-        deadline = time.monotonic() + 5
-        while is_process_alive(marker_pid) and time.monotonic() < deadline:
-            time.sleep(0.05)
-        self.assertFalse(is_process_alive(marker_pid))
 
-    @staticmethod
-    def end_process(pid):
-        """End a process the test left behind.
+        def has_marker_ended():
+            """Check whether the marker wrote how it ended.
 
-        Args:
-            pid (int): Process id.
-        """
-        if is_process_alive(pid):
-            os.kill(pid, 9)
+            Returns:
+                bool: True once it stopped or gave up.
+            """
+            has_ended = state_path.read_text(encoding="utf-8") in (fake_worker.MARKER_STOPPED, fake_worker.MARKER_GAVE_UP)
+            return has_ended
 
+        wait_until(has_marker_ended)
+        self.assertEqual(state_path.read_text(encoding="utf-8"), fake_worker.MARKER_STOPPED)
 
 if __name__ == "__main__":
     unittest.main()

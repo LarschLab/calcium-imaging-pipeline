@@ -1,9 +1,9 @@
 """Stimulus processes for tests: the real worker on the simulated rig instead of real hardware."""
 
 import json
-import os
 import sys
 import time
+from pathlib import Path
 from unittest.mock import patch
 
 import dots_runner
@@ -145,19 +145,30 @@ def show_marker_until_stopped(dot_position, runtime, messages, stop_flag):
         time.sleep(0.01)
 
 
-def record_pid_and_show_marker(pid_path, dot_position, runtime, messages, stop_flag):
-    """Save this process's id, then behave like the marker until it should stop.
+MARKER_STARTED = "started"
+MARKER_STOPPED = "stopped"
+MARKER_GAVE_UP = "gave up"
+MARKER_LIFETIME_SEC = 20  # a marker that is never stopped ends by itself, so a failing test leaves nothing behind
+
+
+def report_marker_end(state_path, dot_position, runtime, messages, stop_flag):
+    """Behave like the marker, and write to a file when it starts and why it ended.
 
     Args:
-        pid_path (str): File to write the process id to.
+        state_path (str): File that gets ``MARKER_STARTED``, then ``MARKER_STOPPED`` or ``MARKER_GAVE_UP``.
         dot_position (str): Not used.
         runtime (dict): Not used.
         messages (multiprocessing.Queue): Not used.
         stop_flag (run_process.StopFlag): Set by the GUI to close the marker.
     """
-    with open(pid_path, "w", encoding="utf-8") as pid_file:
-        pid_file.write(str(os.getpid()))
-    show_marker_until_stopped(dot_position, runtime, messages, stop_flag)
+    Path(state_path).write_text(MARKER_STARTED, encoding="utf-8")
+    deadline = time.monotonic() + MARKER_LIFETIME_SEC
+    while not run_process.is_stop_requested_or_gui_gone(stop_flag):
+        if time.monotonic() > deadline:
+            Path(state_path).write_text(MARKER_GAVE_UP, encoding="utf-8")
+            return
+        time.sleep(0.01)
+    Path(state_path).write_text(MARKER_STOPPED, encoding="utf-8")
 
 
 def ignore_marker_stop(dot_position, runtime, messages, stop_flag):

@@ -509,7 +509,9 @@ class DotsGuiApp:
         label.grid(row=row, column=column, sticky="w", padx=(0, FIELD_GAP_PX))
         self._install_label_tooltip(label, group, field)
         if field == "fish_orientation":
-            widget = ttk.Combobox(frame, textvariable=variable, state="readonly", values=FISH_ORIENTATIONS, width=12)
+            # Locked while the marker is shown, also when a protocol change rebuilds the fields
+            state = "disabled" if self._is_alignment_shown() else "readonly"
+            widget = ttk.Combobox(frame, textvariable=variable, state=state, values=FISH_ORIENTATIONS, width=12)
             self.orientation_selector = widget
         elif isinstance(variable, tk.BooleanVar):
             widget = ttk.Checkbutton(frame, variable=variable)
