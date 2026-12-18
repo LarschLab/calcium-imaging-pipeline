@@ -6,6 +6,7 @@ import time
 from unittest.mock import patch
 
 import dots_runner
+import line_fish_alignment
 import run_process
 import visual_test
 from tests import fake_rig
@@ -128,3 +129,41 @@ def fail_at_start(test, fish_orientation, messages, stop_flag):
     """
     with patch.object(visual_test, "Projector", side_effect=RuntimeError("no projector")):
         visual_test.present_visual_test(test, fish_orientation, messages, stop_flag)
+
+
+def show_marker_until_stopped(dot_position, runtime, messages, stop_flag):
+    """Behave like the orientation marker on a projector that gets no key.
+
+    Args:
+        dot_position (str): Not used.
+        runtime (dict): Not used.
+        messages (multiprocessing.Queue): Not used.
+        stop_flag (run_process.StopFlag): Set by the GUI to close the marker.
+    """
+    while not stop_flag.is_set():
+        time.sleep(0.01)
+
+
+def ignore_marker_stop(dot_position, runtime, messages, stop_flag):
+    """Behave like a frozen marker process.
+
+    Args:
+        dot_position (str): Not used.
+        runtime (dict): Not used.
+        messages (multiprocessing.Queue): Not used.
+        stop_flag (run_process.StopFlag): Not used.
+    """
+    time.sleep(60)
+
+
+def fail_marker_at_start(dot_position, runtime, messages, stop_flag):
+    """Behave like a rig without projector.
+
+    Args:
+        dot_position (str): Corner with the dot.
+        runtime (dict): Rig settings.
+        messages (multiprocessing.Queue): Queue for messages to the GUI.
+        stop_flag (run_process.StopFlag): Closes the marker.
+    """
+    with patch.object(line_fish_alignment, "_open_projector_window", side_effect=RuntimeError("no projector")):
+        line_fish_alignment.present_fish_alignment(dot_position, runtime, messages, stop_flag)

@@ -3,6 +3,7 @@
 import argparse
 import datetime as dt
 import random
+import time
 import tkinter as tk
 from functools import partial
 from tkinter import filedialog, messagebox, ttk
@@ -53,7 +54,7 @@ from dots_protocol import (
 )
 from gui_theme import DARK_CONSOLE_THEME, apply_dark_theme
 from gui_tooltip import DelayedTooltip
-from line_fish_alignment import show_fish_alignment
+from line_fish_alignment import create_alignment_process
 from plan_texts import (
     build_compact_preview_summary,
     build_pre_run_checklist_items,
@@ -68,6 +69,10 @@ from run_window import RunWindow
 from visual_test_window import VisualTestWindow
 
 AUTO_PREVIEW_DEBOUNCE_MS = 400
+ALIGNMENT_REFRESH_MS = 100
+ALIGNMENT_STOP_TIMEOUT_SEC = 0.8  # a marker that does not react, for example while PsychoPy loads, is ended
+ORIENT_BUTTON_TEXT = "Orient fish"
+CLOSE_MARKER_BUTTON_TEXT = "Close marker"
 DEFAULT_WINDOW_WIDTH_PX = 1400
 DEFAULT_WINDOW_HEIGHT_PX = 900
 MIN_WINDOW_WIDTH_PX = 1100
@@ -199,6 +204,8 @@ class DotsGuiApp:
         self.auto_n_trials_per_block = True
         self._is_setting_derived_value = False
         self.visual_test_window = None
+        self.alignment_process = None
+        self.alignment_stop_deadline = None
         self.is_experiment_running = False
 
         apply_dark_theme(self.root)
@@ -297,10 +304,10 @@ class DotsGuiApp:
         orientation_section = sections[SECTION_ORIENTATION]
         self.section_frames[SECTION_ORIENTATION] = ttk.Frame(orientation_section)
         self.section_frames[SECTION_ORIENTATION].grid(row=0, column=0, sticky="ew")
-        orient_button = ttk.Button(
-            orientation_section, text="Orient fish", command=self._show_fish_alignment_from_current_inputs
+        self.orient_button = ttk.Button(
+            orientation_section, text=ORIENT_BUTTON_TEXT, command=self._toggle_fish_alignment
         )
-        orient_button.grid(row=0, column=1, padx=(FIELD_GAP_PX, 0))
+        self.orient_button.grid(row=0, column=1, padx=(FIELD_GAP_PX, 0))
         hint = "Also sets the direction of the test bouts and stimuli."
         ttk.Label(orientation_section, text=hint, style="Muted.TLabel").grid(
             row=1, column=0, columnspan=2, sticky="w", pady=(FIELD_GAP_PX, 0)
@@ -669,19 +676,53 @@ class DotsGuiApp:
         """
         return self.field_vars["metadata"]["fish_orientation"].get() or DEFAULT_ORIENTATION
 
-    def _show_fish_alignment_from_current_inputs(self):
-        """Show the marker for orienting the fish on the projector until a key is pressed."""
+    def _toggle_fish_alignment(self):
+        """Show the marker for orienting the fish, or close it if it is shown."""
+        if self.alignment_process is not None:
+            self._close_fish_alignment()
+            return
         if self._is_visual_test_running():
             messagebox.showwarning("Projector in use", "Stop the visual test first.")
             return
         runtime = self.current_plan.runtime if self.current_plan else self.runtime_defaults
-        try:
-            show_fish_alignment(self._selected_fish_orientation(), runtime)
-        except Exception as error:  # PsychoPy raises many kinds of errors, for example without a projector
-            messagebox.showerror("Fish orientation failed", str(error))
-            self.status_var.set(f"Fish orientation failed: {error}")
+        self.alignment_process = create_alignment_process(self._selected_fish_orientation(), runtime)
+        self.alignment_process.start()
+        self.alignment_stop_deadline = None
+        self.orient_button.configure(text=CLOSE_MARKER_BUTTON_TEXT)
+        self.status_var.set("Marker on the projector. Close it here or with any key on the projector.")
+        self.root.after(ALIGNMENT_REFRESH_MS, self._follow_fish_alignment)
+
+    def _close_fish_alignment(self):
+        """Ask the marker to close. If it does not react, its process is ended."""
+        if self.alignment_process is not None and self.alignment_stop_deadline is None:
+            self.alignment_process.request_stop()
+            self.alignment_stop_deadline = time.monotonic() + ALIGNMENT_STOP_TIMEOUT_SEC
+
+    def _follow_fish_alignment(self):
+        """Check the marker's process until it has ended, then report how it ended."""
+        process = self.alignment_process
+        has_ended = not process.is_running()  # checked first, so the last message is not missed
+        error_text = (process.read_progress() or {}).get("error")
+        if not has_ended:
+            if self.alignment_stop_deadline is not None and time.monotonic() > self.alignment_stop_deadline:
+                process.process.kill()
+            self.root.after(ALIGNMENT_REFRESH_MS, self._follow_fish_alignment)
             return
-        self.status_var.set("Fish orientation display closed.")
+        self.alignment_process = None
+        self.orient_button.configure(text=ORIENT_BUTTON_TEXT)
+        if error_text:
+            messagebox.showerror("Fish orientation failed", error_text)
+            self.status_var.set(f"Fish orientation failed: {error_text}")
+            return
+        self.status_var.set("Fish orientation marker closed.")
+
+    def _is_alignment_shown(self):
+        """Check whether the marker uses the projector.
+
+        Returns:
+            bool: True from the start until its process has ended.
+        """
+        return self.alignment_process is not None
 
     def _is_visual_test_running(self):
         """Check whether the visual test is using the projector.
@@ -696,9 +737,10 @@ class DotsGuiApp:
         """Check whether a visual test may start.
 
         Returns:
-            bool: False during an experiment.
+            bool: False during an experiment or while the orientation marker is shown.
         """
-        return not self.is_experiment_running
+        is_free = not (self.is_experiment_running or self._is_alignment_shown())
+        return is_free
 
     def _open_visual_test(self):
         """Open the window of the visual test, or bring it to the front."""
@@ -940,6 +982,9 @@ class DotsGuiApp:
             return
         if self._is_visual_test_running():
             messagebox.showwarning("Projector in use", "Stop the visual test first.")
+            return
+        if self._is_alignment_shown():
+            messagebox.showwarning("Projector in use", "Close the orientation marker first.")
             return
         checklist = PreRunChecklistDialog(self.root, build_pre_run_checklist_items(self.current_plan))
         if not checklist.accepted:

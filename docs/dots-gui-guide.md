@@ -48,7 +48,7 @@ The numbers in the window are the order of work.
 |---|---|
 | **1. Protocol** | Choose the protocol and the folder with your stimuli. Make sure **Mock run** is not ticked. |
 | **2. Fish** | Fill in the fish. **The GUI remembers the previous fish, so always change the fish ID.** Use session 2 or higher if you image the same fish again. |
-| **3. Orient fish** | Choose the orientation and click **Orient fish**. A marker appears on the projector. Line up the fish with it, then press any key to close it. The stimuli are turned to match this orientation. |
+| **3. Orient fish** | Choose the orientation and click **Orient fish**. A marker appears on the projector, and the button becomes **Close marker**. Line up the fish with it, then click **Close marker** (or press any key on the projector). The stimuli are turned to match this orientation. |
 | **4. Check responses** | Click **Visual test bouts** to see whether the fish responds (next step). Tick what it responds to. |
 | **5. Microscope and stimulus timing** | Enter the same microscope settings as in ScanImage. The large number on the right is the number of volumes to enter there. |
 | **6. Review** | Check the planned experiment. Every colour is a different stimulus. Rest the mouse on a part to see what it is. |

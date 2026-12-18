@@ -12,6 +12,15 @@ Append-only handoff log for PsychoPy run scripts, triggers, metadata logging, an
 - Next likely breakpoint:
 - Rerun implications:
 
+## 2026-12-18 - orientation marker in its own process
+- Date and label: 2026-12-18, orientation marker
+- Slice goal: The GUI no longer freezes while the orientation marker is shown.
+- Cause: the marker waited for a key inside the GUI process. Until the projector window got a key, the GUI was blocked, and the projector window often did not have the keyboard focus, so no key arrived.
+- What changed: `line_fish_alignment.py` shows the marker in its own process, like the visual test, and checks for a key or a stop request on every frame. **Orient fish** becomes **Close marker** while it is shown; a marker that does not react within 0.8 s is ended. The experiment and the visual test do not start while the marker is shown.
+- What remains broken: Nothing known; not yet tried on the rig.
+- Remaining in-slice work: Rig check: the marker opens, closes from the GUI and with a key.
+- Rerun implications: None; files and timing of experiments are unchanged.
+
 ## 2026-12-17 - timing check for the rig
 - Date and label: 2026-12-17, timing check
 - Slice goal: See on the rig whether the live timeline makes frames late, without a fish and with one command.
