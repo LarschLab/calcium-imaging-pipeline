@@ -203,6 +203,8 @@ class MainWindowTests(unittest.TestCase):
         self.assertEqual(self.app.orient_button.cget("text"), dots_gui.CLOSE_MARKER_BUTTON_TEXT)
         self.assertFalse(self.app._is_projector_free())
         self.assertEqual(str(self.app.orientation_selector.cget("state")), "disabled")  # marker and plan agree
+        self.app._load_mode(MODE_LOOP_STIMULI)  # rebuilds the fields
+        self.assertEqual(str(self.app.orientation_selector.cget("state")), "disabled")
         self.root.update()  # the GUI is not blocked by the marker
         self.app._toggle_fish_alignment()
         self.assertLess(self.wait_for_marker_to_close(5), 5)
