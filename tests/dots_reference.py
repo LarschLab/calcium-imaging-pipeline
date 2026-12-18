@@ -40,7 +40,7 @@ def build_reference_plan(mode, output_root, mock_mode=False):
 
     Args:
         mode (str): Protocol, one of ``dots_protocol.MODE_CHOICES``.
-        output_root (Path): Folder that takes the place of the data drive.
+        output_root (Path): Folder that takes the place of the NAS.
         mock_mode (bool): Whether the run only simulates the rig.
 
     Returns:

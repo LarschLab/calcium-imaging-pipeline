@@ -17,7 +17,7 @@ User guide with pictures: `docs/dots-gui-guide.md`. Update it, and the screensho
 - `visual_stimulation/dots_runner.py`: order of stimuli and triggers, event logs, metadata rows.
 - `visual_stimulation/dots_rig.py`: projector and trigger pins, and a mock of both.
 - `visual_stimulation/run_process.py`: starts, follows and stops the process that shows the stimuli.
-- `visual_stimulation/run_files.py`: run names, local copy in `~/.calcium_imaging_pipeline/runs`, copy to the data drive.
+- `visual_stimulation/run_files.py`: run names, local copy in `~/.calcium_imaging_pipeline/runs`, copy to the NAS.
 - `visual_stimulation/run_window.py`, `visual_stimulation/run_progress.py`: window during the experiment, and where the experiment is in its plan.
 - `visual_stimulation/visual_test.py`, `visual_stimulation/visual_test_window.py`: visual test before the experiment, and its window.
 - `visual_stimulation/review_timeline.py`, `visual_stimulation/timeline_view.py`, `visual_stimulation/gui_tooltip.py`, `visual_stimulation/gui_theme.py`: planned schedule, parts of the live timelines, tooltips and the dark look.

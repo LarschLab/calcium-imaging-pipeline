@@ -50,7 +50,7 @@ class RunRecord:
     Attributes:
         stem: Start of every file name of the run, e.g. ``2026-12-17-1430_fL500_f01_r2``.
         local_dir: Folder of the run on the rig PC.
-        meta_dir: Metadata folder of the fish on the data drive.
+        meta_dir: Metadata folder of the fish on the NAS.
         latest_end: Time after which the run cannot be running any more, in ISO format.
         status: One of the ``STATUS_`` values.
         published_dir: Folder the run was copied to, or None.
@@ -110,7 +110,7 @@ def reserve_run(local_root, meta_dir, metadata, start_time, planned_duration_sec
 
     Args:
         local_root (Path): Folder with all local runs.
-        meta_dir (Path): Metadata folder of the fish on the data drive.
+        meta_dir (Path): Metadata folder of the fish on the NAS.
         metadata (dict): Run metadata with ``fish_ID`` and ``session``.
         start_time (datetime.datetime): Start of the run.
         planned_duration_sec (float): Planned duration of the run.
@@ -138,11 +138,11 @@ def reserve_run(local_root, meta_dir, metadata, start_time, planned_duration_sec
 
 
 def _is_stem_used(stem, meta_dir):
-    """Check whether the data drive already has files of a run with this name.
+    """Check whether the NAS already has files of a run with this name.
 
     Args:
         stem (str): File name stem of the run.
-        meta_dir (Path): Metadata folder of the fish on the data drive.
+        meta_dir (Path): Metadata folder of the fish on the NAS.
 
     Returns:
         bool: True if any file of such a run exists.
@@ -283,7 +283,7 @@ def close_dead_run(record):
 
 
 def publish_run(record):
-    """Copy a run to the data drive, or bring its copied metadata up to date.
+    """Copy a run to the NAS, or bring its copied metadata up to date.
 
     Can be repeated after a failure: files that arrived are kept.
 
@@ -292,7 +292,7 @@ def publish_run(record):
 
     Raises:
         FileExistsError: If a different file with the same name exists.
-        OSError: If the data drive cannot be reached.
+        OSError: If the NAS cannot be reached.
     """
     if record.published_dir is None:
         finish_run(record, record.status)  # again, in case this PC could not save how the run ended
@@ -308,7 +308,7 @@ def publish_run(record):
 
 
 def try_to_publish(record):
-    """Copy a run to the data drive, or bring it up to date there.
+    """Copy a run to the NAS, or bring it up to date there.
 
     Args:
         record (RunRecord): Ended run.
@@ -319,7 +319,7 @@ def try_to_publish(record):
     try:
         publish_run(record)
     except OSError as error:
-        print(f"Warning: {record.stem} was not copied to the data drive: {error}")
+        print(f"Warning: {record.stem} was not copied to the NAS: {error}")
         return str(error)
     return None
 
@@ -329,7 +329,7 @@ def _copy_new_files(record, target_dir):
 
     Args:
         record (RunRecord): Run to copy.
-        target_dir (Path): Existing folder on the data drive.
+        target_dir (Path): Existing folder on the NAS.
 
     Raises:
         FileExistsError: If a different file with the same name exists. Nothing is copied then.
@@ -356,7 +356,7 @@ def _replace_published_metadata(record):
         record (RunRecord): Run that was copied before.
 
     Raises:
-        FileExistsError: If the file on the data drive is not the one this run wrote.
+        FileExistsError: If the file on the NAS is not the one this run wrote.
     """
     source = get_artifact_path(record.local_dir, record.stem, METADATA_ARTIFACT)
     target = get_artifact_path(record.published_dir, record.stem, METADATA_ARTIFACT)
@@ -409,7 +409,7 @@ def may_be_running(record, now):
 
 
 def find_unpublished_runs(local_root):
-    """Find local runs that are not, or not fully, on the data drive.
+    """Find local runs that are not, or not fully, on the NAS.
 
     Args:
         local_root (Path): Folder with all local runs.

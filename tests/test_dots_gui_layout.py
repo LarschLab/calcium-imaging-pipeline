@@ -91,7 +91,7 @@ class DotsGuiLayoutTests(unittest.TestCase):
         self.assertEqual(window_mock.call_args.args[1], process_mock.return_value)
 
     def test_run_that_cannot_start_keeps_the_main_window(self):
-        """If the data drive is missing, nothing is started and the reason is shown."""
+        """If the NAS is missing, nothing is started and the reason is shown."""
         app = self._fake_app_for_run(mock_mode=True)
         with (
             patch("dots_gui.PreRunChecklistDialog", return_value=SimpleNamespace(accepted=True)),

@@ -1020,7 +1020,7 @@ def offer_to_copy_left_runs(local_root=run_files.LOCAL_RUNS_DIR):
     if not left_runs:
         return
     run_names = "\n".join(record.stem for record in left_runs)
-    question = f"These runs are not, or not fully, on the data drive:\n\n{run_names}\n\nCopy them now?"
+    question = f"These runs are not, or not fully, on the NAS:\n\n{run_names}\n\nCopy them now?"
     if not messagebox.askyesno("Runs to copy", question):
         return
     for record in left_runs:

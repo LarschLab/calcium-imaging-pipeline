@@ -177,7 +177,7 @@ class PostRunDialog:
             record (run_files.RunRecord): Ended run.
             comments (str): General comments typed before the run.
             anatomy_params (dict): Anatomy values to start with.
-            copy_error (str): Why copying to the data drive failed, or None.
+            copy_error (str): Why copying to the NAS failed, or None.
             on_saved (callable): Called with the entered anatomy values once they are saved.
         """
         self.record = record
@@ -266,7 +266,7 @@ class PostRunDialog:
             entry.grid(row=2, column=column, sticky="ew", padx=(0, ROW_GAP_PX))
 
     def _build_buttons(self, frame, row):
-        """Add the buttons. **Try again** only shows while files are missing on the data drive.
+        """Add the buttons. **Try again** only shows while files are missing on the NAS.
 
         Args:
             frame (ttk.Frame): Frame to add to.
@@ -282,13 +282,13 @@ class PostRunDialog:
         self.save_button.grid(row=0, column=2)
 
     def _show_copy_status(self):
-        """Say where the files are, and offer to try again if they are not on the data drive."""
+        """Say where the files are, and offer to try again if they are not on the NAS."""
         if self.copy_error is None:
             self.copy_status_var.set(f"Logs are in {self.record.published_dir}")
             self.retry_button.grid_remove()
             return
         self.copy_status_var.set(
-            f"Not on the data drive: {self.copy_error}\nAll files are safe on this PC in {self.record.local_dir}"
+            f"Not on the NAS: {self.copy_error}\nAll files are safe on this PC in {self.record.local_dir}"
         )
         self.retry_button.grid()
 
@@ -312,7 +312,7 @@ class PostRunDialog:
         self._publish()
 
     def _publish(self):
-        """Copy what is missing to the data drive. Close the window if that was the last step."""
+        """Copy what is missing to the NAS. Close the window if that was the last step."""
         self.copy_error = run_files.try_to_publish(self.record)
         self._show_copy_status()
         if self.is_saved and self.copy_error is None:

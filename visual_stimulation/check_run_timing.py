@@ -5,7 +5,7 @@ windows as a real experiment. No fish is needed. Start it with the Python of the
 
     python visual_stimulation/check_run_timing.py
 
-All results end up in one zip file in `tmp/timing_checks`. Nothing is written to the data drive.
+All results end up in one zip file in `tmp/timing_checks`. Nothing is written to the NAS.
 """
 
 import datetime

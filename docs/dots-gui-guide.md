@@ -130,7 +130,7 @@ For analysis, use the recorded times, not the planned ones.
 | ScanImage missed a block | Click **Stop experiment**. Check **Loop**, the number of volumes and the external trigger, then start again. |
 | "Less than 15 s between recordings is untested" | Make the inter-block pause longer. |
 | The GUI window froze or disappeared during the experiment | Leave it. The stimuli continue and are saved on the rig PC. The next time you start the GUI, it offers to copy them. |
-| "Not on the data drive" after the run (the data drive is the NAS) | Your files are safe on the rig PC. Reconnect the NAS and click **Try again to copy**. |
+| "Not on the NAS" after the run | Your files are safe on the rig PC. Reconnect the NAS and click **Try again to copy**. |
 | "Runs to copy" when you start the GUI | An earlier run is not yet on the NAS. Click **Yes**. |
 | Frames came late | The number is in the metadata as `n_dropped_frames`. A standard run has about 166,000 frames, so more than about 160 is worth looking into. |
 

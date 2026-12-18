@@ -133,7 +133,7 @@ class PostRunDialogTests(unittest.TestCase):
         return closed_by_itself[0]
 
     def read_metadata(self):
-        """Read the metadata on the data drive.
+        """Read the metadata on the NAS.
 
         Returns:
             dict: Parameter name to value, as text.
@@ -142,7 +142,7 @@ class PostRunDialogTests(unittest.TestCase):
         return dict(pd.read_csv(path, dtype=str, keep_default_na=False).itertuples(index=False, name=None))
 
     def test_save_adds_answers_and_remembers_anatomy(self):
-        """Answers arrive on the data drive, anatomy values are remembered, the window closes."""
+        """Answers arrive on the NAS, anatomy values are remembered, the window closes."""
         is_closed = self.open_dialog(lambda dialog: dialog.fish_status_var.set("alive"), PostRunDialog.save)
         self.assertTrue(is_closed)
         metadata = self.read_metadata()
@@ -175,7 +175,7 @@ class PostRunDialogTests(unittest.TestCase):
         self.assertEqual(self.remembered, [])
 
     def test_try_again_copies_what_is_missing(self):
-        """With the data drive gone, saving keeps the window open; trying again finishes the job."""
+        """With the NAS gone, saving keeps the window open; trying again finishes the job."""
         errors = [OSError("network gone")]
         real_publish_run = run_files.publish_run
 
@@ -203,7 +203,7 @@ class PostRunDialogTests(unittest.TestCase):
         self.assertEqual(self.read_metadata()["fish_died"], "False")
 
     def test_anatomy_emptied_after_a_failed_copy_is_removed(self):
-        """The second save counts: anatomy values from the first one do not reach the data drive."""
+        """The second save counts: anatomy values from the first one do not reach the NAS."""
 
         def empty_anatomy(dialog):
             """Remove all anatomy values.

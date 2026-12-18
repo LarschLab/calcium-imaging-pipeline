@@ -193,7 +193,7 @@ def prepare_run(plan):
         run_files.RunRecord: Record of the new run.
 
     Raises:
-        OSError: If the data drive cannot be reached or the name is taken.
+        OSError: If the NAS cannot be reached or the name is taken.
     """
     record = reserve_local_run(plan, create_metadata_dir(plan))
     return record
@@ -482,7 +482,7 @@ def reserve_local_run(plan, meta_dir):
 
     Args:
         plan (DotsRunPlan): Plan with the fish ID and session.
-        meta_dir (Path): Metadata folder of the fish on the data drive.
+        meta_dir (Path): Metadata folder of the fish on the NAS.
 
     Returns:
         run_files.RunRecord: Record of the new run.

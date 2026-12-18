@@ -29,11 +29,11 @@ Use this file when
    - Behavior: no PsychoPy window, no Arduino access, deterministic simulated timestamps
    - Outputs: same CSV artifacts as a hardware run, written under the canonical tree rooted at the selected mock output directory
 5. Finalization and log writing
-    - Owner region: `visual_stimulation/run_files.py` run name, local files in `~/.calcium_imaging_pipeline/runs/<run>/`, copy to the data drive, recovery of runs left behind; `dots_runner.py` builds the tables
+    - Owner region: `visual_stimulation/run_files.py` run name, local files in `~/.calcium_imaging_pipeline/runs/<run>/`, copy to the NAS, recovery of runs left behind; `dots_runner.py` builds the tables
     - Outputs: experiment log CSV, block log CSV, trial sequence CSV, planned schedule CSV, planned blocks CSV, metadata CSV; session 2+ filenames add `_r<session>` before the artifact suffix while staying under the base fish metadata folder
 6. Questions after the run
    - Owner region: `PostRunDialog` in `visual_stimulation/dots_dialogs.py`, opened by `dots_gui.py`
-   - Output: fish status, comments and anatomy values added to the metadata CSV on the rig PC, then on the data drive. Skipping adds nothing
+   - Output: fish status, comments and anatomy values added to the metadata CSV on the rig PC, then on the NAS. Skipping adds nothing
    - Mock runs show the same window
 
 ## Other script families
