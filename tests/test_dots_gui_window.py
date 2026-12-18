@@ -19,6 +19,7 @@ from tests import fake_worker  # noqa: E402
 from dots_gui_fields import (  # noqa: E402
     DERIVED_FUNCTIONAL_FIELDS,
     FIELD_GROUP_NAMES,
+    SECTION_MORE,
     SECTION_ORIENTATION,
     sort_fields_into_sections,
 )
@@ -145,6 +146,11 @@ class MainWindowTests(unittest.TestCase):
         self.app.preview_plan()
         self.assertEqual(self.app.current_plan.metadata["fish_orientation"], "bottom-left")
         self.assertEqual([trial.stimulus_path for trial in self.app.current_plan.trials], order)
+
+    def test_more_settings_are_always_shown(self):
+        """The rarely changed settings are visible when the window opens, with no button to hide them."""
+        self.assertTrue(self.app.section_frames[SECTION_MORE].winfo_manager())
+        self.assertFalse(hasattr(self.app, "more_settings_button"))
 
     def test_orient_fish_uses_the_selector(self):
         """The alignment marker gets the selected orientation."""

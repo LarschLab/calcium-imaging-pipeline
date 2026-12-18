@@ -351,11 +351,9 @@ class DotsGuiApp:
         self.section_frames[SECTION_MICROSCOPE] = ttk.Frame(content)
         self.section_frames[SECTION_MICROSCOPE].grid(row=0, column=0, sticky="new")
         self._build_volume_panel(content).grid(row=0, column=1, sticky="new", padx=(2 * OUTER_PADDING_PX, 0))
-        self.more_settings_button = ttk.Button(content, command=self._toggle_more_settings)
-        self.more_settings_button.grid(row=1, column=0, sticky="w", pady=FIELD_GAP_PX)
+        ttk.Label(content, text="More settings").grid(row=1, column=0, sticky="w", pady=FIELD_GAP_PX)
         self.section_frames[SECTION_MORE] = ttk.Frame(content)
         self.section_frames[SECTION_MORE].grid(row=2, column=0, columnspan=2, sticky="ew")
-        self._toggle_more_settings()
         return section
 
     def _build_volume_panel(self, parent):
@@ -380,16 +378,6 @@ class DotsGuiApp:
             row=3, column=0, columnspan=2, sticky="w"
         )
         return panel
-
-    def _toggle_more_settings(self):
-        """Show or hide the settings that rarely change."""
-        more_frame = self.section_frames[SECTION_MORE]
-        if more_frame.winfo_manager():
-            more_frame.grid_remove()
-            self.more_settings_button.configure(text="Show more settings")
-        else:
-            more_frame.grid()
-            self.more_settings_button.configure(text="Hide more settings")
 
     def _build_review_section(self):
         """Create step 6: summary, timeline and legend.

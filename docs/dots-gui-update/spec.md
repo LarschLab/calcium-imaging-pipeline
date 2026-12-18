@@ -68,7 +68,7 @@ The cause of the failed first M013_f07 run (reported as 1840 volumes) is unknown
 | D1 | Order: protocol, fish, orient fish, check responses, microscope and timing, review, run. | Screenshot. |
 | D2 | The orientation selector is next to **Orient fish** and nowhere else. It still sets the alignment marker, the test bouts and the stimulus flip. | Unit tests for all three. |
 | D3 | Orientation is remembered, survives a protocol change, refreshes the preview without reshuffling stimuli, and keeps its name and position in the metadata CSV. | Unit tests. |
-| D4 | Rarely changed fields are under **More settings**. No field is lost. | Test: fields before and after are the same set. |
+| D4 | Rarely changed fields are under **More settings**, always visible. No field is lost. | Test: fields before and after are the same set. |
 | D5 | Orientation, volume count and **Run** are visible without scrolling at the rig's screen size. | Check on the rig. |
 
 ### E. Visual test
