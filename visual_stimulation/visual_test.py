@@ -7,6 +7,7 @@ starts and follows it is in `visual_test_window.py`.
 import math
 import time
 from dataclasses import dataclass
+from functools import partial
 
 import pandas as pd
 
@@ -225,7 +226,8 @@ def present_visual_test(test, fish_orientation, messages, stop_flag):
     try:
         stimulus = load_test_stimulus()
         runtime = get_mode_defaults(MODE_LOOP_BLOCKS)["runtime"]
-        projector = Projector(runtime, stimulus.n_dots, fish_orientation, should_stop=stop_flag.is_set)
+        should_stop = partial(run_process.is_stop_requested_or_gui_gone, stop_flag)
+        projector = Projector(runtime, stimulus.n_dots, fish_orientation, should_stop=should_stop)
         for repetition in range(test.n_repetitions):
             messages.put({"repetition": repetition, "start_unix_sec": time.time()})
             projector.show_blank(test.pause_before_sec)

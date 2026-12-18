@@ -69,6 +69,25 @@ class StopFlag:
         return is_stop_requested
 
 
+def is_stop_requested_or_gui_gone(stop_flag):
+    """Check whether a process that ends with the GUI should stop.
+
+    ``daemon`` processes end with a GUI that closes normally, but not with one that crashes or is
+    killed. Without this check such a process would keep the projector, and a restarted GUI would
+    open a second window on it.
+
+    Args:
+        stop_flag (StopFlag): Set by the GUI to stop the process.
+
+    Returns:
+        bool: True after a stop request, or once the GUI's process has ended.
+    """
+    gui_process = multiprocessing.parent_process()  # None only outside a child process, as in tests
+    is_gui_gone = gui_process is not None and not gui_process.is_alive()
+    should_stop = stop_flag.is_set() or is_gui_gone
+    return should_stop
+
+
 def run_worker(plan, record, messages, stop_flag):
     """Present and save one experiment. This is what the stimulus process runs.
 

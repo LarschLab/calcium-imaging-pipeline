@@ -6,8 +6,10 @@ asks for the position of the dot and then shows the marker until a key is presse
 """
 
 import math
+from functools import partial
 
 import run_process
+from dots_rig import never_stop
 
 from dots_defaults import (
     MONITOR_DISTANCE_CM,
@@ -124,16 +126,7 @@ def _create_marker(window, geometry):
     )
 
 
-def _never_stop():
-    """Stand in for a stop request that never comes.
-
-    Returns:
-        bool: Always False.
-    """
-    return False
-
-
-def show_fish_alignment(dot_position, runtime=None, should_stop=_never_stop):
+def show_fish_alignment(dot_position, runtime=None, should_stop=never_stop):
     """Show the marker until a key is pressed or a stop is requested.
 
     Args:
@@ -164,8 +157,9 @@ def present_fish_alignment(dot_position, runtime, messages, stop_flag):
         stop_flag (run_process.StopFlag): Set by the GUI to close the marker.
     """
     messages.cancel_join_thread()  # otherwise the process waits at its end until the GUI has read
+    should_stop = partial(run_process.is_stop_requested_or_gui_gone, stop_flag)
     try:
-        show_fish_alignment(dot_position, runtime, should_stop=stop_flag.is_set)
+        show_fish_alignment(dot_position, runtime, should_stop=should_stop)
     except Exception as error:  # reported in the GUI, which cannot see this process
         messages.put({"error": f"{type(error).__name__}: {error}"})
 
