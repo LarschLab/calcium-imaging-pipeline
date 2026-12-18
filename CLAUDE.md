@@ -125,3 +125,20 @@ commit directly. When that happens:
 - `git push` — commits stay local until explicitly asked to push.
 - `git rebase`, `git commit --amend`, or `git push --force` — or any other
   history-rewriting operation.
+
+## Agent routing
+
+The coding guidelines above always apply. For the rest, this repository has a router under `.agents/`: it points to the few files a task needs, so the whole repository does not have to be read.
+
+- **Short questions** that the prompt already answers: answer directly, without opening the router.
+- **Work in the repository:**
+  1. Open `.agents/workflows/repo-router.md`.
+  2. Follow it to the router of the area (preprocessing and analysis, or visual stimulation).
+  3. Read the smallest reference it names, and stage maps or the symbol index only if that is not enough.
+  4. Open the owning module before large scripts.
+- **Repo rules:**
+  - Keep the experiment tree of `utils.py`, unless the task is a deliberate change of the layout.
+  - Fix an output in the stage that writes it, not in a reader.
+  - Check an edit by running something; reasoning alone is not enough.
+  - When behavior, outputs or public functions change, update the matching file in `.agents/references/` in the same change.
+  - After a finished or paused piece of work, add an entry to the matching `recent-changes-*.md`.
