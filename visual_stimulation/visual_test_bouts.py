@@ -1,81 +1,75 @@
-# -*- coding: utf-8 -*-
-"""
-Description:
-    Quick test to check if the fish responds to visual stimuli and shows calcium activity
-    before starting a 2p experiment. Loads 3 stimuli, repeats each a few times, with
-    user-defined pre/post-stimulus pause, dot size, and fish orientation.
+"""Open the visual test without the dots GUI, to check whether the fish responds to moving dots.
 
-@author: Matilde Perrino
-Created on: 2025-07-11
+Original script by Matilde Perrino, 2025-07-11. The test itself is in `visual_test.py`.
 """
 
-from psychopy import visual, core, monitors, tools, gui
-import pandas as pd
-from pathlib import Path
+import argparse
+import tkinter as tk
+from tkinter import ttk
 
-# Ask user for parameters
-dlg = gui.Dlg(title="Stimulus Test Setup")
-dlg.addField("Pre-stimulus pause (sec):", 5.0)
-dlg.addField("Post-stimulus pause (sec):", 5.0)
-dlg.addField("Repetitions per stimulus:", 2)
-dlg.addField("Dot radius (cm):", 0.2)
-dlg.addField("Max number of dots:", 2)
-dlg.addField("Fish orientation:", choices=["bottom-left", "top-right"])
-if not dlg.show():
-    core.quit()
+from dots_gui_fields import FISH_ORIENTATIONS
+from gui_theme import apply_dark_theme
+from visual_test_window import VisualTestWindow
 
-pre_pause = float(dlg.data[0])
-post_pause = float(dlg.data[1])
-n_reps = int(dlg.data[2])
-dot_radius_cm = float(dlg.data[3])
-max_dots = int(dlg.data[4])
-fish_orientation = dlg.data[5]
-flip_coordinates = (fish_orientation == "bottom-left")
+PADDING_PX = 16
 
-# Load first 3 stimuli CSVs
-stimuli_dir = Path(r"Z:\FAC\FBM\CIG\jlarsch\default\D2c\Matilde\2p\stimuli_bout_2p")
-stimuli_files = sorted(stimuli_dir.glob("*.csv"))[:3]
-stimuli = {f.stem: pd.read_csv(f) for f in stimuli_files}
 
-# Monitor and window setup
-PIXELS_MONITOR = [1280, 800]
-monitor = monitors.Monitor('DLC_Projector', width=15.2)
-monitor.setSizePix(PIXELS_MONITOR)
-monitor.setDistance(1)
-PIXEL_CM_RATIO = tools.monitorunittools.cm2pix(1, monitor)
-FPS = 60
+def parse_args(argv=None):
+    """Read the command line.
 
-win = visual.Window(size=PIXELS_MONITOR, units="pix", fullscr=True, color="red", monitor=monitor, screen=1)
+    Args:
+        argv (list[str]): Arguments, or None for those of this program.
 
-# Create reusable dot objects
-dots = [visual.Circle(win, radius=dot_radius_cm, fillColor="black", units="cm") for _ in range(max_dots)]
+    Returns:
+        argparse.Namespace: ``fish_orientation``.
+    """
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fish-orientation", choices=FISH_ORIENTATIONS, default=FISH_ORIENTATIONS[0])
+    return parser.parse_args(argv)
 
-# Run all stimuli for the specified number of repetitions
-for rep in range(n_reps):
-    for name, df in stimuli.items():
-        n_dots = len(df.columns) // 2
-        n_frames = len(df)
 
-        # Pre-stimulus pause
-        for _ in range(int(pre_pause * FPS)):
-            win.flip()
+def build_orientation_selector(root, fish_orientation):
+    """Create the small window in which the orientation is chosen.
 
-        # Stimulus presentation
-        print(f"Showing {name.split('_')[0]}")
-        for frame in range(n_frames):
-            for d in range(n_dots):
-                x = df[f'dot{d}_x'][frame]
-                y = df[f'dot{d}_y'][frame]
-                if flip_coordinates:
-                    x, y = -x, -y
-                dots[d].pos = (x, y)
-                dots[d].draw()
-            win.flip()
+    Args:
+        root (tkinter.Tk): Main window.
+        fish_orientation (str): Orientation to start with.
 
-        # Post-stimulus pause
-        for _ in range(int(post_pause * FPS)):
-            win.flip()
+    Returns:
+        tkinter.StringVar: Selected orientation.
+    """
+    orientation_var = tk.StringVar(master=root, value=fish_orientation)
+    frame = ttk.Frame(root, padding=PADDING_PX)
+    frame.grid(row=0, column=0)
+    ttk.Label(frame, text="Fish orientation").grid(row=0, column=0, padx=(0, PADDING_PX))
+    selector = ttk.Combobox(frame, textvariable=orientation_var, state="readonly", values=FISH_ORIENTATIONS)
+    selector.grid(row=0, column=1)
+    return orientation_var
 
-# Close window when done
-win.close()
-core.quit()
+
+def is_projector_free():
+    """Say that nothing else uses the projector: without the GUI only the operator can know.
+
+    Returns:
+        bool: Always True.
+    """
+    return True
+
+
+def main(argv=None):
+    """Open the test window and wait until it is closed.
+
+    Args:
+        argv (list[str]): Command line arguments, or None for those of this program.
+    """
+    args = parse_args(argv)
+    root = tk.Tk()
+    root.title("Visual test bouts")
+    apply_dark_theme(root)
+    orientation_var = build_orientation_selector(root, args.fish_orientation)
+    VisualTestWindow(root, orientation_var.get, is_projector_free, on_close=root.destroy)
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()

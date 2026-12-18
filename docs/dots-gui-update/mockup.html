@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dots GUI mockup</title>
+<style>
+:root{--root:#0b1120;--panel:#111827;--alt:#0f172a;--field:#182235;--fg:#e5edf7;--muted:#94a3b8;--line:#263244;--primary:#22d3ee;--ink:#04111f;--amber:#f59e0b;--warn:#f97316}
+*{box-sizing:border-box}
+body{margin:0;background:#d9dee6;color:#18212f;font:14px/1.4 "Segoe UI",system-ui,sans-serif;padding:20px}
+.bar{max-width:1280px;margin:0 auto 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar button{font:inherit;padding:7px 14px;border:1px solid #8793a5;background:#fff;color:#18212f;cursor:pointer}
+.bar button[aria-pressed=true]{background:#18212f;color:#fff;border-color:#18212f}
+.bar span{margin-left:auto;color:#465266}
+.win{max-width:1280px;margin:0 auto;background:var(--root);color:var(--fg);border:1px solid #3a475b}
+.title{background:#eef1f5;color:#222b38;padding:6px 12px;font-size:12px}
+.body{padding:12px;display:grid;gap:10px}
+fieldset{border:1px solid var(--line);background:var(--panel);margin:0;padding:8px 12px 12px;min-width:0}
+legend{color:var(--primary);font-weight:600;padding:0 6px}
+label,.lab{color:var(--fg)}
+.muted{color:var(--muted)}
+input[type=text],select{width:100%;min-width:0;background:var(--field);color:var(--fg);border:1px solid var(--line);padding:5px 7px;font:inherit}
+input[readonly]{color:var(--muted);background:var(--alt)}
+input[type=checkbox],input[type=radio]{accent-color:var(--primary);width:15px;height:15px;margin:0;flex:none}
+.win button{font:inherit;background:var(--field);color:var(--fg);border:1px solid var(--line);padding:6px 12px;cursor:pointer;white-space:nowrap}
+.win button:hover{background:var(--line)}
+.win button.go{background:var(--primary);color:var(--ink);border-color:var(--primary);font-weight:600}
+.win button:disabled{background:var(--alt);color:var(--muted);border-color:var(--line);cursor:default}
+:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.row{display:flex;gap:8px;align-items:center}.grow{flex:1;min-width:0}
+.three{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:10px}
+.form{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:6px 10px;align-items:center}
+.form.one{grid-template-columns:auto minmax(0,1fr)}
+.checks{display:grid;gap:8px;margin-top:10px}.checks label{display:flex;gap:8px;align-items:center}
+.micro{display:grid;grid-template-columns:1fr 1fr 1.05fr;gap:18px}
+.sum{border-left:3px solid var(--primary);padding:2px 0 2px 14px}
+.eq{display:flex;align-items:flex-end;gap:10px;margin:6px 0}
+.eq div{text-align:center}.eq b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.eq .tot b{color:var(--primary)}.eq .op{font-size:20px;color:var(--muted);padding-bottom:19px}.eq small,.small{font-size:12px;color:var(--muted)}
+details summary{cursor:pointer;color:var(--primary);margin-top:8px}
+svg{display:block;width:100%;height:auto}
+.foot{border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:12px;align-items:center;background:var(--panel)}
+.foot .go{min-width:170px}
+.dlg{max-width:680px}.dlg .body{padding:18px;background:var(--panel);gap:12px}
+.item{display:flex;gap:10px;align-items:flex-start;padding:3px 0}.item input{margin-top:3px}
+.item strong{color:var(--primary);font-weight:600}
+.note{border-left:3px solid var(--primary);background:var(--alt);padding:8px 12px}.note.bad{border-color:var(--warn)}
+.path{font:12px/1.4 Consolas,ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere}
+.btns{display:flex;gap:8px;justify-content:flex-end}
+.err{color:var(--warn);min-height:1.4em}
+#test,#live{max-width:860px}
+.state{display:grid;grid-template-columns:1fr auto;align-items:end;gap:16px;padding:10px 14px;background:var(--alt);border-left:6px solid var(--line)}
+.state b{display:block;font-size:30px;line-height:1.2;font-weight:600}.state .count{font-size:44px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.state.still{border-color:#b7791f}.state.move{border-color:var(--primary);background:var(--primary);color:var(--ink)}.state.move .muted{color:var(--ink)}
+.key{display:flex;gap:16px;flex-wrap:wrap}.key i{display:inline-block;width:11px;height:11px;margin-right:5px}
+.speed{max-width:860px;margin:10px auto;color:#465266;display:flex;gap:8px;align-items:center}
+.speed label{color:inherit;white-space:nowrap}.speed select{width:auto;background:#fff;color:#18212f;border-color:#8793a5}
+[hidden]{display:none!important}
+@media(max-width:860px){.three,.micro{grid-template-columns:1fr}.form{grid-template-columns:auto minmax(0,1fr)}.foot{flex-wrap:wrap}}
+</style></head><body>
+<nav class="bar" aria-label="Mockup screens">
+<button data-go="main" aria-pressed="true">Main window</button><button data-go="test" aria-pressed="false">Visual test</button><button data-go="check" aria-pressed="false">Checklist</button><button data-go="live" aria-pressed="false">During the run</button><button data-go="post" aria-pressed="false">After the run</button><button data-go="stop" aria-pressed="false">After a stopped run</button>
+<span>Mockup with example values. Nothing here is saved.</span></nav>
+
+<section id="main" class="win"><div class="title">Dots Experiment Launcher</div><div class="body">
+<fieldset><legend>1. Protocol</legend><div class="row">
+<select aria-label="Protocol" style="width:190px"><option>Loop Blocks</option><option>Loop Stimuli</option><option>Continuous Session</option></select>
+<label for="sf">Stimulus folder</label><input id="sf" type="text" class="grow" value="Z:\...\2p_stims\example_mapping"><button>Browse</button><button>Use sample</button>
+<label class="row"><input type="checkbox"> Mock run</label></div></fieldset>
+<div class="three">
+<fieldset><legend>2. Fish</legend><div class="form">
+<label for="a1">Fish ID</label><input id="a1" type="text" value="X000_f01"><label for="a2">Session</label><input id="a2" type="text" value="1">
+<label for="a3">Birth date</label><input id="a3" type="text" value="2026-11-26"><label for="a4">Age (dpf)</label><input id="a4" type="text" value="21" readonly>
+<label for="a5">Genotype</label><input id="a5" type="text" value="huc:H2B-GCamp6s"><label for="a6">Size</label><input id="a6" type="text" value="medium">
+<label for="a7">Experiment</label><input id="a7" type="text" value="example_experiment"><label for="a8">Experimenter</label><input id="a8" type="text" value="Danin">
+<label for="a9">Embedding time</label><input id="a9" type="text"><label for="a10">Comments</label><input id="a10" type="text">
+</div></fieldset>
+<fieldset><legend>3. Orient fish</legend>
+<label for="ori">Fish orientation</label><div class="row" style="margin-top:6px"><select id="ori" class="grow"><option>bottom-left</option><option selected>top-right</option></select><button>Orient fish</button></div>
+<p class="small" style="margin:10px 0 0">Also sets the direction of the test bouts and stimuli.</p></fieldset>
+<fieldset><legend>4. Check responses</legend><button style="width:100%" data-go="test">Visual test bouts</button>
+<div class="checks"><label><input type="checkbox"> Responds to bouts</label><label><input type="checkbox"> Responds to OMR</label><label><input type="checkbox"> Responds to vibrations</label></div></fieldset>
+</div>
+<fieldset><legend>5. Microscope and stimulus timing</legend><div class="micro">
+<div class="form one"><label for="b1">Frames / plane</label><input id="b1" type="text" value="3"><label for="b2">Number of planes</label><input id="b2" type="text" value="5"><label for="b3">Step size (um)</label><input id="b3" type="text" value="10"><label for="b4">AOM power (mW)</label><input id="b4" type="text" value="30"></div>
+<div class="form one"><label for="c1">Pre-stim pause (s)</label><input id="c1" type="text" value="12.5"><label for="c2">Post-stim pause (s)</label><input id="c2" type="text" value="12.5"><label for="c3">Inter-block pause (s)</label><input id="c3" type="text" value="20"><label for="c4">Stimuli repetitions</label><input id="c4" type="text" value="4"></div>
+<div class="sum"><div>Volumes per block to enter in ScanImage</div><div class="eq"><div><b>1824</b><small>computed</small></div><span class="op">+</span><div><b>10</b><small>buffer</small></div><span class="op">=</span><div class="tot"><b>1834</b><small>total</small></div></div>
+<div class="small">Computed: 911.7 s block x 2 volumes/s.<br>Buffer: 3 s projector lag + 2 s spare.<br>Recording ends 18 s before the next block.</div></div>
+</div><details><summary>More settings</summary><div class="form" style="margin-top:8px;grid-template-columns:repeat(3,auto minmax(0,1fr))">
+<span>Acquisition mode</span><input type="text" aria-label="Acquisition mode" value="resonant"><span>ETL start</span><input type="text" aria-label="ETL start" value="-20"><span>Pump speed</span><input type="text" aria-label="Pump speed" value="0">
+<span>Volume flyback</span><input type="text" aria-label="Volume flyback" value="0"><span>Frame flyback</span><input type="text" aria-label="Frame flyback" value="0"><span>Projector LED</span><input type="text" aria-label="Projector LED" value="40">
+<span>Stimuli / block</span><input type="text" aria-label="Stimuli per block" value="20"><span>Max dots</span><input type="text" aria-label="Max dots" value="1"><label class="row"><input type="checkbox"> Motion correction</label></div></details></fieldset>
+<fieldset><legend>6. Review</legend><div class="muted" style="margin-bottom:6px">10 stimuli, 40 trials, 3 blocks, 46:15 total</div>
+<svg viewBox="0 0 1200 92" role="img" aria-label="Timeline with baseline block B0 and stimulus blocks B1 and B2"><g id="tl"></g></svg>
+<div class="row small" style="gap:16px;margin-top:4px;flex-wrap:wrap"><span><i style="display:inline-block;width:11px;height:11px;background:#1d4ed8"></i> Rest</span><span><i style="display:inline-block;width:11px;height:11px;background:#7c3aed"></i> Inter-block pause</span><span>Other colours: one per stimulus</span></div></fieldset>
+</div><div class="foot"><div class="grow muted">Preview is current. Run will use this exact schedule.</div><div>Volumes per block: 1824 + 10 = <b style="color:var(--primary)">1834</b></div><button>Quit</button><button class="go" data-go="check">Run</button></div></section>
+
+<section id="test" class="win" hidden><div class="title">Visual test bouts</div><div class="body" style="background:var(--panel);padding:16px">
+<div class="row" style="flex-wrap:wrap;gap:10px 14px"><label for="t1">Repetitions</label><input id="t1" type="text" inputmode="numeric" value="6" style="width:56px"><label for="t2">Pause before (s)</label><input id="t2" type="text" value="5" style="width:56px"><label for="t3">Pause after (s)</label><input id="t3" type="text" value="5" style="width:56px"><label for="t4">Dot radius (cm)</label><input id="t4" type="text" value="0.2" style="width:56px"><span class="grow"></span><span class="muted">Orientation: <span id="oriTest">top-right</span></span></div>
+<div class="state" id="state"><div><span class="muted" id="rep"></span><b id="what"></b></div><div><span class="muted" id="cap"></span><div class="count" id="count"></div></div></div>
+<div><div class="row"><span class="grow">Whole test</span><span class="muted" id="left"></span></div><svg viewBox="0 0 820 62" role="img" aria-label="All repetitions with the current position"><g id="all"></g></svg></div>
+<div><div>This repetition</div><svg viewBox="0 0 820 76" role="img" aria-label="Current repetition with each dot bout marked"><g id="one"></g></svg></div>
+<div class="small key"><span><i style="background:#263244"></i>Blank</span><span><i style="background:#8a5a14"></i>Dots visible, not moving</span><span><i style="background:#22d3ee"></i>Dots moving</span><span><i style="background:#f8fafc;width:3px"></i>Now</span></div>
+<div class="err" id="terr" role="alert"></div>
+<div class="btns"><button data-go="main">Close</button><button id="run" class="go">Start test</button></div></div></section>
+<div class="speed" id="speed" hidden><label for="sp">Mockup playback speed</label><select id="sp"><option value="1">1x, real time</option><option value="5">5x</option><option value="15">15x</option></select></div>
+
+<section id="check" class="win dlg" hidden><div class="title">Pre-run checklist</div><div class="body"><div>Confirm each item before starting the experiment.</div><div id="items">
+<label class="item"><input type="checkbox"><span>Fish is oriented to the <span id="oriText">top-right</span> alignment marker.</span></label>
+<label class="item"><input type="checkbox"><span>In ScanImage, enter 1824 (computed) + 10 (buffer) = <strong>1834 volumes</strong>.</span></label>
+<label class="item"><input type="checkbox"><span>External trigger is armed.</span></label>
+<label class="item"><input type="checkbox"><span>Acquisition is started with <strong>Loop</strong>, not Grab.</span></label>
+<label class="item"><input type="checkbox"><span>Light-path levers are set.</span></label>
+<label class="item"><input type="checkbox"><span>Fish, stimulus folder and schedule are correct.</span></label></div>
+<div class="btns"><button data-go="main">Cancel</button><button id="start" class="go" data-go="live" disabled>Start</button></div></div></section>
+
+<section id="live" class="win" hidden><div class="title">Experiment running</div><div class="body" style="background:var(--panel);padding:16px">
+<div class="row"><span class="grow">X000_f01, session 1</span><span class="muted">Loop Blocks</span></div>
+<div class="state" id="lstate"><div><span class="muted" id="lrep"></span><b id="lwhat"></b></div><div><span class="muted" id="lcap"></span><div class="count" id="lcount"></div></div></div>
+<div><div class="row"><span class="grow">Whole experiment</span><span class="muted" id="lleft"></span></div><svg viewBox="0 0 820 62" role="img" aria-label="Blocks and stimuli with the current position"><g id="lall"></g></svg></div>
+<div class="note" id="ltrig"></div>
+<div id="stopask" class="note bad" hidden><div class="row"><span class="grow">Stop the experiment? Logs so far are kept and marked incomplete.</span><button id="keep">Keep running</button><button id="yes">Stop</button></div></div>
+<div class="btns"><button id="lstop">Stop experiment</button></div></div></section>
+<div class="speed" id="lspeed" hidden><label for="lpos">Mockup: jump to</label><select id="lpos"><option value="300">Baseline, block 0</option><option value="920">Pause between blocks</option><option value="1235" selected>Stimulus in block 1</option><option value="1260">Pause in block 1</option><option value="2500">Stimulus in block 2</option></select></div>
+
+<section id="post" class="win dlg" hidden><div class="title">After the run</div><div class="body">
+<div class="note" id="okNote"><div>Run complete. Stimulus logs are saved.</div><div class="path">X000_f01\01_raw\2p\metadata\2026-12-17-1436_fX000_f01_*</div></div>
+<div class="note bad" id="badNote"><div>Run stopped during block 1. Everything up to that point is saved and marked incomplete.</div><div class="path">X000_f01\01_raw\2p\metadata\incomplete_runs\2026-12-17-1436_fX000_f01_*</div></div>
+<fieldset><legend>Fish</legend><div class="form"><label for="p1">Fish ID</label><input id="p1" type="text" value="X000_f01" readonly><label for="p2">Session</label><input id="p2" type="text" value="1" readonly></div>
+<div class="row" style="margin:12px 0;gap:16px" role="radiogroup" aria-label="Fish status"><span>Fish after the run</span><label class="row"><input type="radio" name="f"> Alive</label><label class="row"><input type="radio" name="f"> Died</label></div>
+<label for="p3">Comments</label><input id="p3" type="text" style="margin-top:5px"></fieldset>
+<fieldset><legend>Anatomy stack</legend><div class="muted" style="margin-bottom:8px">Filled in from your last run. Check before saving.</div><div class="form">
+<label for="q1">Frames / slice</label><input id="q1" type="text" value="600"><label for="q2">Step size (um)</label><input id="q2" type="text" value="2">
+<label for="q3">Wavelength (nm)</label><input id="q3" type="text" value="1020"><label for="q4">AOM</label><input id="q4" type="text" value="40-70"></div></fieldset>
+<div class="err" id="err" role="alert"></div>
+<div class="btns"><button data-go="main">Skip, keep logs only</button><button class="go" id="save">Save</button></div></div></section>
+<script>
+function show(name){var post=name==='post'||name==='stop';if(name!=='test')halt();document.getElementById('speed').hidden=name!=='test';document.getElementById('lspeed').hidden=name!=='live';document.getElementById('stopask').hidden=true;['main','test','check','live'].forEach(function(id){document.getElementById(id).hidden=id!==name});
+document.getElementById('post').hidden=!post;document.getElementById('okNote').hidden=name!=='post';document.getElementById('badNote').hidden=name!=='stop';
+document.getElementById('err').textContent='';
+document.querySelectorAll('.bar button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.go===name)});window.scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.go)})});
+var boxes=[].slice.call(document.querySelectorAll('#items input'));
+boxes.forEach(function(b){b.addEventListener('change',function(){document.getElementById('start').disabled=!boxes.every(function(x){return x.checked})})});
+document.getElementById('ori').addEventListener('change',function(e){document.getElementById('oriText').textContent=document.getElementById('oriTest').textContent=e.target.value});
+document.getElementById('save').addEventListener('click',function(){var ok=document.querySelector('input[name=f]:checked');document.getElementById('err').textContent=ok?'':'Choose whether the fish is alive or died.';if(ok)this.textContent='Saved'});
+document.querySelectorAll('input[name=f]').forEach(function(r){r.addEventListener('change',function(){document.getElementById('err').textContent=''})});
+(function(){var s='',block=911.7,gap=20,total=3*block+2*gap,k=1140/total,x0=50;
+function rect(t,d,y,h,c){s+='<rect x="'+(x0+t*k)+'" y="'+y+'" width="'+Math.max(d*k,2)+'" height="'+h+'" fill="'+c+'"/>'}
+rect(0,block,12,30,'#1d4ed8');
+for(var b=1;b<3;b++){var t0=b*(block+gap);rect(t0-gap,gap,12,30,'#7c3aed');for(var i=0;i<20;i++){var hue=((i*7+b*3)%10)*36;rect(t0+i*45.58+12.5,20.58,12,30,'hsl('+hue+' 75% 66%)')}}
+for(b=0;b<3;b++){var a=b*(block+gap);rect(a,block,56,4,b?'#f8fafc':'#38bdf8');s+='<text x="'+(x0+(a+block/2)*k)+'" y="80" text-anchor="middle" fill="#e5edf7" font-size="14">B'+b+(b?'':' baseline')+'</text>'}
+document.getElementById('tl').innerHTML=s})();
+
+var STIM=18.4,FIRST=5,STEP=.6,BOUTS=15,MOVE_END=FIRST+STEP*(BOUTS-1),now=0,timer=null,last=0;
+function el(id){return document.getElementById(id)}
+function cfg(){return{n:+el('t1').value,pre:+el('t2').value,post:+el('t3').value}}
+function valid(c){return Number.isInteger(c.n)&&c.n>0&&c.n<=30&&c.pre>=0&&c.post>=0&&el('t2').value!==''&&el('t3').value!==''}
+function mmss(t){t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+('0'+t%60).slice(-2)}
+function box(x,y,w,h,c){return '<rect x="'+x.toFixed(1)+'" y="'+y+'" width="'+Math.max(w,0).toFixed(1)+'" height="'+h+'" fill="'+c+'"/>'}
+function txt(x,y,t,a){return '<text x="'+x.toFixed(1)+'" y="'+y+'" fill="#94a3b8" font-size="13" text-anchor="'+(a||'middle')+'">'+t+'</text>'}
+function draw(){var c=cfg();if(!valid(c))return;var cyc=c.pre+STIM+c.post,tot=cyc*c.n,k=820/tot,i=Math.min(Math.floor(now/cyc),c.n-1),u=now-i*cyc-c.pre,s='',j;
+for(j=0;j<c.n;j++){var a=j*cyc;s+=box(a*k,8,cyc*k-2,26,'#263244')+box((a+c.pre)*k,8,STIM*k,26,'#8a5a14')+box((a+c.pre+FIRST)*k,8,(MOVE_END-FIRST)*k,26,'#22d3ee')+txt((a+cyc/2)*k,54,j+1)}
+el('all').innerHTML=s+box(Math.min(now*k,817),2,3,38,'#f8fafc');
+k=820/cyc;s=box(0,8,820,30,'#263244')+box(c.pre*k,8,STIM*k,30,'#8a5a14');for(j=0;j<BOUTS;j++)s+=box((c.pre+FIRST+j*STEP)*k-3,8,6,30,'#22d3ee');
+s+=txt(c.pre*k,60,'dots appear '+c.pre+' s')+txt((c.pre+(FIRST+MOVE_END)/2)*k,60,'moving '+(c.pre+FIRST)+' to '+(c.pre+MOVE_END).toFixed(1)+' s')+txt(Math.min((c.pre+STIM)*k,740),60,'dots gone '+(c.pre+STIM).toFixed(1)+' s');
+el('one').innerHTML=s+box(Math.min((now-i*cyc)*k,817),2,3,42,'#f8fafc');
+var st=el('state'),done=now>=tot;st.className='state';el('rep').textContent=done?'':'Repetition '+(i+1)+' of '+c.n;el('left').textContent=mmss(tot-now)+' left of '+mmss(tot);
+if(done){el('what').textContent='Test finished';el('cap').textContent='';el('count').textContent='';return}
+if(u>=FIRST&&u<=MOVE_END){st.className='state move';el('what').textContent='Dots moving';el('cap').textContent='stops in';el('count').textContent=Math.ceil(MOVE_END-u)+' s';return}
+if(u>=0&&u<STIM)st.className='state still';
+el('what').textContent=u>=0&&u<STIM?'Dots visible, not moving':'Blank';var next=u<FIRST?FIRST-u:(i<c.n-1?cyc-u+FIRST:null);
+el('cap').textContent=next===null?'':'next movement in';el('count').textContent=next===null?'':Math.ceil(next)+' s'}
+function lock(on){['t1','t2','t3','t4'].forEach(function(x){el(x).disabled=on});el('run').textContent=on?'Stop test':'Start test'}
+function halt(){if(timer){clearInterval(timer);timer=null;lock(false)}now=0;draw()}
+function tick(){var t=performance.now();now+=(t-last)/1000*el('sp').value;last=t;var c=cfg(),tot=(c.pre+STIM+c.post)*c.n;if(now>=tot){now=tot;clearInterval(timer);timer=null;lock(false)}draw()}
+el('run').addEventListener('click',function(){if(timer){halt();return}if(!valid(cfg())){el('terr').textContent='Enter 1 to 30 repetitions and pauses of 0 s or more.';return}now=0;last=performance.now();lock(true);timer=setInterval(tick,100);draw()});
+['t1','t2','t3'].forEach(function(x){el(x).addEventListener('input',function(){el('terr').textContent='';now=0;draw()})});
+function live(){var B=911.7,G=20,T=45.585,S=20.585,P=12.5,tot=3*B+2*G,t=+el('lpos').value,k=820/tot,s='',b,i;
+for(b=0;b<3;b++){var a=b*(B+G);s+=box(a*k,8,B*k,26,b?'#263244':'#1d4ed8');if(b)for(i=0;i<20;i++)s+=box((a+i*T+P)*k,8,S*k,26,'#22d3ee');s+=txt((a+B/2)*k,54,b?'block '+b:'block 0, baseline')}
+el('lall').innerHTML=s+box(t*k,2,3,38,'#f8fafc');b=Math.min(Math.floor(t/(B+G)),2);var u=t-b*(B+G),st=el('lstate'),w,c,n,r='Block '+b+' of 2';st.className='state';
+if(u>B){w='Pause between blocks';c='block '+(b+1)+' in';n=B+G-u}else if(!b){w='Baseline, no stimulus';c='ends in';n=B-u;r='Block 0, baseline'}
+else{i=Math.floor(u/T);var v=u-i*T;r+=', stimulus '+(i+1)+' of 20';if(v>=P&&v<P+S){w='Stimulus on';c='ends in';n=P+S-v;st.className='state move';r+=': example_stimulus_03'}else{w='Pause';c='next stimulus in';n=v<P?P-v:T-v+P}}
+el('lwhat').textContent=w;el('lrep').textContent=r;el('lcap').textContent=c;el('lcount').textContent=n>90?mmss(n):Math.ceil(n)+' s';el('lleft').textContent=mmss(tot-t)+' left of '+mmss(tot);
+el('ltrig').textContent='Block '+b+' was triggered at '+['14:36:37','14:52:12','15:07:47'][b]+'. ScanImage should be on acquisition '+(b+1)+'.'}
+el('lpos').addEventListener('change',live);el('lstop').addEventListener('click',function(){el('stopask').hidden=false});el('keep').addEventListener('click',function(){el('stopask').hidden=true});el('yes').addEventListener('click',function(){show('stop')});live();
+draw();
+if(location.hash){var h=location.hash.slice(1).split('@');show(h[0]);if(h[1]){now=+h[1];draw()}}
+</script></body></html>
