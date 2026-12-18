@@ -510,6 +510,7 @@ class DotsGuiApp:
         self._install_label_tooltip(label, group, field)
         if field == "fish_orientation":
             widget = ttk.Combobox(frame, textvariable=variable, state="readonly", values=FISH_ORIENTATIONS, width=12)
+            self.orientation_selector = widget
         elif isinstance(variable, tk.BooleanVar):
             widget = ttk.Checkbutton(frame, variable=variable)
         else:
@@ -673,10 +674,17 @@ class DotsGuiApp:
             messagebox.showwarning("Projector in use", "Stop the visual test first.")
             return
         runtime = self.current_plan.runtime if self.current_plan else self.runtime_defaults
-        self.alignment_process = create_alignment_process(self._selected_fish_orientation(), runtime)
-        self.alignment_process.start()
+        try:
+            process = create_alignment_process(self._selected_fish_orientation(), runtime)
+            process.start()
+        except Exception as error:  # for example when Windows cannot start a process
+            messagebox.showerror("Fish orientation failed", str(error))
+            self.status_var.set(f"Fish orientation failed: {error}")
+            return
+        self.alignment_process = process
         self.alignment_stop_deadline = None
         self.orient_button.configure(text=CLOSE_MARKER_BUTTON_TEXT)
+        self.orientation_selector.configure(state="disabled")  # the marker shows the orientation it started with
         self.status_var.set("Marker on the projector. Close it here or with any key on the projector.")
         self.root.after(ALIGNMENT_REFRESH_MS, self._follow_fish_alignment)
 
@@ -698,6 +706,7 @@ class DotsGuiApp:
             return
         self.alignment_process = None
         self.orient_button.configure(text=ORIENT_BUTTON_TEXT)
+        self.orientation_selector.configure(state="readonly")
         if error_text:
             messagebox.showerror("Fish orientation failed", error_text)
             self.status_var.set(f"Fish orientation failed: {error_text}")

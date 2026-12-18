@@ -165,8 +165,17 @@ class MainWindowTests(unittest.TestCase):
             worker (callable): Function the process runs, with the arguments of ``present_fish_alignment``.
         """
         def create_process(dot_position, runtime):
-            """Prepare the process with the test's worker."""
-            return line_fish_alignment.create_alignment_process(dot_position, runtime, worker=worker)
+            """Prepare the process with the test's worker.
+
+            Args:
+                dot_position (str): Corner with the dot.
+                runtime (dict): Rig settings.
+
+            Returns:
+                run_process.StimulusProcess: Process that is not started yet.
+            """
+            process = line_fish_alignment.create_alignment_process(dot_position, runtime, worker=worker)
+            return process
 
         patcher = patch.object(dots_gui, "create_alignment_process", create_process)
         patcher.start()
@@ -193,10 +202,12 @@ class MainWindowTests(unittest.TestCase):
         self.show_marker(fake_worker.show_marker_until_stopped)
         self.assertEqual(self.app.orient_button.cget("text"), dots_gui.CLOSE_MARKER_BUTTON_TEXT)
         self.assertFalse(self.app._is_projector_free())
+        self.assertEqual(str(self.app.orientation_selector.cget("state")), "disabled")  # marker and plan agree
         self.root.update()  # the GUI is not blocked by the marker
         self.app._toggle_fish_alignment()
         self.assertLess(self.wait_for_marker_to_close(5), 5)
         self.assertEqual(self.app.orient_button.cget("text"), dots_gui.ORIENT_BUTTON_TEXT)
+        self.assertEqual(str(self.app.orientation_selector.cget("state")), "readonly")
         self.assertIn("closed", self.app.status_var.get())
 
     def test_a_marker_that_does_not_react_is_ended(self):
@@ -206,6 +217,18 @@ class MainWindowTests(unittest.TestCase):
         self.app._toggle_fish_alignment()
         self.assertLess(self.wait_for_marker_to_close(5), 5)
         self.assertTrue(self.app._is_projector_free())
+
+    def test_marker_that_cannot_start_leaves_the_projector_free(self):
+        """If the process cannot start, the error is shown and nothing stays blocked."""
+        with (
+            patch.object(dots_gui, "create_alignment_process", side_effect=OSError("cannot start a process")),
+            patch.object(dots_gui.messagebox, "showerror") as show_error,
+        ):
+            self.app._toggle_fish_alignment()
+        self.assertIn("cannot start", show_error.call_args.args[1])
+        self.assertTrue(self.app._is_projector_free())
+        self.assertEqual(self.app.orient_button.cget("text"), dots_gui.ORIENT_BUTTON_TEXT)
+        self.assertEqual(str(self.app.orientation_selector.cget("state")), "readonly")
 
     def test_marker_error_is_shown(self):
         """A rig without projector reports why the marker failed."""

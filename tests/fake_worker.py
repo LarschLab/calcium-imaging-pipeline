@@ -1,6 +1,7 @@
 """Stimulus processes for tests: the real worker on the simulated rig instead of real hardware."""
 
 import json
+import os
 import sys
 import time
 from unittest.mock import patch
@@ -140,8 +141,23 @@ def show_marker_until_stopped(dot_position, runtime, messages, stop_flag):
         messages (multiprocessing.Queue): Not used.
         stop_flag (run_process.StopFlag): Set by the GUI to close the marker.
     """
-    while not stop_flag.is_set():
+    while not run_process.is_stop_requested_or_gui_gone(stop_flag):
         time.sleep(0.01)
+
+
+def record_pid_and_show_marker(pid_path, dot_position, runtime, messages, stop_flag):
+    """Save this process's id, then behave like the marker until it should stop.
+
+    Args:
+        pid_path (str): File to write the process id to.
+        dot_position (str): Not used.
+        runtime (dict): Not used.
+        messages (multiprocessing.Queue): Not used.
+        stop_flag (run_process.StopFlag): Set by the GUI to close the marker.
+    """
+    with open(pid_path, "w", encoding="utf-8") as pid_file:
+        pid_file.write(str(os.getpid()))
+    show_marker_until_stopped(dot_position, runtime, messages, stop_flag)
 
 
 def ignore_marker_stop(dot_position, runtime, messages, stop_flag):

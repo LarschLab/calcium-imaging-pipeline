@@ -12,6 +12,16 @@ Append-only handoff log for PsychoPy run scripts, triggers, metadata logging, an
 - Next likely breakpoint:
 - Rerun implications:
 
+## 2026-12-18 - orientation marker: findings of the review
+- Date and label: 2026-12-18, marker review fixes
+- Slice goal: Fix what Codex found in the marker change.
+- What changed:
+  - A marker or visual test whose GUI crashed kept running and could share the projector with a restarted GUI. Both now stop once the GUI's process has ended (`run_process.is_stop_requested_or_gui_gone`); the experiment still goes on without the GUI, as before.
+  - The orientation selector is locked while the marker is shown, so marker, visual test and plan always use the same orientation.
+  - A marker that cannot start shows the error and leaves the projector free.
+- What remains broken: Nothing known; not yet tried on the rig.
+- Rerun implications: None; experiment files and timing are unchanged.
+
 ## 2026-12-18 - more settings always shown
 - Date and label: 2026-12-18, more settings
 - Slice goal: No setting is hidden behind a button.
