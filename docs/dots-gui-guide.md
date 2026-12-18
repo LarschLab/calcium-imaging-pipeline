@@ -34,7 +34,7 @@ A **mock run** goes through all the steps without the projector, the Arduino or 
 3. Tick **Mock run**.
 4. Click **Run**, tick the checklist and click **Start**.
 
-The files of a mock run go to `tmp/mock_runs` in the repository, not to the data drive.
+The files of a mock run go to `tmp/mock_runs` in the repository, never to the NAS.
 
 ## Run an experiment
 
@@ -100,13 +100,15 @@ The logs are already safe when this window opens. The GUI closes afterwards, so 
 
 ## Where your files are
 
-Every run is saved twice: first on the rig PC, then on the data drive.
+Your files go to your own folder on the NAS, the same place as before the GUI:
 
-| Place | Folder |
-|---|---|
-| Rig PC, during the run | `.calcium_imaging_pipeline/runs/<run name>/` in your user folder |
-| Data drive, finished runs | `<fish ID>/01_raw/2p/metadata/` |
-| Data drive, stopped or crashed runs | `<fish ID>/01_raw/2p/metadata/incomplete_runs/` |
+```text
+Z:\FAC\FBM\CIG\jlarsch\default\D2c\07_Data\<experimenter>\Microscopy\<fish ID>\01_raw\2p\metadata\
+```
+
+`<experimenter>` is what you type in the **Experimenter** field, so check that it matches the name of your folder. Loop Stimuli leaves out `Microscopy`. Runs that were stopped or crashed go into `incomplete_runs` inside the `metadata` folder.
+
+During the run, the files are first saved on the rig PC, in `.calcium_imaging_pipeline\runs\` in your user folder. When the run ends, they are copied to the NAS. This way, a lost network connection during an experiment costs nothing.
 
 The run name is the start time and the fish, for example `2026-12-17-1436_fL999_f01`. All files of a run start with it:
 
@@ -128,8 +130,8 @@ For analysis, use the recorded times, not the planned ones.
 | ScanImage missed a block | Click **Stop experiment**. Check **Loop**, the number of volumes and the external trigger, then start again. |
 | "Less than 15 s between recordings is untested" | Make the inter-block pause longer. |
 | The GUI window froze or disappeared during the experiment | Leave it. The stimuli continue and are saved on the rig PC. The next time you start the GUI, it offers to copy them. |
-| "Not on the data drive" after the run | Your files are safe on the rig PC. Reconnect the drive and click **Try again to copy**. |
-| "Runs to copy" when you start the GUI | An earlier run is not yet on the data drive. Click **Yes**. |
+| "Not on the data drive" after the run (the data drive is the NAS) | Your files are safe on the rig PC. Reconnect the NAS and click **Try again to copy**. |
+| "Runs to copy" when you start the GUI | An earlier run is not yet on the NAS. Click **Yes**. |
 | Frames came late | The number is in the metadata as `n_dropped_frames`. A standard run has about 166,000 frames, so more than about 160 is worth looking into. |
 
 ## Why the live timeline is safe
