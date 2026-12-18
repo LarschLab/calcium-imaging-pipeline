@@ -22,6 +22,7 @@ def init_experiment_tree(base_dir, fish_name):
         "01_raw/2p/anatomy",
         "01_raw/2p/functional",
         "01_raw/2p/metadata",
+        "01_raw/2p/metadata/incomplete_runs",  # runs that were stopped or crashed (dots GUI)
 
         # 02_reg
         "02_reg/00_preprocessing/2p_anatomy",

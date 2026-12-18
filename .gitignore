@@ -1,5 +1,16 @@
 video_stimuli/
 data/
 04_plots/
-__pycache__/
 .idea/
+.DS_Store
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local test/runtime caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+tmp/
